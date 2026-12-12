@@ -113,6 +113,13 @@ api.ts    11 条 /api/galagame/* + store.ts（唯一 gala_* 访问层）
 - 仍 BLOCKED：真实模型（无 API Key）；PDF 抽取（下一轮，用成熟库）。
 - 终点快照：`v2-r2`
 
+### R3-B / Phase B（完成，2026-12-12）
+
+- 引用可读性：mote 引用带 resourceTitle+sourceWorkspace；learn 视图证据面板与角标 hover 展示资料身份
+- 真实论文验证（ar5iv《Attention Is All You Need》）暴露并修复 R1 HTML 证据=标签缺陷：HTML 加入双轨模型
+- 单测 96/96；验收 PASS=25 FAIL=0 SKIP=1；Git 首提交 `7c1bba4`，快照 `v3-b`
+- 阻塞不变：两把密钥空（讲解 llm_unavailable 诚实拒绝）；git 无远程
+
 ### R3 候选（按价值排序）
 
 | 优先级 | 事项 | 理由 |

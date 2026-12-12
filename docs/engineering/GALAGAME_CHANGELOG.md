@@ -5,6 +5,33 @@
 
 ---
 
+## R3-B — Phase B：引用可读性 + learn 视图 + 真实论文验证（2026-12-12）
+
+**起点**：`v3-b-wip`（Phase A 终点 `v3-a` 工作区一致）。终点快照 `v3-b`；**Git 首提交 `7c1bba4`**（4884 文件，.env/.local 零泄露，无远程——远程归属待用户决定）。
+
+### Phase B 交付（教学引用正确关联 mote 文件 + learn 视图）
+
+- **引用携带资料身份**：`galaCitationSchema` 增可选 `resourceTitle`/`sourceWorkspace`；`verifyCitations` 对 `mote/…` 引用从合成文档首行提取资源标题、经 `library.workspaceTitle`（只读）取主题名（与 workbench 同规则 `informationGoalText || needText`）；workspace 删除时优雅降级，不显示错误名字。
+- **learn 视图**：引用角标 hover 显示「资料标题（主题「xx」）」；证据面板大字显示资源标题+来源主题徽章，技术路径保留作小字；virtual 语料的 stale 文案改为「资料快照已更新…重新导入可恢复校验，旧引用不会被静默改指新内容」。
+- **禁止静默重绑（测试锁定）**：M7 覆盖 verifyCitations 三态——快照变化 → `hash_changed`（标题标注保留）、资源删除 → `missing`、非 mote 文件不携带标注；M8 覆盖标题/身份提取。测试注入缝（sources/files/workspaceName options）不改变生产调用。
+
+### 真实论文验证暴露的 R1 缺陷（已修）
+
+- **HTML 语料证据=标签 soup**：R1 设计让 HTML 证据读原始字节，ar5iv 论文导出每行都是标签块——可核验但人类不可读。修复：`extractHtmlDocument`（复用 EPUB 的 `htmlBlocksToLines`+`sectionsFromHeadings`）让 HTML 加入 DOCX/EPUB 同款双轨模型（哈希=原始字节、行号=剥离标签文本、extractor=`html-blocks`）；导入管线的 text 替换/gala_texts/证据按 document 存在与否驱动，HTML 自动生效。W5b 测试锁定「标签不入正文、`<title>` 不泄漏、行号坐标系一致」。
+- 真实论文端到端（arXiv 1706.03762《Attention Is All You Need》177KB HTML）：导入 144ms → 32 章节/35 分块/603 行可读文本 → 检索命中精确 → 证据可读（extractor=html-blocks, stale=false）→ **讲解被诚实拒绝**（`llm_unavailable`，无密钥不伪造）。
+
+### 测试与验收（实测）
+
+- 单测 **96/96**（+M7/M8 引用三态、+W5b 真实 HTML 双轨）；`pnpm check` 全通过；真实验收 **PASS=25 FAIL=0 SKIP=1**（A20 诚实 SKIP；A13 规模回归已清理，库中保留 mote+transformer-paper 两个真实项目）。
+
+### 阻塞（不变，如实）
+
+- `MOTE_LLM_API_KEY` 空 → 讲解/追问/真实教学质量 BLOCKED（API 明确返回 llm_unavailable）。
+- `DEEPSEEK_SEARCH_API_KEY` 空 → Mote 无法产生真实阅读快照 → A20 真实数据路径 BLOCKED。
+- Git 无远程 →「提交并推送 GitHub」待用户提供仓库归属。
+
+---
+
 ## R3-A — Mote 主题资料库接入：学习语料来源扩展（2026-12-12）
 
 **起点**：`v2-r2`（R2 终点快照，`--verify` 0 代码差异）。产品定位校准（Mote=知识资源中心，GalaGame=AI 学习模块）后的第一轮改造；审计与方案见 `MOTE_GALA_INTEGRATION_AUDIT.md`。

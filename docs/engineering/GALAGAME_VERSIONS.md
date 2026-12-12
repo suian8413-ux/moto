@@ -41,6 +41,7 @@ node scripts/snapshot-version.mjs --restore v0-baseline --confirm
 | `v2-baseline` | 2026-12-11T14:01:15Z | 160 | `983f37b9418c3b75` | 第二轮迭代起点：与 v1-mvp 工作区完全一致（`--verify` 0 差异），仅作为审计基线与回滚锚点 |
 | `v2-r1` | 2026-12-11T14:2xZ | 见 manifest | 见 manifest | **R1**：文档型知识库可教（text/html 摄取 + 章节大纲 + 长文窗口）+ 重建保留追问会话 + 并发 advisory lock + `project_not_ready` 409 + status 契约；单测 70/70、真实验收 24/24（A16/A17/A18 新增）；真实模型仍 BLOCKED |
 | `v2-r2-wip` | 2026-12-12T02:3xZ | 176 | `5b3824e5f71f4419` | 接管恢复点：上一轮 AI 中断时的 R2 半成品（DOCX/EPUB 抽取已整合、无测试/无验收/无文档、PDF 半接入）。仅作接手现场锚点，不作为交付态 |
+| `v3-b` | 2026-12-12T12:1xZ | 188 | `d69506134405cddd` | **R3-B/Phase B**：mote 引用携带 resourceTitle+sourceWorkspace（library.workspaceTitle 只读，workbench 同规则）+ learn 视图证据面板/角标 hover 展示资料身份 + virtual stale 文案 + **真实论文(ar5iv 1706.03762)暴露 R1 缺陷已修**：HTML 加入双轨模型（extractor=html-blocks，证据=剥离标签可读文本，`<title>` 不泄漏）+ M7/M8/W5b 测试（96/96）+ 验收 25/25/1 SKIP + Git 首提交 `7c1bba4`（4884 文件零敏感泄露，无远程待归属） |
 | `v3-a` | 2026-12-12T11:5xZ | 188 | `c581dc9379b5711e` | **R3-A**：Mote 主题资料库只读接入（library.ts 唯一入口，workspace_resources.snapshot_id 为版本权威）+ 虚拟语料合成（资源标题成文档标题、空正文诚实跳过）+ 共享导入管线 importFileSet + 证据 virtual 标记（无磁盘校验）+ 迁移 0009（source_kind）+ API 输入联合；6 项新单测（93/93）、真实验收 25/25/1 SKIP（A20 资料库空诚实跳过）；A16 自清理 fixture 会话。真实数据路径 BLOCKED（无搜索密钥） |
 | `v2-r2` | 2026-12-12T03:1xZ | 见 manifest | 见 manifest | **R2**：容器文档（DOCX/EPUB）可教——`gala_texts` 抽取文本快照 + 证据双轨（哈希=原始字节/行号=抽取文本/locator=章节页标签）+ PDF 诚实降级；修复 EPUB title 泄漏/空行噪声；A15 验收隔离化（不再删除用户项目）；17 项新单测（87/87）、真实验收 25/25（新增 A19）；真实 EPUB（Alice in Wonderland）全链路验证。真实模型仍 BLOCKED，PDF 抽取归 R3 |
 
