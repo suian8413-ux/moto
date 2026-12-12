@@ -95,24 +95,26 @@
 
 ### 修复的缺陷
 
-| # | 级别 | 缺陷（实测证据） | 修复 |
-|---|---|---|---|
-| 1 | P0 | EPUB 抽取把 `<title>` 元数据泄进正文行：每章标题重复两次；块边界空行稀释检索；「无正文章节」因 title 泄漏而无法识别 | `htmlBlocksToLines` 剥离 `<title>`、丢弃空行；无正文 spine 项被诚实计数为 `epub-spine(+N unreadable)` |
-| 2 | P0 | `.pdf` 已放行扫描并标 `analysisLevel=extracted`，但抽取器不存在 → 索引出一个自称"已抽取"的空文件（假装理解） | scanner/registry 诚实标记：PDF 停在 `analysisLevel=file` + `parseError` 明确"未实现"；真实 PDF（手工构造的最小合法 specimen.pdf）单测覆盖 |
-| 3 | P0 | `verify-galagame` A15 直接 `delete from gala_projects` 用户项目 → 用户追问会话/讲解被级联清空（12-11 22:09-22:11 的最终验收运行实际删掉了用户 1 条会话 + 2 篇讲解，gala_actions 时间线为证） | A15 改为隔离语料（workspace 内 scratch 目录，mini-ts 语料删除后重建对比），用完即删；真实用户项目零接触 |
-| 4 | P1 | api.ts 使用 `extractedTextFor` 未导入（半成品遗漏，typecheck 红） | 补 import |
-| 5 | P1 | galagame-graph.test.ts 构造 `ParsedFile` 缺新必填字段 `document`（typecheck 红） | 补 `document: null` |
-| 6 | P2 | A15 重建后的 scratch 项目残留在项目列表（首次运行 projects=3） | 比较完成后删除 scratch 项目行 |
+| #   | 级别 | 缺陷（实测证据）                                                                                                                                                                             | 修复                                                                                                                                      |
+| --- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | P0   | EPUB 抽取把 `<title>` 元数据泄进正文行：每章标题重复两次；块边界空行稀释检索；「无正文章节」因 title 泄漏而无法识别                                                                          | `htmlBlocksToLines` 剥离 `<title>`、丢弃空行；无正文 spine 项被诚实计数为 `epub-spine(+N unreadable)`                                     |
+| 2   | P0   | `.pdf` 已放行扫描并标 `analysisLevel=extracted`，但抽取器不存在 → 索引出一个自称"已抽取"的空文件（假装理解）                                                                                 | scanner/registry 诚实标记：PDF 停在 `analysisLevel=file` + `parseError` 明确"未实现"；真实 PDF（手工构造的最小合法 specimen.pdf）单测覆盖 |
+| 3   | P0   | `verify-galagame` A15 直接 `delete from gala_projects` 用户项目 → 用户追问会话/讲解被级联清空（12-11 22:09-22:11 的最终验收运行实际删掉了用户 1 条会话 + 2 篇讲解，gala_actions 时间线为证） | A15 改为隔离语料（workspace 内 scratch 目录，mini-ts 语料删除后重建对比），用完即删；真实用户项目零接触                                   |
+| 4   | P1   | api.ts 使用 `extractedTextFor` 未导入（半成品遗漏，typecheck 红）                                                                                                                            | 补 import                                                                                                                                 |
+| 5   | P1   | galagame-graph.test.ts 构造 `ParsedFile` 缺新必填字段 `document`（typecheck 红）                                                                                                             | 补 `document: null`                                                                                                                       |
+| 6   | P2   | A15 重建后的 scratch 项目残留在项目列表（首次运行 projects=3）                                                                                                                               | 比较完成后删除 scratch 项目行                                                                                                             |
 
 ### 新增/修改文件
 
 新增：
+
 - `parse/zip.ts`、`parse/extract.ts`、`parse/docx.ts`、`parse/epub.ts`（零依赖 ZIP 读取 + 共享抽取工具 + DOCX 段落抽取 + EPUB spine 抽取）
 - `galagame-container.test.ts`（17 项离线单测）
 - `__fixtures__/mini-containers/**`（真实 spec 合法的 sample.docx / sample.epub / broken.docx / specimen.pdf 二进制 fixture）
 - `scripts/build-container-fixtures.mjs`（确定性 fixture 生成器，含内置 CRC-32 ZIP writer）
 
 修改（接手时的半成品 + 本轮完成）：
+
 - `packages/contracts/src/index.ts`：语言 `pdf/docx/epub`、`analysisLevel` 增加 `extracted`、证据契约增加 `extractor/locator`
 - `db/schema.ts` + 迁移 `0008_acoustic_dormammu.sql`：`gala_texts` 表（抽取文本快照，按 file_id 级联）
 - `ingest/{classify,ignore,scanner}.ts`、`parse/registry.ts`：容器文档分类/字节读取/解析分派 + PDF 诚实降级
@@ -124,11 +126,11 @@
 
 ### 测试结果（真实执行）
 
-| 层级 | 命令 | 结果 |
-|---|---|---|
-| 离线单测 | `pnpm test` | **87/87 pass**（70 旧 + 17 新），fail 0 |
-| 仓库门禁 | `pnpm check`（format + lint + typecheck + build） | 通过 |
-| 真实验收 | `pnpm verify:galagame` | **PASS=25 FAIL=0 SKIP=0**（新增 A19） |
+| 层级     | 命令                                              | 结果                                    |
+| -------- | ------------------------------------------------- | --------------------------------------- |
+| 离线单测 | `pnpm test`                                       | **87/87 pass**（70 旧 + 17 新），fail 0 |
+| 仓库门禁 | `pnpm check`（format + lint + typecheck + build） | 通过                                    |
+| 真实验收 | `pnpm verify:galagame`                            | **PASS=25 FAIL=0 SKIP=0**（新增 A19）   |
 
 真实验收关键数字（报告 `.local/galagame-verify.json`，generatedAt 2026-12-12T02:48:28Z）：
 
@@ -176,19 +178,20 @@ delete from drizzle.__drizzle_migrations where id = 9;
 
 ### 修复的缺陷
 
-| # | 级别 | 缺陷（审计证据） | 修复 |
-|---|---|---|---|
-| 1 | P0 | 纯文档语料（书/笔记/手册）`buildOutline` 返回 **0 单元**，永远无法讲解。实测 4 文件语料 → `units: []` | 新增文档型大纲：`orientation` + `structure` + 每章一个 `chapter` 单元（≤18 章），证据来自真实标题行号 |
-| 2 | P0 | `.txt/.rst/.adoc/.org/.html` 被分类为 `unknown/other`，`analysisLevel=file`，无法成为教学对象 | `classify.ts` 新增 `text/html` 语言与 `doc` 角色；scanner 给这两类 `structure` 层级 |
-| 3 | P0 | 重建索引显式 `delete(gala_conversations)`，用户追问历史被永久删除 | 不再删除会话；`unit_id` 走既有 `ON DELETE SET NULL`，历史保留 |
-| 4 | P0 | 并发导入同一目录会撞 `(project_id, rel_path)`/`(project_id, order)` 唯一约束；reindex 抛错后 `status` 永久卡在 `importing` | 导入事务加 `pg_advisory_xact_lock(hashtext(rootPath))` 串行化；reindex 失败显式落 `failed` + error |
-| 5 | P1 | 单个大章节只索引前 1,200 字符；`.txt` 只索引前 40 行 | 章节按 80 行切窗口，窗口连续覆盖全文；文本文件整篇进入检索 |
-| 6 | P1 | HTML 的标签会进入 token（`div`/`span`/`p` 污染检索） | token 来源用 `htmlToText`，证据仍读原始字节 |
-| 7 | P2 | `/api/galagame/status` 无契约；教学端点在索引未就绪时返回笼统 500 | 新增 `galaStatusSchema`；新增错误码 `project_not_ready`（409）并由 lesson/qa 前置检查 |
+| #   | 级别 | 缺陷（审计证据）                                                                                                           | 修复                                                                                                  |
+| --- | ---- | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 1   | P0   | 纯文档语料（书/笔记/手册）`buildOutline` 返回 **0 单元**，永远无法讲解。实测 4 文件语料 → `units: []`                      | 新增文档型大纲：`orientation` + `structure` + 每章一个 `chapter` 单元（≤18 章），证据来自真实标题行号 |
+| 2   | P0   | `.txt/.rst/.adoc/.org/.html` 被分类为 `unknown/other`，`analysisLevel=file`，无法成为教学对象                              | `classify.ts` 新增 `text/html` 语言与 `doc` 角色；scanner 给这两类 `structure` 层级                   |
+| 3   | P0   | 重建索引显式 `delete(gala_conversations)`，用户追问历史被永久删除                                                          | 不再删除会话；`unit_id` 走既有 `ON DELETE SET NULL`，历史保留                                         |
+| 4   | P0   | 并发导入同一目录会撞 `(project_id, rel_path)`/`(project_id, order)` 唯一约束；reindex 抛错后 `status` 永久卡在 `importing` | 导入事务加 `pg_advisory_xact_lock(hashtext(rootPath))` 串行化；reindex 失败显式落 `failed` + error    |
+| 5   | P1   | 单个大章节只索引前 1,200 字符；`.txt` 只索引前 40 行                                                                       | 章节按 80 行切窗口，窗口连续覆盖全文；文本文件整篇进入检索                                            |
+| 6   | P1   | HTML 的标签会进入 token（`div`/`span`/`p` 污染检索）                                                                       | token 来源用 `htmlToText`，证据仍读原始字节                                                           |
+| 7   | P2   | `/api/galagame/status` 无契约；教学端点在索引未就绪时返回笼统 500                                                          | 新增 `galaStatusSchema`；新增错误码 `project_not_ready`（409）并由 lesson/qa 前置检查                 |
 
 ### 新增/修改文件
 
 新增：
+
 - `apps/server/src/operations/galagame/parse/text.ts`（纯文本/RST/AsciiDoc 章节，行号精确）
 - `apps/server/src/operations/galagame/parse/html.ts`（HTML 标题 + 去标签投影 + 实体解码）
 - `apps/server/src/operations/galagame/analyze/doc-outline.ts`（文档型确定性大纲）
@@ -197,6 +200,7 @@ delete from drizzle.__drizzle_migrations where id = 9;
 - `docs/engineering/GALAGAME_AUDIT_V2.md`、本文件
 
 修改：
+
 - `packages/contracts/src/index.ts`：语言 `text/html`、单元类型 `chapter`、错误码 `project_not_ready`、`galaStatusSchema`
 - `ingest/classify.ts`、`ingest/scanner.ts`、`parse/registry.ts`、`knowledge/chunker.ts`
 - `analyze/outline.ts`（文档语料分流）
@@ -208,11 +212,11 @@ delete from drizzle.__drizzle_migrations where id = 9;
 
 ### 测试结果（真实执行）
 
-| 层级 | 命令 | 结果 |
-|---|---|---|
-| 离线单测 | `pnpm test` | **70/70 pass**（59 旧 + 11 新），fail 0 |
-| 类型/构建 | `pnpm --filter @mote/server typecheck`、`pnpm --filter @mote/web typecheck` | exit 0 |
-| 真实数据库 + 真实导入 | `pnpm verify:galagame` | 见下 |
+| 层级                  | 命令                                                                        | 结果                                    |
+| --------------------- | --------------------------------------------------------------------------- | --------------------------------------- |
+| 离线单测              | `pnpm test`                                                                 | **70/70 pass**（59 旧 + 11 新），fail 0 |
+| 类型/构建             | `pnpm --filter @mote/server typecheck`、`pnpm --filter @mote/web typecheck` | exit 0                                  |
+| 真实数据库 + 真实导入 | `pnpm verify:galagame`                                                      | 见下                                    |
 
 真实验收（本轮实测，报告 `.local/galagame-verify.json`）：
 
