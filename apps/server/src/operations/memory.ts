@@ -412,43 +412,61 @@ export async function updateMemory(id: string, patch: MemoryUpdateInput): Promis
   const [row] = await db.select().from(memories).where(eq(memories.id, id)).limit(1);
   if (!row) throw notFound("Memory not found.");
   if (patch.content !== undefined) {
-    const outcome = await recordMemory(
-      {
-        layer: row.layer as MemoryLayer,
-        kind: memoryKindSchema.parse(row.kind),
-        content: patch.content,
-        origin: row.origin as MemoryOrigin,
-        sourceType: row.sourceType as MemorySourceType,
-        workspaceId: row.workspaceId ?? undefined,
-        projectId: row.projectId ?? undefined,
-        unitId: row.unitId ?? undefined,
-        sessionKey: row.sessionKey ?? undefined,
-        sourceId: row.sourceId ?? undefined,
-        conversationId: row.conversationId ?? undefined,
-        conflictKey: row.conflictKey,
-        expiresAt: row.expiresAt ?? undefined,
-      },
-      id,
+    // Editing updates the row IN PLACE. Running recordMemory here would insert a
+    // second row and duplicate the memory; instead, detect conflicts against other
+    // active rows, refuse if a user-grade memory blocks an inferred edit, otherwise
+    // apply the edit and supersede the conflicting rows.
+    const content = patch.content.trim();
+    const keywords = tokenize(content);
+    const conflictInput: RecordMemoryInput = {
+      layer: row.layer as MemoryLayer,
+      kind: memoryKindSchema.parse(row.kind),
+      content,
+      origin: row.origin as MemoryOrigin,
+      sourceType: row.sourceType as MemorySourceType,
+      workspaceId: row.workspaceId ?? undefined,
+      projectId: row.projectId ?? undefined,
+      unitId: row.unitId ?? undefined,
+      sessionKey: row.sessionKey ?? undefined,
+      conflictKey: row.conflictKey,
+    };
+    const candidates = await conflictCandidates(conflictInput, keywords, id);
+    const blocking = candidates.filter(
+      (candidate) => userLike(candidate.origin as MemoryOrigin) && !userLike(row.origin as MemoryOrigin),
     );
-    if (!outcome.memory) return outcome;
-    const [updated] = await db
-      .update(memories)
-      .set({
-        content: outcome.memory.content,
-        keywords: tokenize(outcome.memory.content),
-        updatedAt: new Date(),
-      })
-      .where(eq(memories.id, id))
-      .returning();
-    // Supersede the rows the edited content now conflicts with (excluding itself).
-    for (const conflict of outcome.conflicts) {
-      if (conflict.superseded)
-        await db
+    if (blocking.length) {
+      return {
+        memory: null,
+        conflicts: blocking.map((candidate) => ({
+          id: candidate.id,
+          content: candidate.content,
+          origin: candidate.origin as MemoryOrigin,
+          superseded: false,
+        })),
+        created: false,
+      };
+    }
+    return db.transaction(async (tx) => {
+      const [updated] = await tx
+        .update(memories)
+        .set({ content, keywords, updatedAt: new Date() })
+        .where(eq(memories.id, id))
+        .returning();
+      const conflicts: MemoryConflict[] = [];
+      for (const candidate of candidates) {
+        await tx
           .update(memories)
           .set({ status: "superseded", supersededBy: id, updatedAt: new Date() })
-          .where(and(eq(memories.id, conflict.id), eq(memories.status, "active")));
-    }
-    return { memory: rowToMemory(updated!), conflicts: outcome.conflicts, created: false };
+          .where(and(eq(memories.id, candidate.id), eq(memories.status, "active")));
+        conflicts.push({
+          id: candidate.id,
+          content: candidate.content,
+          origin: candidate.origin as MemoryOrigin,
+          superseded: true,
+        });
+      }
+      return { memory: rowToMemory(updated!), conflicts, created: false };
+    });
   }
   if (patch.status !== undefined) {
     const [updated] = await db

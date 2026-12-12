@@ -21,7 +21,7 @@
 ### 测试与实测
 
 - 单测 **110/110**（+14 项记忆操作测试，真实 PG、随机 fixture、after 级联清理，不触碰用户数据）；`pnpm check` 全通过（format/lint/tsc/双前端 build）。
-- 真实验收 **PASS=27 FAIL=0 SKIP=2**（A20 资料库空诚实 SKIP；A13 按参数 SKIP；A21/M1/M2 新增全过）。修复过程：A21 首跑暴露「分享已被取代记忆」用例缺陷（改分享最新 active 行）；M2 首跑暴露 `markedAt` 未转 ISO 字符串（契约 400，已修）。
+- 真实验收 **PASS=27 FAIL=0 SKIP=2**（A20 资料库空诚实 SKIP；A13 按参数 SKIP；A21/M1/M2 新增全过）。修复过程：A21 首跑暴露「分享已被取代记忆」用例缺陷（改分享最新 active 行）；M2 首跑暴露 `markedAt` 未转 ISO 字符串（契约 400，已修）；收尾冒烟再暴露 **updateMemory 复制行缺陷**（编辑经 recordMemory 插入新行+原地更新导致同内容两行）——已改为原地更新+取代冲突行，新增回归测试锁定（15 项记忆测试）。
 - 迁移 0010 已应用本地库；`db:generate` 由 schema 派生（drizzle check 约束）。
 
 ### 边界与未验证（如实）

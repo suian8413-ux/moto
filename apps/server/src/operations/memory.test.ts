@@ -450,6 +450,29 @@ test("疑问累积：重复提问幂等，相似新问题不取代旧问题", as
   assert.equal(active.items.filter((m) => m.kind === "question").length, 2);
 });
 
+test("编辑记忆原地更新：保持同一行，不产生重复内容", async () => {
+  const ws = await fixtureWorkspace();
+  const a = await recordMemory({
+    layer: "workspace",
+    kind: "note",
+    content: "MEMTEST 编辑前：这是唯一的原始表述",
+    origin: "user",
+    sourceType: "manual",
+    workspaceId: ws,
+  });
+  assert.ok(a.memory);
+  const updated = await updateMemory(a.memory!.id, {
+    content: "MEMTEST 编辑后：改写后的唯一表述",
+  });
+  assert.ok(updated.memory);
+  assert.equal(updated.memory.id, a.memory!.id, "编辑必须原地更新同一行");
+  const all = await listMemories({ layer: "workspace", workspaceId: ws, status: "all" });
+  const matches = all.items.filter((item) => item.content.includes("编辑后：改写后的唯一表述"));
+  assert.equal(matches.length, 1, "新内容在库中只能出现一次");
+  const stale = all.items.filter((item) => item.content.includes("编辑前：这是唯一的原始表述") && item.status === "active");
+  assert.equal(stale.length, 0, "旧内容不应以 active 状态残留");
+});
+
 test("更新与删除：内容编辑重跑冲突，硬删后替换链置空", async () => {
   const ws = await fixtureWorkspace();
   const a = await recordMemory({
