@@ -73,6 +73,10 @@ export default function GalaGame() {
   const [lessonError, setLessonError] = useState("");
   const [lessonMissing, setLessonMissing] = useState(false);
   const [generating, setGenerating] = useState(false);
+  // Transparency (DESIGN.md §14): show how many memory rows actually joined the
+  // prompt, so the learner can see memory working instead of guessing.
+  const [lessonMemoryUsed, setLessonMemoryUsed] = useState<number | null>(null);
+  const [askMemoryUsed, setAskMemoryUsed] = useState<number | null>(null);
 
   const [evidence, setEvidence] = useState<GalaEvidence | null>(null);
   const [evidenceLoading, setEvidenceLoading] = useState(false);
@@ -335,6 +339,7 @@ export default function GalaGame() {
     try {
       const result = await galaApi.generateLesson(projectId, unitId, regenerate);
       setLesson(result.lesson);
+      setLessonMemoryUsed(result.memoryUsed);
       setLessonMissing(false);
     } catch (error) {
       if (error instanceof GalaApiError && error.code === "llm_unavailable") {
@@ -364,6 +369,7 @@ export default function GalaGame() {
       }
       const result = await galaApi.sendMessage(projectId, conversation, text);
       setMessages((current) => [...current, result.userMessage, result.assistantMessage]);
+      setAskMemoryUsed(result.memoryUsed);
       setAskDraft("");
     } catch (error) {
       setAskError(describeError(error));
@@ -510,6 +516,8 @@ export default function GalaGame() {
           lessonError={lessonError}
           lessonMissing={lessonMissing}
           generating={generating}
+          lessonMemoryUsed={lessonMemoryUsed}
+          askMemoryUsed={askMemoryUsed}
           llmAvailable={llmAvailable}
           onGenerate={(regenerate) => void handleGenerate(regenerate)}
           onOpenEvidence={(ref) => void openEvidence(ref)}

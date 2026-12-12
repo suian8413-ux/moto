@@ -133,6 +133,8 @@ export type QaOutcome = {
   userMessage: GalaMessage;
   assistantMessage: GalaMessage;
   citations: GalaCitation[];
+  /** How many memory rows actually joined the prompt as background (transparency). */
+  memoryUsed: number;
 };
 
 export async function askQuestion(
@@ -237,5 +239,10 @@ export async function askQuestion(
     ).catch(() => undefined);
   }
 
-  return { userMessage, assistantMessage, citations };
+  return {
+    userMessage,
+    assistantMessage,
+    citations,
+    memoryUsed: memoryBlock ? memoryBlock.split("\n").length - 1 : 0,
+  };
 }

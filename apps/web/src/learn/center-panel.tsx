@@ -47,6 +47,8 @@ export type LearnCenterProps = {
   lessonError: string;
   lessonMissing: boolean;
   generating: boolean;
+  lessonMemoryUsed: number | null;
+  askMemoryUsed: number | null;
   llmAvailable: boolean;
   onGenerate: (regenerate: boolean) => void;
   onOpenEvidence: (ref: CitationRef) => void;
@@ -116,6 +118,8 @@ export function LearnCenter({
   onAsk,
   asking,
   askError,
+  lessonMemoryUsed,
+  askMemoryUsed,
 }: LearnCenterProps) {
   const composing = useRef(false);
   const canGenerate = llmAvailable && !generating && Boolean(project && unit);
@@ -213,6 +217,11 @@ export function LearnCenter({
                 <h2>{unit.title}</h2>
                 <UnitKindBadge kind={unit.kind} />
               </div>
+              {lessonMemoryUsed !== null ? (
+                <p className="gala-memory-note">
+                  已参考记忆 {lessonMemoryUsed} 条（背景参考，不是可引用证据）
+                </p>
+              ) : null}
               {unit.summary ? <p className="gala-lesson-summary">{unit.summary}</p> : null}
               {unit.learningGoals.length ? (
                 <ul className="gala-goals">
@@ -293,6 +302,11 @@ export function LearnCenter({
             <div className="gala-ask-head">
               关于「{unit.title}」的追问
               <span className="gala-hint">回答会引用可核验的原文区间，点击角标查看证据。</span>
+              {askMemoryUsed !== null ? (
+                <span className="gala-memory-note">
+                  上一轮已参考记忆 {askMemoryUsed} 条（背景参考，不是可引用证据）
+                </span>
+              ) : null}
             </div>
           ) : null}
           <div className="gala-messages">

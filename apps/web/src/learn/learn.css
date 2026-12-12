@@ -1289,3 +1289,8 @@ h3.gala-md-heading {
   color: var(--gala-muted, #7a7a7a);
   white-space: nowrap;
 }
+.gala-memory-note {
+  font-size: 12px;
+  color: var(--gala-muted, #7a7a7a);
+  margin: 4px 0;
+}

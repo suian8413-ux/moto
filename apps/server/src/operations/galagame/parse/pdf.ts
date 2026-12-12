@@ -217,10 +217,33 @@ export async function extractPdf(bytes: Buffer): Promise<ExtractionResult> {
   }
 
   for (const pageLines of perPage) allLines.push(...pageLines);
-  const bodySize = modalBodySize(allLines.filter((line) => Number.isFinite(line.size)));
+  // Header/footer noise (running titles, page numbers) repeats across pages in the
+  // same edge positions and pollutes retrieval and citations. A short line that
+  // recurs on ≥3 pages' first/last two lines, or a bare page-number line, is noise.
+  const edgeCounts = new Map<string, number>();
+  for (const pageLines of perPage) {
+    for (const line of [...pageLines.slice(0, 2), ...pageLines.slice(-2)]) {
+      if (line.text.length > 80) continue;
+      edgeCounts.set(line.text, (edgeCounts.get(line.text) ?? 0) + 1);
+    }
+  }
+  const noiseTexts = new Set(
+    [...edgeCounts.entries()].filter(([, count]) => count >= 3).map(([text]) => text),
+  );
+  const isPageNumber = (text: string) => /^\d{1,4}([–-]\d{1,4})?$/.test(text.trim());
+  const isNoise = (line: { text: string; y: number }, edge: boolean) =>
+    noiseTexts.has(line.text) || isPageNumber(line.text) || (!edge && !Number.isFinite(line.y));
+  const filtered = perPage.map((pageLines) => {
+    const cleaned = pageLines.filter(
+      (line, index) => !isNoise(line, index < 2 || index >= pageLines.length - 2) && !isPageNumber(line.text),
+    );
+    return cleaned.length ? cleaned : pageLines; // never blank out a whole page
+  });
+  void allLines;
+  const bodySize = modalBodySize(filtered.flat().filter((line) => Number.isFinite(line.size)));
   const sizesKnown = Number.isFinite(bodySize) && bodySize > 0;
 
-  for (const [index, pageLines] of perPage.entries()) {
+  for (const [index, pageLines] of filtered.entries()) {
     const pageNumber = index + 1;
     if (!pageLines.length) {
       // A fully empty page still gets its label so citations can point at it.
@@ -244,7 +267,9 @@ export async function extractPdf(bytes: Buffer): Promise<ExtractionResult> {
   }
   // Bookmarks are the author's structure: they win wherever they resolved; the
   // font-size heuristic is the fallback for PDFs without a usable outline.
-  const headings: HeadingAtLine[] = (await outlineHeadings(pdf, perPage).catch(() => null)) ?? fontHeadings;
+  // Bookmark mapping must run on the FILTERED lines so its line numbers match what
+  // was actually emitted (page-number/header rows no longer shift the indices).
+  const headings: HeadingAtLine[] = (await outlineHeadings(pdf, filtered).catch(() => null)) ?? fontHeadings;
 
   const cleaned = normaliseLines(lines);
   if (!cleaned.length)

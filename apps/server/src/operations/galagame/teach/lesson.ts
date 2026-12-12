@@ -47,7 +47,12 @@ async function symbolHintsFor(projectId: string, relPaths: string[]): Promise<st
   return hints;
 }
 
-export type LessonOutcome = { lesson: GalaLesson; cached: boolean };
+export type LessonOutcome = {
+  lesson: GalaLesson;
+  cached: boolean;
+  /** How many memory rows actually joined the prompt as background (transparency). */
+  memoryUsed: number;
+};
 
 async function gatherEvidence(project: GalaProject, unit: GalaUnit) {
   const refs = unit.evidenceRefs.slice(0, 8);
@@ -138,7 +143,7 @@ export async function generateLesson(
   if (!unit) throw llmUnavailable("The selected learning unit does not exist in this project.");
   if (!options.regenerate) {
     const existing = await getLesson(unitId);
-    if (existing) return { lesson: existing, cached: true };
+    if (existing) return { lesson: existing, cached: true, memoryUsed: 0 };
   }
   const status = await llmStatus();
   if (!status.available)
@@ -207,6 +212,7 @@ export async function generateLesson(
           degradedFrom: "citation_invalid",
         }),
         cached: false,
+        memoryUsed: memoryBlock ? memoryBlock.split("\n").length - 1 : 0,
       };
     }
   }
@@ -223,6 +229,7 @@ export async function generateLesson(
         degradedFrom: "citation_invalid",
       }),
       cached: false,
+      memoryUsed: memoryBlock ? memoryBlock.split("\n").length - 1 : 0,
     };
   }
 
@@ -235,5 +242,5 @@ export async function generateLesson(
     model: attempt.model,
     degradedFrom: null,
   });
-  return { lesson, cached: false };
+  return { lesson, cached: false, memoryUsed: memoryBlock ? memoryBlock.split("\n").length - 1 : 0 };
 }

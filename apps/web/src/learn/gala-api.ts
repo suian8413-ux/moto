@@ -61,12 +61,15 @@ const galaLessonResponseSchema = z.object({
   lesson: galaLessonSchema,
   cached: z.boolean().optional(),
   projectId: z.string().optional(),
+  memoryUsed: z.number().int().optional(),
 });
 
 const galaAskResponseSchema = z.object({
   userMessage: galaMessageSchema,
   assistantMessage: galaMessageSchema,
   citations: z.array(galaCitationSchema).optional(),
+  // How many memory rows actually joined this turn's prompt as background.
+  memoryUsed: z.number().int().optional(),
 });
 
 export class GalaApiError extends Error {
@@ -191,9 +194,13 @@ export const galaApi = {
     projectId: string,
     unitId: string,
     regenerate = false,
-  ): Promise<{ lesson: GalaLesson; cached: boolean }> =>
+  ): Promise<{ lesson: GalaLesson; cached: boolean; memoryUsed: number }> =>
     request(projectPath(projectId, "/lessons"), galaLessonResponseSchema, post({ unitId, regenerate })).then(
-      (response) => ({ lesson: response.lesson, cached: response.cached ?? false }),
+      (response) => ({
+        lesson: response.lesson,
+        cached: response.cached ?? false,
+        memoryUsed: response.memoryUsed ?? 0,
+      }),
     ),
 
   createConversation: (projectId: string, unitId?: string): Promise<GalaConversation> =>
@@ -209,7 +216,7 @@ export const galaApi = {
     projectId: string,
     conversationId: string,
     text: string,
-  ): Promise<{ userMessage: GalaMessage; assistantMessage: GalaMessage }> =>
+  ): Promise<{ userMessage: GalaMessage; assistantMessage: GalaMessage; memoryUsed: number }> =>
     request(
       projectPath(projectId, `/conversations/${encodeURIComponent(conversationId)}/messages`),
       galaAskResponseSchema,
@@ -217,6 +224,7 @@ export const galaApi = {
     ).then((response) => ({
       userMessage: response.userMessage,
       assistantMessage: response.assistantMessage,
+      memoryUsed: response.memoryUsed ?? 0,
     })),
 
   // Learning progress (DESIGN.md §14): user-explicit unit marks + deterministic view.
