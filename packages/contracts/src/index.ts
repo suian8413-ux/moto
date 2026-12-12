@@ -655,6 +655,9 @@ export const memoryKindSchema = z.enum([
   "understanding",
   "question",
   "note",
+  // A diagnosed wrong belief about the material (from model assessment when a key is
+  // configured, or user speech). Drives the "misconceived" understanding state.
+  "misconception",
 ]);
 export const memoryOriginSchema = z.enum(["user", "ai", "derived", "shared"]);
 export const memorySourceTypeSchema = z.enum([
@@ -741,13 +744,51 @@ export const memoryStatsSchema = z.object({
   ),
 });
 // GalaGame learning progress: user-explicit unit marks kept as LEARNING memories.
+export const teachingStrategyLabelSchema: Record<TeachingStrategy, string> = {
+  direct: "直接讲解",
+  layered: "分层拆解",
+  analogy: "类比解释",
+  case: "实际案例",
+  derivation: "数学推导",
+  counterexample: "反例与边界",
+  socratic: "引导式提问",
+  exercise: "练习与复盘",
+};
 export const galaProgressMarkSchema = z.object({
   status: z.enum(["learning", "understood", "confused"]),
   note: z.string().trim().max(2000).optional(),
 });
+// Evidence-driven understanding states (DESIGN.md §14 companion, tutor engine).
+// "misconceived" requires actual misconception records — never inferred from a mark alone.
+export const understandingStateSchema = z.enum([
+  "unexposed",
+  "learning",
+  "partial",
+  "misconceived",
+  "mastered",
+  "transferable",
+]);
+export type UnderstandingState = z.infer<typeof understandingStateSchema>;
+export const teachingStrategySchema = z.enum([
+  "direct",
+  "layered",
+  "analogy",
+  "case",
+  "derivation",
+  "counterexample",
+  "socratic",
+  "exercise",
+]);
+export type TeachingStrategy = z.infer<typeof teachingStrategySchema>;
+export const nextStepSchema = z.object({
+  unitId: z.string().uuid(),
+  reason: z.enum(["misconception", "clarify", "review", "continue", "start"]),
+});
 export const galaUnitProgressSchema = z.object({
   unitId: z.string().uuid(),
   status: z.enum(["not_started", "learning", "understood", "confused"]),
+  understanding: understandingStateSchema,
+  misconceptionCount: z.number().int(),
   note: z.string().nullable(),
   markedAt: z.string().nullable(),
   lessonGenerated: z.boolean(),
@@ -773,6 +814,8 @@ export const galaProgressSchema = z.object({
   units: z.array(galaUnitProgressSchema),
   lastActivity: galaLastActivitySchema.nullable(),
   openQuestions: z.array(galaOpenQuestionSchema),
+  // The tutor engine's recommendation for what to study next, with its reason.
+  nextStep: nextStepSchema.nullable(),
 });
 
 export type GalaFileRole = z.infer<typeof galaFileRoleSchema>;

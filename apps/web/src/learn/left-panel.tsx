@@ -32,6 +32,22 @@ const progressLabel: Record<string, string> = {
   confused: "有疑问",
 };
 
+// Six-state understanding badges (tutor engine); unexposed shows nothing.
+const understandingLabel: Record<string, string> = {
+  learning: "学习中",
+  partial: "部分理解",
+  misconceived: "存在误解",
+  mastered: "已理解",
+  transferable: "可迁移",
+};
+const nextStepLabel: Record<string, string> = {
+  misconception: "纠正误解",
+  clarify: "澄清疑问",
+  review: "复习巩固",
+  continue: "继续学习",
+  start: "开始学习",
+};
+
 export function UnitKindBadge({ kind }: { kind: string }) {
   return <span className={`gala-kind gala-kind-${kind}`}>{kindLabel[kind] ?? kind}</span>;
 }
@@ -200,9 +216,10 @@ export function LearnLeft({
                       <UnitKindBadge kind={unit.kind} />
                       <span>{unit.evidenceRefs.length} 条证据</span>
                       {prereq ? <span className="gala-prereq">前置：单元 {prereq.order + 1}</span> : null}
-                      {unitProgress && unitProgress.status !== "not_started" ? (
+                      {unitProgress && unitProgress.understanding !== "unexposed" ? (
                         <span className={`gala-progress gala-progress-${unitProgress.status}`}>
-                          {progressLabel[unitProgress.status]}
+                          {understandingLabel[unitProgress.understanding] ??
+                            progressLabel[unitProgress.status]}
                         </span>
                       ) : null}
                     </span>
@@ -212,6 +229,22 @@ export function LearnLeft({
             );
           })}
         </ol>
+        {progress?.nextStep && activeProjectId ? (
+          <div className="gala-next-step">
+            <span className="gala-continue-label">下一步建议</span>
+            <span className="gala-continue-target">
+              {nextStepLabel[progress.nextStep.reason]} ·{" "}
+              {units.find((candidate) => candidate.id === progress.nextStep?.unitId)?.title ?? ""}
+            </span>
+            <button
+              type="button"
+              className="gala-link"
+              onClick={() => onSelectUnit(progress.nextStep!.unitId)}
+            >
+              去学习
+            </button>
+          </div>
+        ) : null}
         {activeUnitId && activeProjectId ? (
           <div className="gala-progress-marks">
             <div className="gala-section-head">

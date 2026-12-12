@@ -16,6 +16,7 @@ import {
   type GalaProject,
 } from "@mote/contracts";
 import { findFile, searchChunks } from "../knowledge/search.js";
+import { chooseStrategy } from "../tutor/engine.js";
 import { readEvidence } from "../knowledge/evidence.js";
 import { ask, llmStatus, type AskResult } from "../llm.js";
 import { llmUnavailable, notFound, projectNotReady } from "../errors.js";
@@ -32,7 +33,12 @@ import {
 // Unified memory (DESIGN.md §14): the learner's durable context joins the prompt as
 // background; retrieval tools and citation verification stay untouched. Injection is
 // fault-tolerant — a memory outage degrades to no background, never a failed answer.
-import { extractLearningInsights, recordLearningQuestion, teachingMemory } from "../../memory.js";
+import {
+  extractLearningInsights,
+  learningProgressView,
+  recordLearningQuestion,
+  teachingMemory,
+} from "../../memory.js";
 
 const MAX_TOOL_CALLS = 6;
 
@@ -162,6 +168,14 @@ export async function askQuestion(
   // rendered as clearly-labelled background (never citable evidence).
   const memory = await teachingMemory(project.id, conversationId, question);
   const memoryBlock = memory.block;
+  // The tutor engine picks the teaching strategy from the learner's evidence.
+  const progress = await learningProgressView(project.id).catch(() => null);
+  const unitProgress = conversation.unitId
+    ? (progress?.units.find((entry) => entry.unitId === conversation.unitId) ?? null)
+    : null;
+  const strategyDirective = unitProgress
+    ? chooseStrategy(unitProgress.understanding, progress?.knowledgeKind ?? "mixed").directive
+    : null;
   const userMessage = await appendMessage(conversationId, {
     role: "user",
     text: question,
@@ -203,6 +217,7 @@ export async function askQuestion(
           .slice(-6)
           .map((message) => `${message.role === "user" ? "用户" : "老师"}：${message.text.slice(0, 300)}`),
         ...(memoryBlock ? { memoryBlock } : {}),
+        ...(strategyDirective ? { strategyDirective } : {}),
       }),
       tools: buildTools(project),
       maxToolCalls: MAX_TOOL_CALLS,

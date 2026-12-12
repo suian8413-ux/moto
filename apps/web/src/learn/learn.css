@@ -1311,3 +1311,15 @@ h3.gala-md-heading {
   flex-direction: column;
   gap: 4px;
 }
+
+.gala-next-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+  padding: 7px 10px;
+  border: 1px solid var(--gala-accent, #4a6fd4);
+  border-radius: 8px;
+  font-size: 13px;
+  background: rgba(74, 111, 212, 0.06);
+}

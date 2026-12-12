@@ -33,6 +33,7 @@ export function lessonUserPrompt(input: {
   evidenceBlocks: Array<{ path: string; startLine: number; endLine: number; content: string }>;
   symbolHints: string[];
   memoryBlock?: string;
+  strategyDirective?: string;
 }): string {
   const evidence = input.evidenceBlocks
     .map(
@@ -46,11 +47,13 @@ export function lessonUserPrompt(input: {
   // Memory context shapes how to teach (start point, depth, what was already
   // understood) but is never citable evidence: citations stay bound to the blocks above.
   const memory = input.memoryBlock ? `\n\n${input.memoryBlock}\n` : "";
+  const strategy = input.strategyDirective ? `[教学策略] ${input.strategyDirective}\n` : "";
   return `项目：${input.projectName}
 本次要讲的单元：【${input.title}】（类型：${input.kind}）
 这个单元的确定性摘要：${input.summary}
 学习目标：
-${input.learningGoals.map((goal) => `- ${goal}`).join("\n")}${memory}
+${input.learningGoals.map((goal) => `- ${goal}`).join("\n")}
+${strategy}${memory}
 
 以下是你可以引用的全部证据（这是上限，不要引用别的文件）：
 ${evidence}${symbols}
@@ -63,11 +66,13 @@ export function qaUserPrompt(input: {
   projectName: string;
   history: string[];
   memoryBlock?: string;
+  strategyDirective?: string;
 }): string {
   const history = input.history.length
     ? `\n\n之前的问答（供参考，不要重复）：\n${input.history.join("\n")}`
     : "";
   const memory = input.memoryBlock ? `\n\n${input.memoryBlock}` : "";
+  const strategy = input.strategyDirective ? `\n\n[教学策略] ${input.strategyDirective}` : "";
   return `项目：${input.projectName}
-用户的问题：${input.question}${memory}${history}`;
+用户的问题：${input.question}${strategy}${memory}${history}`;
 }

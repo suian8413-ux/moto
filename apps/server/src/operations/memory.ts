@@ -26,6 +26,7 @@ import { memoryCreateInputSchema, memoryKindSchema } from "@mote/contracts";
 import { db } from "../db/client.js";
 import {
   galaConversations,
+  galaFiles,
   galaLessons,
   galaProjects,
   galaUnits,
@@ -34,6 +35,13 @@ import {
 } from "../db/schema.js";
 import { invalidInput, notFound } from "./galagame/errors.js";
 import { tokenize } from "./galagame/knowledge/tokens.js";
+import {
+  assessUnitState,
+  knowledgeKindOf,
+  nextStepOf,
+  type KnowledgeKind,
+  type NextStepCandidate,
+} from "./galagame/tutor/engine.js";
 
 export type MemoryRow = typeof memories.$inferSelect;
 export type MemoryOrigin = "user" | "ai" | "derived" | "shared";
@@ -860,6 +868,24 @@ export async function learningProgressView(projectId: string) {
     .from(galaConversations)
     .where(eq(galaConversations.projectId, projectId))
     .groupBy(galaConversations.unitId);
+  // Diagnosed wrong beliefs: active misconception memories per unit. These are the
+  // tutor engine's "misconceived" evidence (model assessment when configured).
+  const misconceptionRows = await db
+    .select({ unitId: memories.unitId, content: memories.content })
+    .from(memories)
+    .where(
+      and(
+        eq(memories.layer, "learning"),
+        eq(memories.projectId, projectId),
+        eq(memories.kind, "misconception"),
+        eq(memories.status, "active"),
+      ),
+    );
+  const languageRows = await db
+    .select({ language: sql<string>`distinct language` })
+    .from(galaFiles)
+    .where(eq(galaFiles.projectId, projectId));
+  const knowledgeKind: KnowledgeKind = knowledgeKindOf(languageRows.map((row) => row.language));
   const progressByUnit = new Map<string, MemoryRow>();
   for (const row of progressRows)
     if (row.unitId && !progressByUnit.has(row.unitId)) progressByUnit.set(row.unitId, row);
@@ -888,18 +914,44 @@ export async function learningProgressView(projectId: string) {
     const markedAt = progress ? progress.updatedAt.toISOString() : null;
     const reviewDue =
       status === "understood" && markedAt !== null && new Date(markedAt).getTime() < reviewDeadline;
+    const misconceptions = misconceptionRows.filter((row) => row.unitId === unit.id);
+    const openQuestionCount = questionsByUnit.get(unit.id) ?? 0;
+    // The tutor engine decides the understanding state from all evidence at once.
+    const understanding = assessUnitState({
+      mark: status === "not_started" ? null : (status as "learning" | "understood" | "confused"),
+      openQuestions: openQuestionCount,
+      misconceptions: misconceptions.map((row) => ({ content: row.content })),
+      transferEvidence: false,
+    });
     return {
       unitId: unit.id,
       status: status as "not_started" | "learning" | "understood" | "confused",
+      understanding,
+      misconceptionCount: misconceptions.length,
       note: progress ? progress.content : null,
       markedAt,
       lessonGenerated: lessonUnits.has(unit.id),
-      questionCount: questionsByUnit.get(unit.id) ?? 0,
+      questionCount: openQuestionCount,
       conversationCount: conversationsByUnit.get(unit.id) ?? 0,
       reviewDue,
     };
   });
-  return { projectId, units: unitsOut, ...(await lastActivityOf(projectId, unitsOut)) };
+  const stepCandidates: NextStepCandidate[] = unitsOut.map((unit) => ({
+    unitId: unit.unitId,
+    understanding: unit.understanding,
+    openQuestions: unit.questionCount,
+    misconceptions: unit.misconceptionCount,
+    reviewDue: unit.reviewDue,
+    lastMarkedAt: unit.markedAt,
+    order: units.find((row) => row.id === unit.unitId)?.order ?? 0,
+  }));
+  return {
+    projectId,
+    units: unitsOut,
+    knowledgeKind,
+    ...(await lastActivityOf(projectId, unitsOut)),
+    nextStep: nextStepOf(stepCandidates),
+  };
 }
 
 /**

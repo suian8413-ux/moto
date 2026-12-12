@@ -14,7 +14,8 @@ import { fakeLessonBody, fakeModelInfo, isFake } from "./fake-model.js";
 import { getLesson, getUnit, saveLesson, symbolsInFiles, extractedTextsFor } from "../store.js";
 // Unified memory (DESIGN.md §14): the learner's progress shapes the starting point,
 // never the citable evidence. Injection is fault-tolerant like the QA side.
-import { teachingMemory } from "../../memory.js";
+import { learningProgressView, teachingMemory } from "../../memory.js";
+import { chooseStrategy } from "../tutor/engine.js";
 
 const CONTEXT_CHAR_BUDGET = 12_000;
 const BLOCK_CHAR_BUDGET = 1_800;
@@ -161,6 +162,12 @@ export async function generateLesson(
     blocks.map((block) => block.path),
   );
   const memoryBlock = (await teachingMemory(project.id, undefined, `${unit.title} ${unit.summary}`)).block;
+  // Strategy directive from the tutor engine for this unit and learner.
+  const progress = await learningProgressView(project.id).catch(() => null);
+  const unitProgress = progress?.units.find((entry) => entry.unitId === unit.id) ?? null;
+  const strategyDirective = unitProgress
+    ? chooseStrategy(unitProgress.understanding, progress?.knowledgeKind ?? "mixed").directive
+    : null;
   const userPrompt = lessonUserPrompt({
     projectName: project.name,
     title: unit.title,
@@ -170,6 +177,7 @@ export async function generateLesson(
     evidenceBlocks: blocks,
     symbolHints: hints,
     ...(memoryBlock ? { memoryBlock } : {}),
+    ...(strategyDirective ? { strategyDirective } : {}),
   });
 
   // Fake-model variants: "invalid" fails both attempts (degradation path), "repair"
