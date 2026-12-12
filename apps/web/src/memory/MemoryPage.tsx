@@ -94,16 +94,27 @@ async function api<T>(path: string, schema: z.ZodType<T>, init?: RequestInit): P
 const recordResponseSchema = z.object({
   memory: memorySchema.nullable(),
   conflicts: z.array(
-    z.object({ id: z.string(), content: z.string(), origin: z.string(), superseded: z.boolean() }),
+    z.object({
+      id: z.string(),
+      content: z.string(),
+      origin: z.string(),
+      superseded: z.boolean(),
+      similarity: z.number().optional(),
+    }),
   ),
-  created: z.boolean(),
+  // PATCH omits this field; POST/share/promote always carry it.
+  created: z.boolean().optional(),
 });
 
 type Conflict = z.infer<typeof recordResponseSchema>["conflicts"][number];
 
 function conflictText(conflicts: Conflict[]): string {
   return conflicts
-    .map((c) => `${c.superseded ? "已取代" : "冲突未写入"}：${c.content.slice(0, 80)}`)
+    .map((c) => {
+      const percent = c.similarity !== undefined ? `（相似度 ${Math.round(c.similarity * 100)}%）` : "";
+      if (c.superseded) return `已取代旧记录${percent}：${c.content.slice(0, 60)}`;
+      return `与既有记录相似${percent}，两条都已保留，请到列表中核对：${c.content.slice(0, 60)}`;
+    })
     .join("；");
 }
 

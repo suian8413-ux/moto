@@ -5,6 +5,46 @@
 
 ---
 
+## R4-R2 — 统一记忆产品级验收与完善（2026-12-12）
+
+**基线**：`v4-mem-r2-wip`（= v4-mem 交付态，tree 825037b3c9a14c8d）。终点快照 `v4-mem-r2`。不推倒重建，只修真实问题。
+
+### 1. 冲突算法分档改造（防误判，实测校准）
+
+- **发现的真实问题**：原单阈值 Jaccard≥0.6 距误判区过近——实测（真实 tokenizer=整段 CJK run+bigram）短文本反义偏好对（"深色/浅色" 0.50、"首页/顶部" 0.54，仅 9–10 tokens）与真实改写对（0.53–0.78）**区间重叠**，加一个共同词就会把语义不同的记忆错误取代；且同义改写（0.53）会被漏掉。
+- **三档策略**：≥0.60 取代（链保留）；0.45–0.60 相似不确定带——**两条都保留 active**、响应带 similarity 供人工核对（绝不自动取代）；<0.45 无关。任一侧关键词 <11 条时自由文本冲突路径整体禁用（短文本保护）。AI/derived 写入在任何档撞用户记忆一律拒绝。
+- 契约 `memoryConflictSchema` 增 `similarity`；前端冲突提示区分「已取代（相似度 x%）」与「相似已保留请核对」。校准数据与方法写入 `MEMORY_FRAMEWORK.md §2.5`（tokenizer 变更必须重测）。
+
+### 2. 闭环与不升级验证
+
+- 新增闭环单测：**用户纠正**（AI 错误结论→用户纠正→新检索只见用户版本）、**偏好变化**（新偏好取代旧偏好，上下文唯一）、**AI 提取不升级**（extractLearningInsights 只写 learning 层 origin=ai confidence=70、未知 kind 兜底、过短/超限跳过、非 JSON/空数组诚实跳过不伪造、AI 永不产生 GLOBAL 行）。
+- verify A21 扩展：相似带两行共存 + superseded=false 报告 + 相似度区间断言；纠正后 fresh retrieval 只含用户版本事实。
+
+### 3. 浏览器真实验收（新增 `scripts/e2e-memory.mjs` + `apps/server/src/e2e-memory-seed.ts`）
+
+- 真实浏览器（playwright-core + 本机 Chrome/Edge，隔离端口 8797/5197，MEMTEST-E2E 标记，finally 清理并断言零残留）**14 项全过**：页面统计、创建+用户徽章、编辑原地更新、归档/恢复、删除、显式共享+共享徽章、**相似带提示（相似度 56% UI 显示）**、origin 服务端权威（客户端伪造 origin 被改写为 user）+AI 徽章、层筛选、learn 进度标记（学习中→已理解→新标记取代）、**进度跨刷新持久**、无未捕获页面错误。
+- **UI 真实缺陷已修**：PATCH 响应无 `created` 字段而前端 schema 必填 → 编辑保存报"契约不一致"且编辑框卡住。前端 `created` 改 optional。
+- 清理可靠性：e2e 中途失败轮的 workspace 残留被捕获并逐轮清理；cleanup 脚本对记忆/项目/主题按 marker+UUID 精确删除并自检零残留。
+
+### 4. 实测结果（PASS/FAIL/BLOCKED/SKIP）
+
+| 项 | 结果 |
+| --- | --- |
+| 记忆操作单测（分档+闭环+提取） | **PASS 22/22**（全量 119/119） |
+| `pnpm check`（format/lint/tsc/双 build） | **PASS** |
+| verify-galagame（含 A21 分档+闭环断言、M1/M2） | **PASS=27 FAIL=0 SKIP=2**（A20 资料库空诚实 SKIP；A13 按参数 SKIP） |
+| 浏览器记忆页+进度 UI | **PASS 14/14**（1 个真实 UI 缺陷发现并修复） |
+| 真实模型提取路径 | **BLOCKED**（MOTE_LLM_API_KEY 空；降级路径单测锁定：诚实跳过不伪造） |
+| 语义相反的长文本冲突识别 | **SKIP（能力边界）**：词面信号不可达，由管理页人工处理，不假装支持 |
+
+### 5. 未完成事项及真实原因
+
+- 真实模型记忆提取端到端：无凭证，继续诚实降级（不要求聊天提供密钥）；具备密钥后 `extractLearningInsights` 自动生效，届时需补一次真实抽取验收。
+- Explorer 真实 Run 注入记忆的全链路（带预算的真实探索）未跑：Explorer 质量属于 T27 范围且无 Search 密钥；记忆注入点已由单测+get_context 断言覆盖，真实联网探索验收待密钥。
+- 反义长文本冲突的语义识别：词面方法不可达，不引入模型判断以免每条写入多一次调用与误判面；管理页人工核对是当前答案。
+
+---
+
 ## R4 — Mote × GalaGame 统一记忆（2026-12-12）
 
 **起点**：`v4-mem-wip`（= v3-b 交付态）。终点快照 `v4-mem`（tree `d3dffdd5fcde8135`，--verify 0 差异）。权威契约 `DESIGN.md §14`，审计与设计依据 `docs/engineering/MEMORY_FRAMEWORK.md`。

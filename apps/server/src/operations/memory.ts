@@ -31,10 +31,26 @@ import { tokenize } from "./galagame/knowledge/tokens.js";
 export type MemoryRow = typeof memories.$inferSelect;
 export type MemoryOrigin = "user" | "ai" | "derived" | "shared";
 
-// Free-text conflict threshold: two active memories of the same kind in the same scope
-// whose keyword Jaccard reaches this overlap describe the same fact, so the newer one
-// (with the right authority) supersedes the older instead of coexisting.
-export const CONFLICT_OVERLAP = 0.6;
+// Free-text conflict handling is three-banded, calibrated on real Chinese memory
+// pairs measured with the actual tokenizer (docs/engineering/MEMORY_FRAMEWORK.md
+// §2.5). The tokenizer keeps whole CJK runs as tokens alongside bigrams, which
+// shifts every score: measured pairs — same-fact rewording 0.68–0.78, a fact plus
+// one detail 0.60–0.78, same question reworded 0.53, unrelated-but-same-topic
+// 0.22–0.40, opposite preferences on short texts 0.50–0.54 at only 9–10 tokens.
+// A single threshold cannot separate that last group from the supersede band, so:
+//   ≥ SUPERSEDE (0.60) — replace (replacement chain kept); inferred writes refused.
+//   ≥ SIMILAR   (0.45) — cannot confirm: BOTH rows stay active, the response
+//     reports the similarity, the user resolves it in the management UI.
+//   below              — unrelated.
+// Texts shorter than CONFLICT_MIN_TOKENS keywords are excluded from the free-text
+// path entirely (bigram+run tokens on tiny texts are noise; the 9–10-token
+// opposite-preference pairs score as high as real rewordings).
+// Lexical similarity cannot detect opposite-meaning conflicts on longer texts at
+// all; surfacing similar pairs for manual review is the honest bound of what this
+// signal can do. Thresholds must be re-measured if the tokenizer changes.
+export const CONFLICT_SUPERSEDE = 0.6;
+export const CONFLICT_SIMILAR = 0.45;
+export const CONFLICT_MIN_TOKENS = 11;
 export const RETRIEVE_DEFAULT_LIMIT = 12;
 export const RETRIEVE_MAX_LIMIT = 30;
 export const MEMORY_CONTEXT_MAX_CHARS = 1200;
@@ -136,14 +152,17 @@ function scopeWhere(input: RecordMemoryInput) {
 
 /**
  * Conflict candidates: active memories in the same layer/scope/kind that either share
- * the structured conflictKey or reach the keyword overlap threshold. Callers that
- * accumulate instead of replace (questions) pass skipFreeTextConflict.
+ * the structured conflictKey or reach the free-text similarity band. Returns each
+ * candidate with its lexical similarity so callers can apply the three-band policy.
+ * Callers that accumulate instead of replace (questions) pass skipFreeTextConflict.
  */
+export type ConflictCandidate = { row: MemoryRow; similarity: number };
+
 async function conflictCandidates(
   input: RecordMemoryInput,
   keywords: string[],
   excludeId?: string,
-): Promise<MemoryRow[]> {
+): Promise<ConflictCandidate[]> {
   const keyOnly = input.skipFreeTextConflict === true;
   if (keyOnly && !input.conflictKey) return [];
   const keywordMatch = keywords.length
@@ -170,12 +189,20 @@ async function conflictCandidates(
     )
     .orderBy(desc(memories.updatedAt))
     .limit(20);
-  return rows.filter((row) => {
-    if (input.conflictKey !== null && row.conflictKey !== null && row.conflictKey === input.conflictKey)
-      return true;
-    if (keyOnly) return false;
-    return jaccard(keywords, row.keywords) >= CONFLICT_OVERLAP;
-  });
+  const out: ConflictCandidate[] = [];
+  for (const row of rows) {
+    if (input.conflictKey !== null && row.conflictKey !== null && row.conflictKey === input.conflictKey) {
+      out.push({ row, similarity: 1 });
+      continue;
+    }
+    if (keyOnly) continue;
+    // Short texts are excluded from the free-text path: bigram Jaccard on tiny
+    // keyword sets is noise, so only exact-duplicate idempotency applies there.
+    if (keywords.length < CONFLICT_MIN_TOKENS || row.keywords.length < CONFLICT_MIN_TOKENS) continue;
+    const similarity = jaccard(keywords, row.keywords);
+    if (similarity >= CONFLICT_SIMILAR) out.push({ row, similarity });
+  }
+  return out;
 }
 
 /**
@@ -234,21 +261,30 @@ export async function recordMemory(input: RecordMemoryInput, excludeId?: string)
   }
 
   const candidates = await conflictCandidates(input, keywords, excludeId);
+  // Inferred (ai/derived) writes never override user-grade memories at ANY similarity
+  // level, even the uncertain band: refusing to store is always safer than diluting
+  // what the user explicitly said.
   const blocking = candidates.filter(
-    (row) => userLike(row.origin as MemoryOrigin) && !userLike(input.origin),
+    (candidate) => userLike(candidate.row.origin as MemoryOrigin) && !userLike(input.origin),
   );
   if (blocking.length) {
     return {
       memory: null,
-      conflicts: blocking.map((row) => ({
-        id: row.id,
-        content: row.content,
-        origin: row.origin as MemoryOrigin,
+      conflicts: blocking.map((candidate) => ({
+        id: candidate.row.id,
+        content: candidate.row.content,
+        origin: candidate.row.origin as MemoryOrigin,
         superseded: false,
+        similarity: candidate.similarity,
       })),
       created: false,
     };
   }
+  // User-grade writes: only high-confidence collisions (structured key or Jaccard
+  // ≥ CONFLICT_SUPERSEDE) are replaced. Mid-band similarities stay untouched —
+  // both rows remain active and the response names them for the user to resolve.
+  const replacements = candidates.filter((candidate) => candidate.similarity >= CONFLICT_SUPERSEDE);
+  const uncertain = candidates.filter((candidate) => candidate.similarity < CONFLICT_SUPERSEDE);
 
   return db.transaction(async (tx) => {
     const [inserted] = await tx
@@ -273,16 +309,28 @@ export async function recordMemory(input: RecordMemoryInput, excludeId?: string)
       })
       .returning();
     const conflicts: MemoryConflict[] = [];
-    for (const row of candidates) {
+    for (const candidate of replacements) {
       await tx
         .update(memories)
         .set({ status: "superseded", supersededBy: inserted!.id, updatedAt: new Date() })
-        .where(and(eq(memories.id, row.id), eq(memories.status, "active")));
+        .where(and(eq(memories.id, candidate.row.id), eq(memories.status, "active")));
       conflicts.push({
-        id: row.id,
-        content: row.content,
-        origin: row.origin as MemoryOrigin,
+        id: candidate.row.id,
+        content: candidate.row.content,
+        origin: candidate.row.origin as MemoryOrigin,
         superseded: true,
+        similarity: candidate.similarity,
+      });
+    }
+    // Mid-band similar rows stay active; the caller sees them and the UI surfaces
+    // them for a manual decision instead of an automatic overwrite.
+    for (const candidate of uncertain) {
+      conflicts.push({
+        id: candidate.row.id,
+        content: candidate.row.content,
+        origin: candidate.row.origin as MemoryOrigin,
+        superseded: false,
+        similarity: candidate.similarity,
       });
     }
     return { memory: rowToMemory(inserted!), conflicts, created: true };
@@ -414,8 +462,8 @@ export async function updateMemory(id: string, patch: MemoryUpdateInput): Promis
   if (patch.content !== undefined) {
     // Editing updates the row IN PLACE. Running recordMemory here would insert a
     // second row and duplicate the memory; instead, detect conflicts against other
-    // active rows, refuse if a user-grade memory blocks an inferred edit, otherwise
-    // apply the edit and supersede the conflicting rows.
+    // active rows, refuse if a user-grade memory blocks an inferred edit, apply the
+    // edit, supersede high-confidence collisions and report mid-band ones.
     const content = patch.content.trim();
     const keywords = tokenize(content);
     const conflictInput: RecordMemoryInput = {
@@ -432,20 +480,23 @@ export async function updateMemory(id: string, patch: MemoryUpdateInput): Promis
     };
     const candidates = await conflictCandidates(conflictInput, keywords, id);
     const blocking = candidates.filter(
-      (candidate) => userLike(candidate.origin as MemoryOrigin) && !userLike(row.origin as MemoryOrigin),
+      (candidate) => userLike(candidate.row.origin as MemoryOrigin) && !userLike(row.origin as MemoryOrigin),
     );
     if (blocking.length) {
       return {
         memory: null,
         conflicts: blocking.map((candidate) => ({
-          id: candidate.id,
-          content: candidate.content,
-          origin: candidate.origin as MemoryOrigin,
+          id: candidate.row.id,
+          content: candidate.row.content,
+          origin: candidate.row.origin as MemoryOrigin,
           superseded: false,
+          similarity: candidate.similarity,
         })),
         created: false,
       };
     }
+    const replacements = candidates.filter((candidate) => candidate.similarity >= CONFLICT_SUPERSEDE);
+    const uncertain = candidates.filter((candidate) => candidate.similarity < CONFLICT_SUPERSEDE);
     return db.transaction(async (tx) => {
       const [updated] = await tx
         .update(memories)
@@ -453,16 +504,26 @@ export async function updateMemory(id: string, patch: MemoryUpdateInput): Promis
         .where(eq(memories.id, id))
         .returning();
       const conflicts: MemoryConflict[] = [];
-      for (const candidate of candidates) {
+      for (const candidate of replacements) {
         await tx
           .update(memories)
           .set({ status: "superseded", supersededBy: id, updatedAt: new Date() })
-          .where(and(eq(memories.id, candidate.id), eq(memories.status, "active")));
+          .where(and(eq(memories.id, candidate.row.id), eq(memories.status, "active")));
         conflicts.push({
-          id: candidate.id,
-          content: candidate.content,
-          origin: candidate.origin as MemoryOrigin,
+          id: candidate.row.id,
+          content: candidate.row.content,
+          origin: candidate.row.origin as MemoryOrigin,
           superseded: true,
+          similarity: candidate.similarity,
+        });
+      }
+      for (const candidate of uncertain) {
+        conflicts.push({
+          id: candidate.row.id,
+          content: candidate.row.content,
+          origin: candidate.row.origin as MemoryOrigin,
+          superseded: false,
+          similarity: candidate.similarity,
         });
       }
       return { memory: rowToMemory(updated!), conflicts, created: false };

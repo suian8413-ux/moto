@@ -14,8 +14,11 @@ import { db, pool } from "../db/client.js";
 import { galaProjects, galaUnits, memories, workspaces } from "../db/schema.js";
 import { eq, inArray, like } from "drizzle-orm";
 import {
-  CONFLICT_OVERLAP,
+  CONFLICT_MIN_TOKENS,
+  CONFLICT_SIMILAR,
+  CONFLICT_SUPERSEDE,
   deleteMemory,
+  extractLearningInsights,
   getMemoryChain,
   learningProgressView,
   listMemories,
@@ -167,15 +170,102 @@ test("自由文本冲突：高重叠同 kind 记忆被新记忆取代且链可�
   });
   assert.ok(fresh.memory);
   assert.equal(fresh.created, true);
-  assert.ok(
-    fresh.conflicts.some((c) => c.id === old.memory!.id && c.superseded),
-    "旧记忆应被标记取代",
-  );
+  const replaced = fresh.conflicts.find((c) => c.id === old.memory!.id && c.superseded);
+  assert.ok(replaced, "旧记忆应被标记取代");
+  assert.ok((replaced!.similarity ?? 0) >= CONFLICT_SUPERSEDE, "取代必须发生在高置信档");
   const [stillOld] = await db.select().from(memories).where(eq(memories.id, old.memory.id));
   assert.equal(stillOld!.status, "superseded");
   assert.equal(stillOld!.supersededBy, fresh.memory.id);
   const chain = await getMemoryChain(old.memory.id);
   assert.equal(chain.replacedBy?.id, fresh.memory.id);
+});
+
+test("相似带：无法确认语义一致时两条都保留并报告，绝不自动取代", async () => {
+  const ws = await fixtureWorkspace();
+  // Calibration pair (real tokenizer): same question reworded, Jaccard ≈0.53 with
+  // 12/11 tokens — inside the uncertain band, above the token floor.
+  const first = await recordMemory({
+    layer: "workspace",
+    kind: "note",
+    content: "MEMTEST 为什么 pg-boss 独占后台调度",
+    origin: "user",
+    sourceType: "manual",
+    workspaceId: ws,
+  });
+  assert.ok(first.memory);
+  const reworded = await recordMemory({
+    layer: "workspace",
+    kind: "note",
+    content: "MEMTEST pg-boss 为何独占后台调度",
+    origin: "user",
+    sourceType: "manual",
+    workspaceId: ws,
+  });
+  assert.ok(reworded.memory, "相似带必须写入而不是拒绝或取代");
+  assert.equal(reworded.created, true);
+  const similar = reworded.conflicts.find((c) => c.id === first.memory!.id);
+  assert.ok(similar, "相似带冲突必须出现在响应中供用户核对");
+  assert.equal(similar!.superseded, false, "相似带绝不自动取代");
+  assert.ok(
+    (similar!.similarity ?? 0) >= CONFLICT_SIMILAR && (similar!.similarity ?? 0) < CONFLICT_SUPERSEDE,
+    `相似度应落在不确定带：${similar!.similarity}`,
+  );
+  const active = await listMemories({ layer: "workspace", workspaceId: ws, status: "active" });
+  assert.equal(active.items.length, 2, "相似带两条记录都保持 active");
+});
+
+test("短文本保护：关键词过少的自由文本不进入冲突路径", async () => {
+  const ws = await fixtureWorkspace();
+  // Calibration pair: opposite preferences, Jaccard ≈0.50 at only 9 tokens each —
+  // exactly the misfire the token floor exists to prevent.
+  const dark = await recordMemory({
+    layer: "workspace",
+    kind: "preference",
+    content: "MEMTEST 用户喜欢深色主题",
+    origin: "user",
+    sourceType: "manual",
+    workspaceId: ws,
+  });
+  assert.ok(dark.memory);
+  const light = await recordMemory({
+    layer: "workspace",
+    kind: "preference",
+    content: "MEMTEST 用户喜欢浅色主题",
+    origin: "user",
+    sourceType: "manual",
+    workspaceId: ws,
+  });
+  assert.ok(light.memory);
+  assert.equal(light.created, true);
+  assert.equal(light.conflicts.length, 0, "短文本不得触发自由文本冲突");
+  const active = await listMemories({ layer: "workspace", workspaceId: ws, status: "active" });
+  assert.equal(active.items.length, 2);
+});
+
+test("语义不同不冲突：相关但不同主题的两条记忆互不影响", async () => {
+  const ws = await fixtureWorkspace();
+  // Calibration pair: Jaccard ≈0.37 — below the similarity floor.
+  const index = await recordMemory({
+    layer: "workspace",
+    kind: "fact",
+    content: "MEMTEST 用户正在学习 PostgreSQL 的索引原理",
+    origin: "user",
+    sourceType: "manual",
+    workspaceId: ws,
+  });
+  assert.ok(index.memory);
+  const txn = await recordMemory({
+    layer: "workspace",
+    kind: "fact",
+    content: "MEMTEST 用户正在学习 PostgreSQL 的事务隔离级别",
+    origin: "user",
+    sourceType: "manual",
+    workspaceId: ws,
+  });
+  assert.ok(txn.memory);
+  assert.equal(txn.conflicts.length, 0, "语义不同的记录不得报告冲突");
+  const active = await listMemories({ layer: "workspace", workspaceId: ws, status: "active" });
+  assert.equal(active.items.length, 2);
 });
 
 test("用户记忆压过 AI：AI 撞用户被拒，用户撞 AI 取代", async () => {
@@ -469,7 +559,9 @@ test("编辑记忆原地更新：保持同一行，不产生重复内容", async
   const all = await listMemories({ layer: "workspace", workspaceId: ws, status: "all" });
   const matches = all.items.filter((item) => item.content.includes("编辑后：改写后的唯一表述"));
   assert.equal(matches.length, 1, "新内容在库中只能出现一次");
-  const stale = all.items.filter((item) => item.content.includes("编辑前：这是唯一的原始表述") && item.status === "active");
+  const stale = all.items.filter(
+    (item) => item.content.includes("编辑前：这是唯一的原始表述") && item.status === "active",
+  );
   assert.equal(stale.length, 0, "旧内容不应以 active 状态残留");
 });
 
@@ -567,11 +659,13 @@ test("注入渲染：层标签、来源标注与字符预算", () => {
   assert.equal(memoryContextBlock([], 600), "");
 });
 
-test("统计与重叠阈值：stats 按层聚合，CONFLICT_OVERLAP 有效", async () => {
+test("统计与冲突阈值：stats 按层聚合，三档阈值与短文本保护常量有效", async () => {
   const stats = await memoryStats();
   for (const layer of ["global", "workspace", "learning", "session"])
     assert.ok(stats.layers.some((row) => row.layer === layer));
-  assert.equal(CONFLICT_OVERLAP, 0.6);
+  assert.equal(CONFLICT_SUPERSEDE, 0.6);
+  assert.equal(CONFLICT_SIMILAR, 0.45);
+  assert.equal(CONFLICT_MIN_TOKENS, 11);
   const identical = ["pg-boss", "调度", "后台"];
   assert.equal(jaccardOf(identical, identical), 1);
   const disjoint = jaccardOf(["pg-boss", "调度"], ["postgres", "迁移"]);
@@ -585,3 +679,127 @@ function jaccardOf(a: string[], b: string[]): number {
   for (const token of new Set(a)) if (setB.has(token)) inter += 1;
   return inter / new Set([...a, ...b]).size;
 }
+
+// ── AI insight extraction path (dormant without a key, must still be provable) ──
+
+test("AI 提取：合法 JSON 记录为 origin=ai 且带置信度，不写 GLOBAL", async () => {
+  const project = await fixtureProject();
+  const unit = project.units[0]!;
+  const scripted = async (_input: { system: string; user: string; maxToolCalls: number }) => ({
+    text: JSON.stringify([
+      { kind: "understanding", content: "MEMTEST 学员已理解 pg-boss 的任务领取语义" },
+      { kind: "preference", content: "MEMTEST 学员偏好用图示解释调度流程" },
+      { kind: "bogus", content: "MEMTEST 未知 kind 按默认 fact 处理并入库" },
+      { kind: "fact", content: "x" }, // beyond the 3-item cap AND too short → skipped
+    ]),
+  });
+  const outcome = await extractLearningInsights(
+    project.projectId,
+    unit.id,
+    [
+      { role: "user", text: "MEMTEST 讲讲 pg-boss 的任务领取" },
+      { role: "assistant", text: "MEMTEST 领取语义是……（讲解正文）" },
+    ],
+    { ask: scripted },
+  );
+  assert.equal(outcome.recorded.length, 3, "过短项跳过，其余 3 条入库");
+  assert.equal(outcome.skipped, "");
+  for (const memory of outcome.recorded) {
+    assert.equal(memory.layer, "learning", "AI 提取只写 learning 层");
+    assert.equal(memory.origin, "ai");
+    assert.equal(memory.confidence, 70);
+    assert.notEqual(memory.kind, undefined);
+  }
+  const globalRows = await listMemories({ layer: "global", status: "active", query: "MEMTEST" });
+  assert.equal(globalRows.items.filter((item) => item.origin === "ai").length, 0, "AI 不得产生 GLOBAL 记忆");
+});
+
+test("AI 提取：非 JSON 与空数组诚实跳过，不伪造记忆", async () => {
+  const project = await fixtureProject();
+  const bad = await extractLearningInsights(
+    project.projectId,
+    null,
+    [{ role: "user", text: "MEMTEST 随便说说" }],
+    { ask: async () => ({ text: "这不是 JSON" }) },
+  );
+  assert.equal(bad.recorded.length, 0);
+  assert.match(bad.skipped, /extraction_failed/);
+  const empty = await extractLearningInsights(
+    project.projectId,
+    null,
+    [{ role: "user", text: "MEMTEST 随便说说" }],
+    { ask: async () => ({ text: "[]" }) },
+  );
+  assert.equal(empty.recorded.length, 0);
+  assert.equal(empty.skipped, "no_durable_items");
+  const blank = await extractLearningInsights(project.projectId, null, [], {
+    ask: async () => ({ text: "[]" }),
+  });
+  assert.equal(blank.skipped, "empty_transcript");
+});
+
+// ── Closed loop: correction / preference change must change later retrieval ──
+
+test("闭环-用户纠正：AI 错误结论被用户纠正后，检索只返回用户版本", async () => {
+  const ws = await fixtureWorkspace();
+  // The AI recorded a wrong conclusion first (as it would during exploration).
+  const wrong = await recordMemory({
+    layer: "workspace",
+    kind: "fact",
+    content: "MEMTEST 该主题结论：验收脚本默认运行在 8787 端口",
+    origin: "ai",
+    sourceType: "extraction",
+    workspaceId: ws,
+    confidence: 70,
+  });
+  assert.ok(wrong.memory);
+  // The user corrects it with the real fact (high overlap → high-confidence band).
+  const corrected = await recordMemory({
+    layer: "workspace",
+    kind: "fact",
+    content: "MEMTEST 该主题结论：验收脚本默认运行在 8787 端口，实际是 8788",
+    origin: "user",
+    sourceType: "manual",
+    workspaceId: ws,
+  });
+  assert.ok(corrected.memory, "用户纠正必须写入");
+  assert.ok(
+    corrected.conflicts.some((c) => c.id === wrong.memory!.id && c.superseded),
+    "纠正必须取代 AI 结论",
+  );
+  // A brand-new retrieval (the next conversation) must see only the user's version.
+  const seen = await retrieveForContext({ kind: "explorer", workspaceId: ws });
+  const hits = seen.items.filter((item) => item.content.includes("8787"));
+  assert.equal(hits.length, 1, "旧结论不得再出现在上下文中");
+  assert.equal(hits[0]!.origin, "user", "上下文中保留的是用户版本");
+});
+
+test("闭环-偏好变化：新偏好取代旧偏好，后续检索只见新偏好", async () => {
+  const ws = await fixtureWorkspace();
+  const v1 = await recordMemory({
+    layer: "workspace",
+    kind: "preference",
+    content: "MEMTEST 用户的输出偏好：先给完整背景再给结论",
+    origin: "user",
+    sourceType: "manual",
+    workspaceId: ws,
+  });
+  assert.ok(v1.memory);
+  const v2 = await recordMemory({
+    layer: "workspace",
+    kind: "preference",
+    content: "MEMTEST 用户的输出偏好：先给结论再给完整背景",
+    origin: "user",
+    sourceType: "manual",
+    workspaceId: ws,
+  });
+  assert.ok(v2.memory);
+  assert.ok(
+    v2.conflicts.some((c) => c.id === v1.memory!.id && c.superseded),
+    "偏好更新必须取代旧偏好",
+  );
+  const seen = await retrieveForContext({ kind: "explorer", workspaceId: ws });
+  const prefs = seen.items.filter((item) => item.content.includes("输出偏好"));
+  assert.equal(prefs.length, 1, "偏好变化后上下文只含当前偏好");
+  assert.match(prefs[0]!.content, /先给结论/);
+});

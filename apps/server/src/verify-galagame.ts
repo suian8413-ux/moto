@@ -1494,6 +1494,39 @@ async function main(): Promise<void> {
       });
       if (!supersede.memory || !supersede.conflicts.some((c) => c.superseded))
         failures.push("自由文本冲突未触发取代");
+      // 3b. Uncertain band: a reworded pair (Jaccard ≈0.53 measured) must NOT be
+      // auto-replaced — both rows stay active and the response reports similarity.
+      const similarA = await recordMemory({
+        layer: "workspace",
+        kind: "note",
+        content: "MEMVERIFY 为什么 pg-boss 独占后台调度",
+        origin: "user",
+        sourceType: "manual",
+        workspaceId,
+      });
+      const similarB = await recordMemory({
+        layer: "workspace",
+        kind: "note",
+        content: "MEMVERIFY pg-boss 为何独占后台调度",
+        origin: "user",
+        sourceType: "manual",
+        workspaceId,
+      });
+      if (!similarB.memory || !similarB.created) failures.push("相似带写入被拒绝，应保留两条");
+      const similarEntry = similarB.conflicts.find((c) => c.id === similarA.memory?.id);
+      if (!similarEntry || similarEntry.superseded)
+        failures.push("相似带必须以 superseded=false 报告而不是自动取代");
+      if (similarEntry && ((similarEntry.similarity ?? 0) < 0.45 || (similarEntry.similarity ?? 0) >= 0.6))
+        failures.push(`相似带相似度越界：${similarEntry.similarity}`);
+      const similarActive = await rawRows<{ count: number }>(
+        sql`select count(*)::int as count from memories
+            where layer = 'workspace' and workspace_id = ${workspaceId}
+              and kind = 'note' and status = 'active'`,
+      );
+      if (Number(similarActive[0]?.count ?? 0) !== 2)
+        failures.push(`相似带应两行共存，实际 ${similarActive[0]?.count ?? 0}`);
+      // 3c. AI refusal at any similarity: an inferred write colliding with the user's
+      // correction is refused, so AI inference can never be upgraded to user speech.
       const refused = await recordMemory({
         layer: "workspace",
         kind: "fact",
@@ -1504,6 +1537,13 @@ async function main(): Promise<void> {
         confidence: 70,
       });
       if (refused.memory) failures.push("AI 记忆不应压过用户记忆");
+      // 3d. Closed loop: after the correction, a fresh retrieval (what the next
+      // conversation would see) contains exactly one 8788-fact — the user's version;
+      // the superseded AI claim and the older wording are gone from context.
+      const afterCorrection = await retrieveForContext({ kind: "explorer", workspaceId });
+      const factHits = afterCorrection.items.filter((item) => item.content.includes("验收脚本在 8788 端口"));
+      if (factHits.length !== 1 || factHits[0]!.origin !== "user")
+        failures.push(`纠正后上下文应只含用户版本事实，实际 ${factHits.length} 条`);
       const mark = await markUnitProgress(projectId, unitId, { status: "learning" });
       const markAgain = await markUnitProgress(projectId, unitId, { status: "understood" });
       if (!markAgain.memory || !markAgain.conflicts.some((c) => c.id === mark.memory?.id && c.superseded))
@@ -1540,8 +1580,7 @@ async function main(): Promise<void> {
       const shared = await shareMemory(supersede.memory!.id, { target: "global" });
       if (!shared.memory || shared.memory.layer !== "global" || shared.memory.origin !== "shared")
         failures.push("共享到全局失败或来源链缺失");
-      if (shared.memory?.sourceId !== supersede.memory!.id)
-        failures.push("共享记忆 sourceId 未指向原记忆");
+      if (shared.memory?.sourceId !== supersede.memory!.id) failures.push("共享记忆 sourceId 未指向原记忆");
 
       // 7. Session TTL: a past expiry is retired by the lazy sweep.
       await recordMemory({

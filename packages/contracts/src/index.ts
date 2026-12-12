@@ -688,13 +688,17 @@ export const memorySchema = z.object({
   updatedAt: z.string(),
   expiresAt: z.string().nullable(),
 });
-// What record/update surface when a new memory collided with existing ones: the
-// collision itself is information, never a silent overwrite.
+// What record/update surface when a new memory collided with existing ones:
+// superseded=true → the old row was replaced (chain kept); superseded=false → the
+// collision was NOT resolved automatically (blocked inferred write, or a mid-band
+// similarity the system cannot confirm) and both rows stay. similarity (0–1, when
+// lexical comparison applied) lets the UI explain why.
 export const memoryConflictSchema = z.object({
   id: z.string().uuid(),
   content: z.string(),
   origin: memoryOriginSchema,
   superseded: z.boolean(),
+  similarity: z.number().min(0).max(1).optional(),
 });
 export const memoryCreateInputSchema = z
   .object({
