@@ -1215,10 +1215,11 @@ async function main(): Promise<void> {
       failures.push(`sample.docx analysisLevel=${docxFile?.analysisLevel}`);
     if (epubFile?.analysisLevel !== "extracted")
       failures.push(`sample.epub analysisLevel=${epubFile?.analysisLevel}`);
-    if (pdfFile?.analysisLevel !== "file")
-      failures.push(`specimen.pdf analysisLevel=${pdfFile?.analysisLevel}，PDF 无抽取器必须诚实停留在 file`);
-    if (!(pdfFile?.parseError ?? "").includes("PDF text extraction is not implemented yet"))
-      failures.push("specimen.pdf 缺少诚实的未实现标记");
+    // PDF is now a first-class container: extraction succeeded, so the analysis level
+    // must say extracted — a file-level PDF here would mean the extractor regressed.
+    if (pdfFile?.analysisLevel !== "extracted")
+      failures.push(`specimen.pdf analysisLevel=${pdfFile?.analysisLevel}，PDF 抽取后必须 extracted`);
+    if (pdfFile?.parseError) failures.push(`specimen.pdf 不应有 parseError 残留：${pdfFile.parseError}`);
 
     // Retrieval must reach inside the containers, and citations must come back with
     // their extractor label plus the honest chapter locator.
@@ -1236,6 +1237,17 @@ async function main(): Promise<void> {
     if (!searchedEpub.hits.some((hit) => hit.path.endsWith("sample.epub")))
       failures.push(
         `检索 GIN 未命中 sample.epub（hits=${searchedEpub.hits.map((hit) => hit.path).join(",")}）`,
+      );
+    // PDF content must be searchable too (was: indexed by name only).
+    const searchedPdf = await searchChunks(
+      containerProject.id,
+      "inverted index",
+      5,
+      containerProject.stats.chunks,
+    );
+    if (!searchedPdf.hits.some((hit) => hit.path.endsWith("sample.pdf")))
+      failures.push(
+        `检索 inverted index 未命中 sample.pdf（hits=${searchedPdf.hits.map((hit) => hit.path).join(",")}）`,
       );
 
     const epubSha256 = await rawRows<{ sha256: string }>(
@@ -1257,6 +1269,27 @@ async function main(): Promise<void> {
       failures.push(`evidence.locator=${evidenceRead.locator ?? "缺失"}，期望 第二章 检索`);
     if (!evidenceRead.content.includes("GIN 索引负责倒排召回")) failures.push("evidence 内容与抽取文本不符");
 
+    // A citation into the PDF must carry the pdf-text extractor and the real page label.
+    const pdfSha = await rawRows<{ sha256: string }>(
+      sql`select sha256 from gala_files where project_id = ${containerProject.id} and rel_path = 'sample.pdf'`,
+    );
+    const pdfSource = extracted.get("sample.pdf");
+    const pdfEvidence = await readEvidence(
+      fixtureRoot,
+      "sample.pdf",
+      1,
+      1,
+      pdfSha[0]?.sha256 ?? "",
+      pdfSource,
+    );
+    if (pdfEvidence.stale) failures.push("sample.pdf 证据在导入后立即 stale");
+    if (pdfEvidence.extractor !== "pdf-text")
+      failures.push(`pdfEvidence.extractor=${pdfEvidence.extractor ?? "缺失"}，期望 pdf-text`);
+    if (!/^第 \d+ 页$/.test(pdfEvidence.locator ?? ""))
+      failures.push(`pdfEvidence.locator=${pdfEvidence.locator ?? "缺失"}，期望 第 N 页`);
+    if (!pdfEvidence.content.includes("Introduction to Retrieval"))
+      failures.push("pdf 证据内容与抽取文本不符");
+
     const detail = {
       projectId: containerProject.id,
       units: containerUnits.map((unit) => [unit.order, unit.kind, unit.title]),
@@ -1265,7 +1298,9 @@ async function main(): Promise<void> {
       extractedFiles: [...extracted.keys()],
       searchDocx: searchedDocx.hits.map((hit) => `${hit.path}:${hit.startLine}-${hit.endLine}`),
       searchEpub: searchedEpub.hits.map((hit) => `${hit.path}:${hit.startLine}-${hit.endLine}`),
+      searchPdf: searchedPdf.hits.map((hit) => `${hit.path}:${hit.startLine}-${hit.endLine}`),
       evidenceLocator: evidenceRead.locator ?? null,
+      pdfLocator: pdfEvidence.locator ?? null,
       evidenceCount,
     };
 
@@ -1274,7 +1309,7 @@ async function main(): Promise<void> {
 
     return {
       status: failures.length ? "FAIL" : "PASS",
-      note: `units=${containerUnits.length} evidence=${evidenceCount} badEvidence=${badEvidence} locator=${evidenceRead.locator ?? "none"}`,
+      note: `units=${containerUnits.length} evidence=${evidenceCount} badEvidence=${badEvidence} locator=${evidenceRead.locator ?? "none"} pdfLocator=${pdfEvidence.locator ?? "none"}`,
       detail,
       failures,
     };

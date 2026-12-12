@@ -259,7 +259,96 @@ function buildMinimalPdf() {
 }
 writeFileSync(path.join(OUT_DIR, "specimen.pdf"), buildMinimalPdf());
 
+// A multi-page document PDF with a deliberately larger title font on each page, so the
+// font-size heading heuristic has something real to detect. Three pages, deterministic.
+function buildMultiPagePdf() {
+  const pages = [
+    {
+      title: "Introduction to Retrieval",
+      body: [
+        "Retrieval is the process of finding relevant text for a query.",
+        "An inverted index maps each token to the documents containing it.",
+        "Ranking assigns higher scores to closer matches.",
+      ],
+    },
+    {
+      title: "Chunking Strategies",
+      body: [
+        "Long documents are split into chunks before indexing.",
+        "Chunk boundaries should follow the document structure.",
+        "Overlapping chunks can lose less context at the seams.",
+      ],
+    },
+    {
+      title: "Citation Coordinates",
+      body: [
+        "A citation names a file and an exact line range.",
+        "Line numbers refer to the extracted text, not the raw bytes.",
+        "Page labels let a reader find the original page.",
+      ],
+    },
+  ];
+  const header = "%PDF-1.4\n";
+  // Objects live in a numbered table; the physical order MUST match the numbering or
+  // the xref offsets point at the wrong objects (pdfjs then falls back to scanning
+  // and its recovery promises leak past the caller).
+  const objectCount = 3 + pages.length * 2 + 1;
+  const objects = new Array(objectCount).fill(null);
+  objects[0] = "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n";
+  const kids = pages.map((_, index) => `${3 + index * 2} 0 R`).join(" ");
+  objects[1] = `2 0 obj\n<< /Type /Pages /Kids [${kids}] /Count ${pages.length} >>\nendobj\n`;
+  pages.forEach((page, index) => {
+    const pageObjectNumber = 3 + index * 2;
+    const contentNumber = pageObjectNumber + 1;
+    const fontStart = 3 + pages.length * 2;
+    const lines = [
+      "BT /F2 18 Tf 60 780 Td (" + escapePdf(page.title) + ") Tj ET",
+      ...page.body.map(
+        (line, bodyIndex) =>
+          "BT /F1 11 Tf 60 " + (740 - bodyIndex * 20) + " Td (" + escapePdf(line) + ") Tj ET",
+      ),
+    ];
+    const stream = lines.join("\n");
+    objects[pageObjectNumber - 1] =
+      `${pageObjectNumber} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents ${contentNumber} 0 R /Resources << /Font << /F1 ${fontStart} 0 R /F2 ${fontStart + 1} 0 R >> >> >>\nendobj\n`;
+    objects[contentNumber - 1] =
+      `${contentNumber} 0 obj\n<< /Length ${stream.length} >>\nstream\n${stream}\nendstream\nendobj\n`;
+  });
+  const fontStart = 3 + pages.length * 2;
+  objects[fontStart - 1] =
+    `${fontStart} 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n`;
+  objects[fontStart] =
+    `${fontStart + 1} 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n`;
+  const offsets = [];
+  let cursor = header.length;
+  for (const object of objects) {
+    offsets.push(cursor);
+    cursor += object.length;
+  }
+  let xref = `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (const offset of offsets) xref += `${String(offset).padStart(10, "0")} 00000 n \n`;
+  const trailer = `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${cursor}\n%%EOF\n`;
+  return Buffer.from(header + objects.join("") + xref + trailer, "latin1");
+}
+
+function escapePdf(text) {
+  return text.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+}
+
+writeFileSync(path.join(OUT_DIR, "sample.pdf"), buildMultiPagePdf());
+writeFileSync(
+  path.join(OUT_DIR, "broken.pdf"),
+  Buffer.from("%PDF-1.4\nthis file is truncated and invalid", "utf8"),
+);
+
 console.log(`fixtures written to ${OUT_DIR}`);
-for (const name of ["sample.docx", "sample.epub", "broken.docx"]) {
+for (const name of [
+  "sample.docx",
+  "sample.epub",
+  "broken.docx",
+  "sample.pdf",
+  "broken.pdf",
+  "specimen.pdf",
+]) {
   console.log(`  ${name}: ${statSync(path.join(OUT_DIR, name)).size} bytes`);
 }

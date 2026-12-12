@@ -5,6 +5,7 @@ import { extractDocx } from "./docx.js";
 import { extractEpub } from "./epub.js";
 import type { ExtractedDoc } from "./extract.js";
 import { extractHtmlDocument } from "./html.js";
+import { extractPdf } from "./pdf.js";
 import { parseMarkdown, type DocSection } from "./markdown.js";
 import { parsePythonLite } from "./python-lite.js";
 import { parsePackageJson, type PackageJsonFacts } from "./package-json.js";
@@ -53,12 +54,13 @@ export function parseFile(file: ScannedFile): ParsedFile {
       document: extraction.document,
     };
   }
-  // PDF bytes are scanned and classified, but no extractor exists yet. The file stays
-  // indexed by name only — and says so — instead of silently posing as readable content.
+  // PDF extraction is async (pdfjs) and runs through parsePdfFile below — the import
+  // pipeline calls it explicitly. If a caller skips that pass, this branch still
+  // refuses to pretend the bytes are readable.
   if (file.documentBytes && file.language === "pdf")
     return {
       ...base,
-      parseError: "PDF text extraction is not implemented yet; the file is indexed by name only.",
+      parseError: "PDF extraction runs through parsePdfFile (async); this sync pass skipped it.",
     };
   if (!file.text) return base;
   // Vendored code is never taught, so it is never parsed either.
@@ -118,4 +120,17 @@ export function moduleRootOf(relPath: string): string {
   }
   if (top === "scripts" || top === "docs" || top === "tests" || top === "test") return top;
   return "";
+}
+
+/** Async PDF extraction producing the same ParsedFile shape as the sync extractors. */
+export async function parsePdfFile(file: ScannedFile): Promise<ParsedFile> {
+  const base: ParsedFile = { relPath: file.relPath, ...EMPTY, parseError: null };
+  if (!file.documentBytes) return { ...base, parseError: "PDF file carries no bytes to extract." };
+  const extraction = await extractPdf(file.documentBytes);
+  if (!extraction.document) return { ...base, parseError: extraction.error ?? "PDF extraction failed." };
+  return {
+    ...base,
+    sections: extraction.document.sections,
+    document: extraction.document,
+  };
 }

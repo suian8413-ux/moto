@@ -251,15 +251,22 @@ test("C1 .docx/.epub/.pdf 归为 doc 语言，扫描器读取字节而不忽略"
 
   const scan = await scanProject(FIXTURE_DIR);
   const byName = new Map(scan.files.map((file) => [file.relPath.split("/").pop()!, file]));
-  assert.deepEqual([...byName.keys()].sort(), ["broken.docx", "sample.docx", "sample.epub", "specimen.pdf"]);
+  assert.deepEqual([...byName.keys()].sort(), [
+    "broken.docx",
+    "broken.pdf",
+    "sample.docx",
+    "sample.epub",
+    "sample.pdf",
+    "specimen.pdf",
+  ]);
   for (const file of byName.values()) {
     assert.ok(file.documentBytes && file.documentBytes.length > 0, `${file.relPath} 应读入字节`);
     assert.equal(file.text, null, `${file.relPath} 原始字节不是文本`);
   }
   assert.equal(byName.get("sample.docx")!.analysisLevel, "extracted");
   assert.equal(byName.get("sample.epub")!.analysisLevel, "extracted");
-  // PDF 尚无抽取器：分析级别必须诚实停留在 file，而不是谎称 extracted。
-  assert.equal(byName.get("specimen.pdf")!.analysisLevel, "file");
+  // PDF 已有抽取器：analysisLevel 由 import 管线的抽取结果驱动（抽取成功=extracted）。
+  assert.equal(byName.get("sample.pdf")!.analysisLevel, "file");
 });
 
 test("C2 parseFile 对 DOCX/EPUB 产出章节，对损坏容器与 PDF 产出诚实错误", () => {
@@ -280,7 +287,8 @@ test("C2 parseFile 对 DOCX/EPUB 产出章节，对损坏容器与 PDF 产出诚
 
   const pdf = parsed.get("specimen.pdf")!;
   assert.equal(pdf.document, null);
-  assert.match(pdf.parseError ?? "", /PDF text extraction is not implemented yet/);
+  // 同步通道不假装可读：PDF 的真抽取在异步 parsePdfFile（import 管线调用）。
+  assert.match(pdf.parseError ?? "", /parsePdfFile/);
 });
 
 /** Synthetic ScannedFiles for pure-function tests (C2); no database, no network. */
@@ -399,4 +407,63 @@ test("V1 证据按抽取文本切片，哈希覆盖原始字节，locator 来自
     source,
   );
   assert.deepEqual(outOfRange, { ok: false, reason: "out_of_range" });
+});
+
+// ── PDF extraction (unpdf): the first-class format for papers, books and courseware ──
+
+test("P1 PDF 多页抽取：每页 locator 真实，字号启发式识别页标题", async () => {
+  const { parsePdfFile } = await import("./parse/registry.js");
+  const bytes = readFixture("sample.pdf");
+  const parsed = await parsePdfFile({
+    relPath: "sample.pdf",
+    role: "doc" as const,
+    language: "pdf",
+    bytes: bytes.length,
+    lines: 0,
+    sha256: sha256(bytes),
+    mtimeMs: 0,
+    analysisLevel: "file",
+    parseError: null,
+    documentBytes: bytes,
+    text: null,
+  });
+  assert.equal(parsed.parseError, null);
+  assert.ok(parsed.document);
+  const doc = parsed.document!;
+  assert.equal(doc.extractor, "pdf-text");
+  assert.equal(doc.lineCount, 12, "3 pages × (1 title + 3 body lines)");
+  assert.deepEqual(
+    doc.pages.map((page) => page.label),
+    ["第 1 页", "第 2 页", "第 3 页"],
+    "每页 locator 来自抽取器，绝不编造",
+  );
+  assert.deepEqual(doc.pages[0], { startLine: 1, endLine: 4, label: "第 1 页" });
+  // Font-size heuristic: the 18pt page titles become headings, the 11pt body does not.
+  assert.deepEqual(
+    doc.sections.map((section) => section.title),
+    ["Introduction to Retrieval", "Chunking Strategies", "Citation Coordinates"],
+  );
+  for (const section of doc.sections) assert.ok(section.endLine >= section.startLine, "章节区间必须有效");
+  // The extracted text is the citation coordinate system.
+  assert.match(doc.text.split("\n")[0]!, /^Introduction to Retrieval$/);
+});
+
+test("P2 损坏 PDF 诚实报错，不产出垃圾文本", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { parsePdfFile } = await import("./parse/registry.js");
+  const bytes = readFileSync(new URL("./__fixtures__/mini-containers/broken.pdf", import.meta.url));
+  const fakeFile = { relPath: "broken.pdf", language: "pdf", documentBytes: bytes } as never;
+  const parsed = await parsePdfFile(fakeFile);
+  assert.equal(parsed.document, null);
+  assert.match(parsed.parseError ?? "", /PDF:/, "错误必须标明来源");
+});
+
+test("P3 同步 parseFile 对 PDF 保持诚实跳过标记（防静默假装可读）", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { parseFile } = await import("./parse/registry.js");
+  const bytes = readFileSync(new URL("./__fixtures__/mini-containers/sample.pdf", import.meta.url));
+  const fakeFile = { relPath: "sample.pdf", language: "pdf", documentBytes: bytes } as never;
+  const parsed = parseFile(fakeFile);
+  assert.equal(parsed.document, null);
+  assert.match(parsed.parseError ?? "", /parsePdfFile/, "同步通道必须指向异步入口而不是假装可读");
 });

@@ -355,6 +355,17 @@ try {
   );
   pass("mark 已理解 replaces 学习中 (newest mark wins)");
 
+  // The continue-learning anchor (deterministic lastActivity) must appear once the
+  // learner has any recorded activity, and point at the marked unit.
+  await page.waitForFunction(
+    () => document.querySelector(".gala-continue")?.textContent?.includes("继续学习"),
+    undefined,
+    { timeout: 10_000 },
+  );
+  const continueText = await page.locator(".gala-continue").innerText();
+  assert.match(continueText, /去继续/, `continue anchor must offer a resume action (${continueText})`);
+  pass("continue-learning anchor renders after activity", continueText.replaceAll("\n", " "));
+
   // Cross-session: a full reload re-derives the state from the memory store.
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.waitForSelector(".gala-progress-marks", { timeout: 20_000 });

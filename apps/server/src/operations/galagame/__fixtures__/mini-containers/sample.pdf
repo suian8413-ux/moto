@@ -1,0 +1,67 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 5 0 R 7 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 9 0 R /F2 10 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 327 >>
+stream
+BT /F2 18 Tf 60 780 Td (Introduction to Retrieval) Tj ET
+BT /F1 11 Tf 60 740 Td (Retrieval is the process of finding relevant text for a query.) Tj ET
+BT /F1 11 Tf 60 720 Td (An inverted index maps each token to the documents containing it.) Tj ET
+BT /F1 11 Tf 60 700 Td (Ranking assigns higher scores to closer matches.) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 6 0 R /Resources << /Font << /F1 9 0 R /F2 10 0 R >> >> >>
+endobj
+6 0 obj
+<< /Length 307 >>
+stream
+BT /F2 18 Tf 60 780 Td (Chunking Strategies) Tj ET
+BT /F1 11 Tf 60 740 Td (Long documents are split into chunks before indexing.) Tj ET
+BT /F1 11 Tf 60 720 Td (Chunk boundaries should follow the document structure.) Tj ET
+BT /F1 11 Tf 60 700 Td (Overlapping chunks can lose less context at the seams.) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 8 0 R /Resources << /Font << /F1 9 0 R /F2 10 0 R >> >> >>
+endobj
+8 0 obj
+<< /Length 303 >>
+stream
+BT /F2 18 Tf 60 780 Td (Citation Coordinates) Tj ET
+BT /F1 11 Tf 60 740 Td (A citation names a file and an exact line range.) Tj ET
+BT /F1 11 Tf 60 720 Td (Line numbers refer to the extracted text, not the raw bytes.) Tj ET
+BT /F1 11 Tf 60 700 Td (Page labels let a reader find the original page.) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+10 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000127 00000 n 
+0000000264 00000 n 
+0000000642 00000 n 
+0000000779 00000 n 
+0000001137 00000 n 
+0000001274 00000 n 
+0000001628 00000 n 
+0000001698 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+1774
+%%EOF

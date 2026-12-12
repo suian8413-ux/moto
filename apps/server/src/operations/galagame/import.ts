@@ -25,7 +25,7 @@ import {
 } from "../../db/schema.js";
 import { eq, sql } from "drizzle-orm";
 import { scanProject, type ScanResult, type ScannedFile } from "./ingest/scanner.js";
-import { parseFile, type ParsedFile } from "./parse/registry.js";
+import { parseFile, parsePdfFile, type ParsedFile } from "./parse/registry.js";
 import { detectModules } from "./analyze/modules.js";
 import { detectEntrypoints } from "./analyze/entrypoints.js";
 import { buildImportGraph } from "./analyze/import-graph.js";
@@ -128,6 +128,18 @@ async function importFileSet(input: FileSetInput): Promise<ImportReport> {
 
     const parsed = new Map<string, ParsedFile>();
     for (const file of files) parsed.set(file.relPath, parseFile(file));
+    // PDFs are container documents too, but their extraction is async (pdfjs); the
+    // sync pass above leaves them with an honest "skipped" marker which this pass
+    // replaces with the real extraction — including the analysis level and error the
+    // scanner had to guess before an extractor could run.
+    for (const file of files) {
+      if (file.documentBytes && file.language === "pdf") {
+        const pdfParsed = await parsePdfFile(file);
+        parsed.set(file.relPath, pdfParsed);
+        file.analysisLevel = pdfParsed.document ? "extracted" : "file";
+        file.parseError = pdfParsed.parseError;
+      }
+    }
 
     // Container documents (DOCX/EPUB/PDF) only become readable after extraction. From
     // here on the extracted text is the file's content: outline, chunker and evidence all

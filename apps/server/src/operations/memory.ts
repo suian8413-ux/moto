@@ -877,7 +877,92 @@ export async function learningProgressView(projectId: string) {
       conversationCount: conversationsByUnit.get(unit.id) ?? 0,
     };
   });
-  return { projectId, units: unitsOut };
+  return { projectId, units: unitsOut, ...(await lastActivityOf(projectId, unitsOut)) };
+}
+
+/**
+ * Where the learner left off, derived deterministically from real activity: the most
+ * recent progress mark or question memory, or the most recent conversation. This is
+ * the "continue learning" anchor — no model needed, no fabrication.
+ */
+async function lastActivityOf(
+  projectId: string,
+  unitsOut: Array<{ unitId: string; status: string }>,
+): Promise<{
+  lastActivity: {
+    unitId: string | null;
+    reason: "progress" | "question" | "conversation";
+    at: string;
+  } | null;
+  openQuestions: Array<{ unitId: string | null; content: string; askedAt: string }>;
+}> {
+  const latestActivity = await db
+    .select({ unitId: memories.unitId, kind: memories.kind, updatedAt: memories.updatedAt })
+    .from(memories)
+    .where(
+      and(
+        eq(memories.layer, "learning"),
+        eq(memories.projectId, projectId),
+        inArray(memories.kind, ["progress", "question"]),
+        eq(memories.status, "active"),
+      ),
+    )
+    .orderBy(desc(memories.updatedAt))
+    .limit(1);
+  const latestConversation = await db
+    .select({ unitId: galaConversations.unitId, createdAt: galaConversations.createdAt })
+    .from(galaConversations)
+    .where(eq(galaConversations.projectId, projectId))
+    .orderBy(desc(galaConversations.createdAt))
+    .limit(1);
+  const knownUnits = new Set(unitsOut.map((unit) => unit.unitId));
+  let lastActivity: {
+    unitId: string | null;
+    reason: "progress" | "question" | "conversation";
+    at: string;
+  } | null = null;
+  const activityCandidates: Array<{
+    unitId: string | null;
+    reason: "progress" | "question" | "conversation";
+    at: string;
+  }> = latestActivity.map((row) => ({
+    unitId: row.unitId && knownUnits.has(row.unitId) ? row.unitId : null,
+    reason: (row.kind === "question" ? "question" : "progress") as "question" | "progress",
+    at: row.updatedAt.toISOString(),
+  }));
+  if (latestConversation[0])
+    activityCandidates.push({
+      unitId:
+        latestConversation[0].unitId && knownUnits.has(latestConversation[0].unitId)
+          ? latestConversation[0].unitId
+          : null,
+      reason: "conversation" as const,
+      at: latestConversation[0].createdAt.toISOString(),
+    });
+  for (const candidate of activityCandidates) {
+    if (!lastActivity || candidate.at > lastActivity.at) lastActivity = candidate;
+  }
+  const openQuestionRows = await db
+    .select({ unitId: memories.unitId, content: memories.content, updatedAt: memories.updatedAt })
+    .from(memories)
+    .where(
+      and(
+        eq(memories.layer, "learning"),
+        eq(memories.projectId, projectId),
+        eq(memories.kind, "question"),
+        eq(memories.status, "active"),
+      ),
+    )
+    .orderBy(desc(memories.updatedAt))
+    .limit(10);
+  return {
+    lastActivity,
+    openQuestions: openQuestionRows.map((row) => ({
+      unitId: row.unitId,
+      content: row.content,
+      askedAt: row.updatedAt.toISOString(),
+    })),
+  };
 }
 
 const EXTRACT_SYSTEM_PROMPT = `You extract durable learning memories from a teaching dialogue. Output ONLY a JSON array (max 3 items) of objects {"kind":"fact"|"understanding"|"preference","content":"..."} in the user's language. Include only durable, reusable information about the learner or the topic (progress, misunderstandings, preferences, established facts). Exclude one-off wording, citations and pleasantries. If nothing durable exists, output [].`;

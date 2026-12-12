@@ -1237,3 +1237,50 @@ h3.gala-md-heading {
 .mem-danger {
   color: #a03b3b;
 }
+
+/* ── Continue-learning anchor and open questions (R5 tutor iteration) ────── */
+.gala-continue {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 4px;
+  padding: 6px 10px;
+  border: 1px dashed var(--gala-accent, #4a6fd4);
+  border-radius: 8px;
+  font-size: 13px;
+}
+.gala-continue-label {
+  color: var(--gala-accent, #4a6fd4);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.gala-continue-target {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gala-open-questions {
+  margin-top: 8px;
+}
+.gala-open-questions .gala-section-head h4 {
+  font-size: 12px;
+  margin: 0;
+}
+.gala-open-questions ul {
+  list-style: none;
+  margin: 4px 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.gala-open-question {
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 4px 8px;
+  background: rgba(0, 0, 0, 0.03);
+  border-radius: 6px;
+  word-break: break-word;
+}

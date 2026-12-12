@@ -216,6 +216,53 @@ export function LearnLeft({
                 </span>
               ) : null}
             </div>
+            {progress?.lastActivity ? (
+              <div className="gala-continue">
+                <span className="gala-continue-label">继续学习</span>
+                <span className="gala-continue-target">
+                  {progress.lastActivity.unitId
+                    ? `单元 ${
+                        (outline?.units ?? []).find((u) => u.id === progress.lastActivity?.unitId)?.order !==
+                        undefined
+                          ? (outline?.units ?? []).find((u) => u.id === progress.lastActivity?.unitId)!
+                              .order + 1
+                          : ""
+                      } · ${
+                        progress.lastActivity.reason === "question"
+                          ? "上次提问"
+                          : progress.lastActivity.reason === "conversation"
+                            ? "上次对话"
+                            : "上次标记"
+                      }`
+                    : "上次活动（未关联单元）"}
+                </span>
+                {progress.lastActivity.unitId ? (
+                  <button
+                    type="button"
+                    className="gala-link"
+                    onClick={() => onSelectUnit(progress.lastActivity!.unitId!)}
+                  >
+                    去继续
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+            {progress?.openQuestions?.length ? (
+              <div className="gala-open-questions">
+                <div className="gala-section-head">
+                  <h4>未解决的疑问</h4>
+                  <span className="gala-count">{progress.openQuestions.length}</span>
+                </div>
+                <ul>
+                  {progress.openQuestions.slice(0, 5).map((question, index) => (
+                    <li key={`${question.askedAt}-${index}`} className="gala-open-question">
+                      {question.content.replace(/^MEMTEST[-A-Z0-9]*\s*/, "").slice(0, 80)}
+                    </li>
+                  ))}
+                </ul>
+                <p className="gala-hint">提问会自动记录到这里，直到你把它们弄懂。</p>
+              </div>
+            ) : null}
             <div className="gala-progress-actions">
               {(["learning", "understood", "confused"] as const).map((status) => (
                 <button

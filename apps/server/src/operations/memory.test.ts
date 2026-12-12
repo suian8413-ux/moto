@@ -11,7 +11,7 @@ import { randomUUID } from "node:crypto";
 import { after, test } from "node:test";
 import type { GalaUnit } from "@mote/contracts";
 import { db, pool } from "../db/client.js";
-import { galaProjects, galaUnits, memories, workspaces } from "../db/schema.js";
+import { galaConversations, galaProjects, galaUnits, memories, workspaces } from "../db/schema.js";
 import { lessonUserPrompt, qaUserPrompt } from "./galagame/teach/prompts.js";
 import { eq, inArray, like } from "drizzle-orm";
 import {
@@ -512,6 +512,33 @@ test("学习进度：新标记取代旧标记，进度视图反映状态与确�
   assert.equal(unitView.conversationCount, 0);
   const second = view.units.find((u) => u.unitId === project.units[1]!.id)!;
   assert.equal(second.status, "not_started");
+  // Continue-learning anchor: the question was recorded AFTER the mark, so the
+  // latest activity is the question itself — both point at the same unit.
+  assert.ok(view.lastActivity, "进度视图必须携带 lastActivity");
+  assert.equal(view.lastActivity!.unitId, unit.id);
+  assert.equal(view.lastActivity!.reason, "question");
+  // The asked question surfaces in the open-questions blind-spot list.
+  assert.equal(view.openQuestions.length, 1);
+  assert.match(view.openQuestions[0]!.content, /pg-boss 的重试预算/);
+  assert.equal(view.openQuestions[0]!.unitId, unit.id);
+});
+
+test("继续学习锚点：最近会话推动 lastActivity，无活动时为 null", async () => {
+  const project = await fixtureProject();
+  const empty = await learningProgressView(project.projectId);
+  assert.equal(empty.lastActivity, null, "无任何活动时不得虚构继续点");
+  assert.equal(empty.openQuestions.length, 0);
+  // A conversation without progress marks still anchors the continue point.
+  const [conversation] = await db
+    .insert(galaConversations)
+    .values({ projectId: project.projectId, unitId: project.units[1]!.id })
+    .returning();
+  const view = await learningProgressView(project.projectId);
+  assert.ok(view.lastActivity);
+  assert.equal(view.lastActivity!.reason, "conversation");
+  assert.equal(view.lastActivity!.unitId, project.units[1]!.id);
+  assert.ok(view.lastActivity!.at);
+  await db.delete(galaConversations).where(eq(galaConversations.id, conversation!.id));
 });
 
 test("疑问累积：重复提问幂等，相似新问题不取代旧问题", async () => {

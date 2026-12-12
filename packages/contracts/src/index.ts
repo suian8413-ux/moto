@@ -754,9 +754,23 @@ export const galaUnitProgressSchema = z.object({
   questionCount: z.number().int(),
   conversationCount: z.number().int(),
 });
+// Where the learner left off (deterministic, from real activity) and the questions
+// still open — the "continue learning" anchor and the visible blind-spot list.
+export const galaLastActivitySchema = z.object({
+  unitId: z.string().uuid().nullable(),
+  reason: z.enum(["progress", "question", "conversation"]),
+  at: z.string(),
+});
+export const galaOpenQuestionSchema = z.object({
+  unitId: z.string().uuid().nullable(),
+  content: z.string(),
+  askedAt: z.string(),
+});
 export const galaProgressSchema = z.object({
   projectId: z.string().uuid(),
   units: z.array(galaUnitProgressSchema),
+  lastActivity: galaLastActivitySchema.nullable(),
+  openQuestions: z.array(galaOpenQuestionSchema),
 });
 
 export type GalaFileRole = z.infer<typeof galaFileRoleSchema>;
