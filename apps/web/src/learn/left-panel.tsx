@@ -181,6 +181,11 @@ export function LearnLeft({
         <ol className="gala-outline">
           {units.map((unit) => {
             const unitProgress = progressByUnit.get(unit.id);
+            // Prerequisite chain: the outline already encodes reading order via
+            // dependsOn (chapter N depends on chapter N-1); surface it so the learner
+            // sees the teaching path instead of an unordered list.
+            const prereqId = unit.dependsOn?.find((id) => units.some((candidate) => candidate.id === id));
+            const prereq = prereqId ? units.find((candidate) => candidate.id === prereqId) : null;
             return (
               <li key={unit.id}>
                 <button
@@ -194,6 +199,7 @@ export function LearnLeft({
                     <span className="gala-unit-meta">
                       <UnitKindBadge kind={unit.kind} />
                       <span>{unit.evidenceRefs.length} 条证据</span>
+                      {prereq ? <span className="gala-prereq">前置：单元 {prereq.order + 1}</span> : null}
                       {unitProgress && unitProgress.status !== "not_started" ? (
                         <span className={`gala-progress gala-progress-${unitProgress.status}`}>
                           {progressLabel[unitProgress.status]}

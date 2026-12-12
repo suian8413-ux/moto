@@ -1284,3 +1284,8 @@ h3.gala-md-heading {
   border-radius: 6px;
   word-break: break-word;
 }
+.gala-prereq {
+  font-size: 11px;
+  color: var(--gala-muted, #7a7a7a);
+  white-space: nowrap;
+}

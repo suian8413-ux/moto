@@ -1289,6 +1289,12 @@ async function main(): Promise<void> {
       failures.push(`pdfEvidence.locator=${pdfEvidence.locator ?? "缺失"}，期望 第 N 页`);
     if (!pdfEvidence.content.includes("Introduction to Retrieval"))
       failures.push("pdf 证据内容与抽取文本不符");
+    // The PDF's own bookmarks are the teaching path: sections must come from the
+    // outline (author structure), not just the font-size fallback.
+    const pdfSections = containerUnits.filter((unit) =>
+      (unit.title ?? "").includes("Introduction to Retrieval"),
+    );
+    if (!pdfSections.length) failures.push("sample.pdf 书签章节未成为教学单元（应从 outline 生成）");
 
     const detail = {
       projectId: containerProject.id,

@@ -333,6 +333,12 @@ try {
   await page.waitForSelector(".gala-progress-marks", { timeout: 15_000 });
   pass("learn view shows the progress marks section for the selected unit");
 
+  // The teaching path is explicit: units whose outline encodes a dependency show it.
+  await page.waitForSelector(".gala-prereq", { timeout: 15_000 });
+  const prereqText = await page.locator(".gala-prereq").first().innerText();
+  assert.match(prereqText, /前置：单元 \d+/, `prerequisite must name its unit (${prereqText})`);
+  pass("outline shows the prerequisite chain", prereqText);
+
   await page.locator(".gala-progress-actions").getByRole("button", { name: "学习中" }).click();
   await page.waitForFunction(
     () => {

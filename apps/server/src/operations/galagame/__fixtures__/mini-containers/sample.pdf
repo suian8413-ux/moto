@@ -1,6 +1,6 @@
 %PDF-1.4
 1 0 obj
-<< /Type /Catalog /Pages 2 0 R >>
+<< /Type /Catalog /Pages 2 0 R /Outlines 11 0 R >>
 endobj
 2 0 obj
 << /Type /Pages /Kids [3 0 R 5 0 R 7 0 R] /Count 3 >>
@@ -47,21 +47,37 @@ endobj
 10 0 obj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
 endobj
+11 0 obj
+<< /Type /Outlines /First 12 0 R /Last 14 0 R /Count 3 >>
+endobj
+12 0 obj
+<< /Title (Introduction to Retrieval) /Parent 11 0 R /Next 13 0 R /Dest [3 0 R /XYZ 60 780 null] >>
+endobj
+13 0 obj
+<< /Title (Chunking Strategies) /Parent 11 0 R /Prev 12 0 R /Next 14 0 R /Dest [5 0 R /XYZ 60 780 null] >>
+endobj
+14 0 obj
+<< /Title (Citation Coordinates) /Parent 11 0 R /Prev 13 0 R /Dest [7 0 R /XYZ 60 780 null] >>
+endobj
 xref
-0 11
+0 15
 0000000000 65535 f 
 0000000009 00000 n 
-0000000058 00000 n 
-0000000127 00000 n 
-0000000264 00000 n 
-0000000642 00000 n 
-0000000779 00000 n 
-0000001137 00000 n 
-0000001274 00000 n 
-0000001628 00000 n 
-0000001698 00000 n 
+0000000075 00000 n 
+0000000144 00000 n 
+0000000281 00000 n 
+0000000659 00000 n 
+0000000796 00000 n 
+0000001154 00000 n 
+0000001291 00000 n 
+0000001645 00000 n 
+0000001715 00000 n 
+0000001791 00000 n 
+0000001865 00000 n 
+0000001981 00000 n 
+0000002104 00000 n 
 trailer
-<< /Size 11 /Root 1 0 R >>
+<< /Size 15 /Root 1 0 R >>
 startxref
-1774
+2215
 %%EOF

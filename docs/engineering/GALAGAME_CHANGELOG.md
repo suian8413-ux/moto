@@ -45,6 +45,31 @@
 
 ---
 
+## R6 — 教学路径迭代：PDF 书签真实章节 + 前置链显式化（2026-12-12）
+
+**基线**：`v5-tutor-r2-wip`（= v5-tutor 交付态）。终点快照 `v5-tutor-r2`。
+
+### 交付一：PDF 书签 outline → 真实章节教学路径（P0）
+
+- 审计发现：R5 的字号启发式在真实论文上产生 "Input-Input Layer5" 式乱标题——**作者书签才是真实结构**。
+- 实现：`getOutline` → 命名目标解析（`getDestination`）→ `(pageIndex, y)` → 映射到抽取行号（y 最近不高于书签点的行）；书签两级层次（顶层 L1/子项 L2）；单个书签损坏不影响其余。
+- **优先级**：书签存在 → 完全覆盖字号启发式；无书签/解析失败 → 字号启发式兜底；几何通道失败 → 两者都关（诚实）。
+- **真实 arXiv 论文实测**：从 R5 的 6 个乱标题单元变为 **20 个真实两级章节**（Introduction/Background/Model Architecture + Encoder and Decoder Stacks/Attention/Position-wise Feed-Forward Networks/Embeddings and Softmax/Positional Encoding/Training Data and Batching…），区间合理。
+- fixture：sample.pdf 加 /Outlines 链（每页书签指向其标题行）。
+
+### 交付二：前置链显式化（P1）
+
+- 审计发现：文档语料的线性依赖**早已编码**（chapter N dependsOn chapter N-1，doc-outline.ts），但前端零展示——教学路径对用户不可见。
+- 实现：大纲单元列表显示「前置：单元 N」徽章（dependsOn 解析到具体单元序号）。
+- 浏览器实测：代码语料与文档语料的前置链真实渲染。
+
+### 实测
+
+- 单测 **125/125**；`pnpm check` 全过；verify **27/27/2 SKIP**（A19 增书签章节断言）；浏览器 **16/16**（+前置链断言）。
+- 真实模型讲解质量与前置知识的模型侧识别：**BLOCKED**（无密钥）。
+
+---
+
 ## R5 — GalaGame 教学引擎自主迭代（2026-12-12）
 
 **基线**：`v5-tutor-wip`（= v4-mem-r3 交付态）。终点快照 `v5-tutor`（tree 455346bf53a88402）。审计→排序→实施→评估闭环。

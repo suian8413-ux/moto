@@ -3,10 +3,12 @@
  * JS, no native binary). Produces the same contract as the DOCX/EPUB extractors:
  * plain lines, real heading line numbers, and page labels as the honest locator.
  *
- * Headings are detected with a font-size heuristic: a line whose largest glyph run
- * renders clearly above the document's modal body size and stays short is a heading.
- * That holds for the papers, books and slides PDFs people actually import. A PDF
- * without a text layer (a scan) is reported honestly — it cannot be taught from.
+ * Two heading sources, in priority order:
+ *  1. The PDF's own outline/bookmarks (getOutline) — the author's real section
+ *     structure, resolved to page+position and mapped onto extracted lines.
+ *  2. A font-size heuristic — a line whose largest glyph run renders clearly above
+ *     the document's modal body size, short, near the top of a page.
+ * A PDF without a text layer (a scan) is reported honestly — it cannot be taught from.
  */
 import { getDocumentProxy } from "unpdf";
 import {
@@ -16,7 +18,18 @@ import {
   type HeadingAtLine,
 } from "./extract.js";
 
-type TextLine = { text: string; size: number };
+type TextLine = { text: string; size: number; y: number };
+
+type PdfJsLike = {
+  numPages?: number;
+  getOutline?: () => Promise<OutlineEntry[] | null>;
+  getDestination?: (name: string) => Promise<unknown[] | null>;
+  getPageIndex?: (ref: unknown) => Promise<number>;
+  getPage: (n: number) => Promise<{ getTextContent: () => Promise<{ items: unknown[] }> }>;
+  destroy?: () => Promise<void>;
+};
+
+type OutlineEntry = { title: string; dest: unknown; items?: OutlineEntry[] };
 
 /** Group a page's text items into visual lines by their y position, x-ordered. */
 function itemsToLines(items: Array<{ str?: string; transform?: number[]; height?: number }>): TextLine[] {
@@ -34,7 +47,7 @@ function itemsToLines(items: Array<{ str?: string; transform?: number[]; height?
   }
   return [...rows.entries()]
     .sort((left, right) => right[0] - left[0]) // PDF y grows upwards
-    .map(([, parts]) => {
+    .map(([y, parts]) => {
       const ordered = parts.sort((left, right) => left.x - right.x);
       return {
         // Word-per-item PDFs emit items with no trailing space; joining them bare
@@ -44,6 +57,7 @@ function itemsToLines(items: Array<{ str?: string; transform?: number[]; height?
           .replace(/\s+/g, " ")
           .trim(),
         size: Math.max(...ordered.map((part) => part.size)),
+        y,
       };
     })
     .filter((line) => line.text.length > 0);
@@ -83,10 +97,85 @@ function looksLikeHeading(text: string, size: number, bodySize: number): boolean
   return true;
 }
 
-export async function extractPdf(bytes: Buffer): Promise<ExtractionResult> {
-  let pdf: unknown;
+/** Flatten outline entries to two heading levels (deeper nesting flattens to 2). */
+function flattenOutline(
+  entries: OutlineEntry[],
+  level: number,
+  out: Array<{ title: string; dest: unknown; level: number }>,
+): void {
+  for (const entry of entries) {
+    if (!entry.title?.trim()) continue;
+    out.push({ title: entry.title.trim(), dest: entry.dest, level });
+    if (level < 2 && entry.items?.length) flattenOutline(entry.items, level + 1, out);
+  }
+}
+
+/**
+ * Resolve outline entries to (pageIndex, y) through their destinations. Accepts both
+ * direct destinations ([ref, {name:"XYZ"}, x, y, null]) and named destinations that
+ * need a getDestination lookup. Returns null when nothing resolves.
+ */
+async function outlineHeadings(pdf: PdfJsLike, perPage: TextLine[][]): Promise<HeadingAtLine[] | null> {
+  if (!pdf.getOutline || !pdf.getDestination || !pdf.getPageIndex) return null;
+  let entries: OutlineEntry[] | null;
   try {
-    pdf = await getDocumentProxy(new Uint8Array(bytes));
+    entries = await pdf.getOutline();
+  } catch {
+    return null;
+  }
+  if (!entries?.length) return null;
+  const flat: Array<{ title: string; dest: unknown; level: number }> = [];
+  flattenOutline(entries, 1, flat);
+  if (!flat.length) return null;
+
+  // Global line index per page: the same walk the line-emitting loop does.
+  const pageStart: number[] = [];
+  let cursor = 0;
+  for (const pageLines of perPage) {
+    pageStart.push(cursor);
+    cursor += pageLines.length;
+  }
+  const headings: HeadingAtLine[] = [];
+  for (const entry of flat) {
+    try {
+      const dest = Array.isArray(entry.dest) ? entry.dest : await pdf.getDestination(entry.dest as string);
+      if (!Array.isArray(dest) || !dest.length) continue;
+      const pageIndex = await pdf.getPageIndex(dest[0]);
+      if (pageIndex < 0 || pageIndex >= perPage.length) continue;
+      // XYZ-style destinations carry the y coordinate in dest[3] (or dest[1].args[1]).
+      let y: number | undefined = typeof dest[3] === "number" ? dest[3] : undefined;
+      if (y === undefined && dest[1] && typeof dest[1] === "object") {
+        const args = (dest[1] as { args?: unknown[] }).args;
+        if (args && typeof args[1] === "number") y = args[1];
+      }
+      const pageLines = perPage[pageIndex]!;
+      if (!pageLines.length) continue;
+      let lineIndex = 0;
+      if (typeof y === "number") {
+        // The bookmark points at its title line: nearest line whose baseline does not
+        // sit below the destination point.
+        for (let index = 0; index < pageLines.length; index += 1) {
+          if (pageLines[index]!.y <= y + 2) {
+            lineIndex = index;
+            break;
+          }
+          lineIndex = index;
+        }
+      }
+      const globalLine = pageStart[pageIndex]! + lineIndex + 1;
+      if (headings.some((heading) => heading.line === globalLine)) continue;
+      headings.push({ level: entry.level, title: entry.title, line: globalLine });
+    } catch {
+      // One broken bookmark must not kill the outline; keep the resolvable ones.
+    }
+  }
+  return headings.length ? headings : null;
+}
+
+export async function extractPdf(bytes: Buffer): Promise<ExtractionResult> {
+  let pdf: PdfJsLike;
+  try {
+    pdf = (await getDocumentProxy(new Uint8Array(bytes))) as PdfJsLike;
   } catch (error) {
     return { document: null, error: `PDF: ${(error as Error).message.slice(0, 200)}` };
   }
@@ -103,30 +192,26 @@ export async function extractPdf(bytes: Buffer): Promise<ExtractionResult> {
   }
 
   const lines: string[] = [];
-  const headings: HeadingAtLine[] = [];
+  const fontHeadings: HeadingAtLine[] = [];
   const pages: Array<{ startLine: number; endLine: number; label: string }> = [];
   const allLines: TextLine[] = [];
   const perPage: TextLine[][] = [];
 
-  // Primary pass: real text items with geometry, so headings can use font sizes.
+  // Primary pass: real text items with geometry, so headings can use font sizes and
+  // bookmarks can be mapped to line numbers.
   try {
-    const doc = pdf as { numPages?: number };
-    const total = doc.numPages ?? pageTexts.length;
+    const total = pdf.numPages ?? pageTexts.length;
     for (let pageNumber = 1; pageNumber <= total; pageNumber += 1) {
-      const page = await (
-        pdf as never as {
-          getPage: (n: number) => Promise<{ getTextContent: () => Promise<{ items: unknown[] }> }>;
-        }
-      ).getPage(pageNumber);
+      const page = await pdf.getPage(pageNumber);
       const content = await page.getTextContent();
       perPage[pageNumber - 1] = itemsToLines(content.items as never);
     }
   } catch {
     // Geometry pass failed (encrypted/odd PDF): fall back to the plain page strings,
-    // where every line loses its size and the heading heuristic stays off.
+    // where every line loses its geometry and both heading paths stay off.
     for (let index = 0; index < pageTexts.length; index += 1) {
       perPage[index] = pageTexts[index]!.split(/\r?\n/)
-        .map((text) => ({ text: text.replace(/\s+/g, " ").trim(), size: Number.NaN }))
+        .map((text) => ({ text: text.replace(/\s+/g, " ").trim(), size: Number.NaN, y: Number.NaN }))
         .filter((line) => line.text.length > 0);
     }
   }
@@ -151,12 +236,15 @@ export async function extractPdf(bytes: Buffer): Promise<ExtractionResult> {
         // Only a page's first lines can be headings: mid-page large text is a figure caption.
         lineIndex < 3
       ) {
-        headings.push({ level: 1, title: line.text, line: lines.length + 1 });
+        fontHeadings.push({ level: 1, title: line.text, line: lines.length + 1 });
       }
       lines.push(line.text);
     }
     pages.push({ startLine, endLine: lines.length, label: `第 ${pageNumber} 页` });
   }
+  // Bookmarks are the author's structure: they win wherever they resolved; the
+  // font-size heuristic is the fallback for PDFs without a usable outline.
+  const headings: HeadingAtLine[] = (await outlineHeadings(pdf, perPage).catch(() => null)) ?? fontHeadings;
 
   const cleaned = normaliseLines(lines);
   if (!cleaned.length)
@@ -169,7 +257,7 @@ export async function extractPdf(bytes: Buffer): Promise<ExtractionResult> {
   const offset = Math.max(0, trimmedOffset);
   const rebasedHeadings = headings
     .map((heading) => ({ ...heading, line: heading.line - offset }))
-    .filter((heading) => heading.line >= 1);
+    .filter((heading) => heading.line >= 1 && heading.line <= cleaned.length);
   const validPages: typeof pages = [];
   for (const page of pages) {
     const start = Math.max(1, page.startLine - offset);
@@ -182,7 +270,7 @@ export async function extractPdf(bytes: Buffer): Promise<ExtractionResult> {
   // Release pdfjs resources; without this its internal recovery promises can outlive
   // the caller (unhandledRejection long after the extraction itself succeeded).
   try {
-    await (pdf as { destroy?: () => Promise<void> }).destroy?.();
+    await pdf.destroy?.();
   } catch {
     /* destruction is best-effort; the extracted text is already in hand */
   }

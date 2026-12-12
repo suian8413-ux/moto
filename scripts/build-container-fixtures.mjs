@@ -292,15 +292,19 @@ function buildMultiPagePdf() {
   // Objects live in a numbered table; the physical order MUST match the numbering or
   // the xref offsets point at the wrong objects (pdfjs then falls back to scanning
   // and its recovery promises leak past the caller).
-  const objectCount = 3 + pages.length * 2 + 1;
+  // Layout: 1 catalog, 2 pages, then per page (page, content), then fonts, then the
+  // outline chain (root + one item per page pointing at that page's title line).
+  const fontStart = 3 + pages.length * 2;
+  const outlineRoot = fontStart + 2;
+  const outlineFirst = outlineRoot + 1;
+  const objectCount = outlineFirst - 1 + pages.length;
   const objects = new Array(objectCount).fill(null);
-  objects[0] = "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n";
+  objects[0] = `1 0 obj\n<< /Type /Catalog /Pages 2 0 R /Outlines ${outlineRoot} 0 R >>\nendobj\n`;
   const kids = pages.map((_, index) => `${3 + index * 2} 0 R`).join(" ");
   objects[1] = `2 0 obj\n<< /Type /Pages /Kids [${kids}] /Count ${pages.length} >>\nendobj\n`;
   pages.forEach((page, index) => {
     const pageObjectNumber = 3 + index * 2;
     const contentNumber = pageObjectNumber + 1;
-    const fontStart = 3 + pages.length * 2;
     const lines = [
       "BT /F2 18 Tf 60 780 Td (" + escapePdf(page.title) + ") Tj ET",
       ...page.body.map(
@@ -314,11 +318,20 @@ function buildMultiPagePdf() {
     objects[contentNumber - 1] =
       `${contentNumber} 0 obj\n<< /Length ${stream.length} >>\nstream\n${stream}\nendstream\nendobj\n`;
   });
-  const fontStart = 3 + pages.length * 2;
   objects[fontStart - 1] =
     `${fontStart} 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n`;
   objects[fontStart] =
     `${fontStart + 1} 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n`;
+  objects[outlineRoot - 1] =
+    `${outlineRoot} 0 obj\n<< /Type /Outlines /First ${outlineFirst} 0 R /Last ${outlineFirst + pages.length - 1} 0 R /Count ${pages.length} >>\nendobj\n`;
+  pages.forEach((page, index) => {
+    const itemNumber = outlineFirst + index;
+    const prev = index > 0 ? ` /Prev ${itemNumber - 1} 0 R` : "";
+    const next = index < pages.length - 1 ? ` /Next ${itemNumber + 1} 0 R` : "";
+    const destPage = 3 + index * 2;
+    objects[itemNumber - 1] =
+      `${itemNumber} 0 obj\n<< /Title (${escapePdf(page.title)}) /Parent ${outlineRoot} 0 R${prev}${next} /Dest [${destPage} 0 R /XYZ 60 780 null] >>\nendobj\n`;
+  });
   const offsets = [];
   let cursor = header.length;
   for (const object of objects) {
