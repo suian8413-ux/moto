@@ -43,6 +43,7 @@ import {
 } from "./operations/workbench.js";
 import type { TtsProvider } from "./voice/tts.js";
 import { registerGalaRoutes } from "./operations/galagame/api.js";
+import { registerMemoryRoutes } from "./operations/memory-api.js";
 
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
@@ -261,5 +262,8 @@ export function createApp({ boss, devMode, devToken, apiToken, tts }: AppOptions
   // GalaGame knowledge-learning module (docs/engineering/GALAGAME_INTEGRATION.md).
   // Additive only: /api/galagame/* shares this app's auth middleware and error envelope.
   registerGalaRoutes(app);
+  // Unified memory (DESIGN.md §14): shared by Mote and GalaGame with per-product
+  // injection policies. Additive only, same auth middleware and error envelope.
+  registerMemoryRoutes(app);
   return app;
 }

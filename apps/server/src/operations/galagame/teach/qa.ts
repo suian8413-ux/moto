@@ -29,6 +29,14 @@ import {
   getConversation,
   messageHistory,
 } from "../store.js";
+// Unified memory (DESIGN.md §14): the learner's durable context joins the prompt as
+// background; retrieval tools and citation verification stay untouched.
+import {
+  extractLearningInsights,
+  memoryContextBlock,
+  recordLearningQuestion,
+  retrieveForContext,
+} from "../../memory.js";
 
 const MAX_TOOL_CALLS = 6;
 
@@ -150,6 +158,13 @@ export async function askQuestion(
     );
 
   const history = await messageHistory(conversationId, 8);
+  // The learner's memory: this project's learning records + global + this session,
+  // rendered as clearly-labelled background (never citable evidence).
+  const memory = await retrieveForContext(
+    { kind: "teaching", projectId: project.id, conversationId },
+    question,
+  );
+  const memoryBlock = memoryContextBlock(memory.items);
   const userMessage = await appendMessage(conversationId, {
     role: "user",
     text: question,
@@ -190,6 +205,7 @@ export async function askQuestion(
         history: history
           .slice(-6)
           .map((message) => `${message.role === "user" ? "用户" : "老师"}：${message.text.slice(0, 300)}`),
+        ...(memoryBlock ? { memoryBlock } : {}),
       }),
       tools: buildTools(project),
       maxToolCalls: MAX_TOOL_CALLS,
@@ -212,6 +228,22 @@ export async function askQuestion(
     citations,
     toolCalls: answer.toolCalls,
   });
+
+  // Memory extraction runs after the answer is durable and can never break teaching:
+  // the verbatim question is deterministic; AI insight extraction only runs with a
+  // configured model and degrades to an honest skip otherwise.
+  await recordLearningQuestion(project.id, conversation.unitId, question).catch(() => undefined);
+  if (!isFake() && (await llmStatus()).available) {
+    await extractLearningInsights(
+      project.id,
+      conversation.unitId,
+      [
+        { role: "user", text: question },
+        { role: "assistant", text: answer.text },
+      ],
+      { ask: (input) => ask(input) },
+    ).catch(() => undefined);
+  }
 
   return { userMessage, assistantMessage, citations };
 }

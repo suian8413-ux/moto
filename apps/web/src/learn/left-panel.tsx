@@ -1,9 +1,10 @@
 /**
  * Left column: project list, absolute-path import form and the deterministic outline.
  * It owns no data fetching; selecting a project or unit only changes the URL state,
- * which the shell turns into requests.
+ * which the shell turns into requests. Learning progress marks (DESIGN.md §14) are
+ * user-explicit LEARNING memories — the buttons call the memory-backed progress API.
  */
-import type { GalaOutline, GalaProject } from "@mote/contracts";
+import type { GalaOutline, GalaProgress, GalaProject } from "@mote/contracts";
 
 const kindLabel: Record<string, string> = {
   orientation: "定位",
@@ -22,6 +23,13 @@ const statusLabel: Record<string, string> = {
   importing: "索引中",
   ready: "就绪",
   failed: "失败",
+};
+
+const progressLabel: Record<string, string> = {
+  not_started: "未开始",
+  learning: "学习中",
+  understood: "已理解",
+  confused: "有疑问",
 };
 
 export function UnitKindBadge({ kind }: { kind: string }) {
@@ -47,6 +55,9 @@ export type LearnLeftProps = {
   outlineError: string;
   activeUnitId: string;
   onSelectUnit: (unitId: string) => void;
+  progress: GalaProgress | null;
+  markingUnitId: string;
+  onMarkProgress: (unitId: string, status: "learning" | "understood" | "confused") => void;
 };
 
 export function LearnLeft({
@@ -68,9 +79,14 @@ export function LearnLeft({
   outlineError,
   activeUnitId,
   onSelectUnit,
+  progress,
+  markingUnitId,
+  onMarkProgress,
 }: LearnLeftProps) {
   const activeProject = projects.find((project) => project.id === activeProjectId) ?? null;
   const units = outline?.units ?? [];
+  const progressByUnit = new Map((progress?.units ?? []).map((entry) => [entry.unitId, entry]));
+  const activeProgress = progressByUnit.get(activeUnitId) ?? null;
 
   return (
     <aside className="gala-left">
@@ -163,25 +179,64 @@ export function LearnLeft({
           <p className="gala-hint">这个项目还没有可用单元。</p>
         ) : null}
         <ol className="gala-outline">
-          {units.map((unit) => (
-            <li key={unit.id}>
-              <button
-                type="button"
-                className={`gala-unit${unit.id === activeUnitId ? " is-active" : ""}`}
-                onClick={() => onSelectUnit(unit.id)}
-              >
-                <span className="gala-unit-index">{unit.order + 1}</span>
-                <span className="gala-unit-body">
-                  <span className="gala-unit-title">{unit.title}</span>
-                  <span className="gala-unit-meta">
-                    <UnitKindBadge kind={unit.kind} />
-                    <span>{unit.evidenceRefs.length} 条证据</span>
+          {units.map((unit) => {
+            const unitProgress = progressByUnit.get(unit.id);
+            return (
+              <li key={unit.id}>
+                <button
+                  type="button"
+                  className={`gala-unit${unit.id === activeUnitId ? " is-active" : ""}`}
+                  onClick={() => onSelectUnit(unit.id)}
+                >
+                  <span className="gala-unit-index">{unit.order + 1}</span>
+                  <span className="gala-unit-body">
+                    <span className="gala-unit-title">{unit.title}</span>
+                    <span className="gala-unit-meta">
+                      <UnitKindBadge kind={unit.kind} />
+                      <span>{unit.evidenceRefs.length} 条证据</span>
+                      {unitProgress && unitProgress.status !== "not_started" ? (
+                        <span className={`gala-progress gala-progress-${unitProgress.status}`}>
+                          {progressLabel[unitProgress.status]}
+                        </span>
+                      ) : null}
+                    </span>
                   </span>
-                </span>
-              </button>
-            </li>
-          ))}
+                </button>
+              </li>
+            );
+          })}
         </ol>
+        {activeUnitId && activeProjectId ? (
+          <div className="gala-progress-marks">
+            <div className="gala-section-head">
+              <h3>我的进度</h3>
+              {activeProgress && activeProgress.status !== "not_started" ? (
+                <span className={`gala-progress gala-progress-${activeProgress.status}`}>
+                  {progressLabel[activeProgress.status]}
+                </span>
+              ) : null}
+            </div>
+            <div className="gala-progress-actions">
+              {(["learning", "understood", "confused"] as const).map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  className="gala-link"
+                  disabled={markingUnitId === activeUnitId}
+                  onClick={() => onMarkProgress(activeUnitId, status)}
+                >
+                  {markingUnitId === activeUnitId ? "记录中…" : progressLabel[status]}
+                </button>
+              ))}
+            </div>
+            <p className="gala-hint">
+              进度保存在统一记忆中：讲解与答疑会参考它调整起点，但它不是可引用证据。
+              {activeProgress && activeProgress.questionCount > 0
+                ? ` 本单元已记录 ${activeProgress.questionCount} 个疑问。`
+                : ""}
+            </p>
+          </div>
+        ) : null}
       </section>
     </aside>
   );

@@ -30,6 +30,7 @@ export function lessonUserPrompt(input: {
   learningGoals: string[];
   evidenceBlocks: Array<{ path: string; startLine: number; endLine: number; content: string }>;
   symbolHints: string[];
+  memoryBlock?: string;
 }): string {
   const evidence = input.evidenceBlocks
     .map(
@@ -40,11 +41,14 @@ export function lessonUserPrompt(input: {
   const symbols = input.symbolHints.length
     ? `\n\n相关符号（只给签名，正文按需引用上面的证据）：\n- ${input.symbolHints.join("\n- ")}`
     : "";
+  // Memory context shapes how to teach (start point, depth, what was already
+  // understood) but is never citable evidence: citations stay bound to the blocks above.
+  const memory = input.memoryBlock ? `\n\n${input.memoryBlock}\n` : "";
   return `项目：${input.projectName}
 本次要讲的单元：【${input.title}】（类型：${input.kind}）
 这个单元的确定性摘要：${input.summary}
 学习目标：
-${input.learningGoals.map((goal) => `- ${goal}`).join("\n")}
+${input.learningGoals.map((goal) => `- ${goal}`).join("\n")}${memory}
 
 以下是你可以引用的全部证据（这是上限，不要引用别的文件）：
 ${evidence}${symbols}
@@ -52,10 +56,16 @@ ${evidence}${symbols}
 请按规则写这一节的讲解。`;
 }
 
-export function qaUserPrompt(input: { question: string; projectName: string; history: string[] }): string {
+export function qaUserPrompt(input: {
+  question: string;
+  projectName: string;
+  history: string[];
+  memoryBlock?: string;
+}): string {
   const history = input.history.length
     ? `\n\n之前的问答（供参考，不要重复）：\n${input.history.join("\n")}`
     : "";
+  const memory = input.memoryBlock ? `\n\n${input.memoryBlock}` : "";
   return `项目：${input.projectName}
-用户的问题：${input.question}${history}`;
+用户的问题：${input.question}${memory}${history}`;
 }

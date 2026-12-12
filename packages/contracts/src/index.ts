@@ -641,6 +641,120 @@ export const galaErrorSchema = z.object({
   error: z.object({ code: galaErrorCodeSchema, message: z.string() }),
 });
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Unified memory (DESIGN.md §14, docs/engineering/MEMORY_FRAMEWORK.md).
+// Four layers with hard scope rules; provenance and replacement chains are part
+// of the contract so the UI can show where a memory came from and what replaced it.
+// ─────────────────────────────────────────────────────────────────────────────
+export const memoryLayerSchema = z.enum(["global", "workspace", "learning", "session"]);
+export const memoryKindSchema = z.enum([
+  "fact",
+  "preference",
+  "goal",
+  "progress",
+  "understanding",
+  "question",
+  "note",
+]);
+export const memoryOriginSchema = z.enum(["user", "ai", "derived", "shared"]);
+export const memorySourceTypeSchema = z.enum([
+  "manual",
+  "qa",
+  "lesson",
+  "progress_mark",
+  "share",
+  "promote",
+  "extraction",
+]);
+export const memoryStatusSchema = z.enum(["active", "superseded", "expired", "archived"]);
+export const memorySchema = z.object({
+  id: z.string().uuid(),
+  layer: memoryLayerSchema,
+  kind: memoryKindSchema,
+  content: z.string(),
+  status: memoryStatusSchema,
+  workspaceId: z.string().uuid().nullable(),
+  projectId: z.string().uuid().nullable(),
+  unitId: z.string().uuid().nullable(),
+  sessionKey: z.string().nullable(),
+  origin: memoryOriginSchema,
+  sourceType: memorySourceTypeSchema,
+  sourceId: z.string().uuid().nullable(),
+  conversationId: z.string().uuid().nullable(),
+  confidence: z.number().int().min(0).max(100),
+  conflictKey: z.string().nullable(),
+  supersededBy: z.string().uuid().nullable(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  expiresAt: z.string().nullable(),
+});
+// What record/update surface when a new memory collided with existing ones: the
+// collision itself is information, never a silent overwrite.
+export const memoryConflictSchema = z.object({
+  id: z.string().uuid(),
+  content: z.string(),
+  origin: memoryOriginSchema,
+  superseded: z.boolean(),
+});
+export const memoryCreateInputSchema = z
+  .object({
+    layer: memoryLayerSchema,
+    kind: memoryKindSchema,
+    content: z.string().trim().min(1).max(2000),
+    workspaceId: z.string().uuid().optional(),
+    projectId: z.string().uuid().optional(),
+    unitId: z.string().uuid().optional(),
+    sessionKey: z.string().trim().min(1).max(200).optional(),
+  })
+  .refine(
+    (input) =>
+      input.layer === "global" ||
+      (input.layer === "workspace" && !!input.workspaceId) ||
+      (input.layer === "learning" && !!input.projectId) ||
+      (input.layer === "session" && !!input.sessionKey),
+    { message: "Layer and scope keys do not match." },
+  );
+export const memoryUpdateInputSchema = z.object({
+  content: z.string().trim().min(1).max(2000).optional(),
+  status: z.enum(["active", "archived"]).optional(),
+});
+export const memoryShareInputSchema = z.discriminatedUnion("target", [
+  z.object({ target: z.literal("global") }),
+  z.object({ target: z.literal("workspace"), workspaceId: z.string().uuid() }),
+]);
+export const memoryListSchema = z.object({
+  items: z.array(memorySchema),
+  total: z.number().int(),
+});
+export const memoryStatsSchema = z.object({
+  layers: z.array(
+    z.object({
+      layer: memoryLayerSchema,
+      active: z.number().int(),
+      superseded: z.number().int(),
+      archived: z.number().int(),
+    }),
+  ),
+});
+// GalaGame learning progress: user-explicit unit marks kept as LEARNING memories.
+export const galaProgressMarkSchema = z.object({
+  status: z.enum(["learning", "understood", "confused"]),
+  note: z.string().trim().max(2000).optional(),
+});
+export const galaUnitProgressSchema = z.object({
+  unitId: z.string().uuid(),
+  status: z.enum(["not_started", "learning", "understood", "confused"]),
+  note: z.string().nullable(),
+  markedAt: z.string().nullable(),
+  lessonGenerated: z.boolean(),
+  questionCount: z.number().int(),
+  conversationCount: z.number().int(),
+});
+export const galaProgressSchema = z.object({
+  projectId: z.string().uuid(),
+  units: z.array(galaUnitProgressSchema),
+});
+
 export type GalaFileRole = z.infer<typeof galaFileRoleSchema>;
 export type GalaLanguage = z.infer<typeof galaLanguageSchema>;
 export type GalaAnalysisLevel = z.infer<typeof galaAnalysisLevelSchema>;
@@ -661,3 +775,17 @@ export type GalaLesson = z.infer<typeof galaLessonSchema>;
 export type GalaMessage = z.infer<typeof galaMessageSchema>;
 export type GalaConversation = z.infer<typeof galaConversationSchema>;
 export type GalaErrorCode = z.infer<typeof galaErrorCodeSchema>;
+export type MemoryLayer = z.infer<typeof memoryLayerSchema>;
+export type MemoryKind = z.infer<typeof memoryKindSchema>;
+export type MemoryOrigin = z.infer<typeof memoryOriginSchema>;
+export type MemorySourceType = z.infer<typeof memorySourceTypeSchema>;
+export type MemoryStatus = z.infer<typeof memoryStatusSchema>;
+export type Memory = z.infer<typeof memorySchema>;
+export type MemoryConflict = z.infer<typeof memoryConflictSchema>;
+export type MemoryCreateInput = z.infer<typeof memoryCreateInputSchema>;
+export type MemoryUpdateInput = z.infer<typeof memoryUpdateInputSchema>;
+export type MemoryShareInput = z.infer<typeof memoryShareInputSchema>;
+export type MemoryStats = z.infer<typeof memoryStatsSchema>;
+export type GalaProgressMark = z.infer<typeof galaProgressMarkSchema>;
+export type GalaUnitProgress = z.infer<typeof galaUnitProgressSchema>;
+export type GalaProgress = z.infer<typeof galaProgressSchema>;

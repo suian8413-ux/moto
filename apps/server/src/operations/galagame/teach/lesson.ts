@@ -12,6 +12,9 @@ import { LESSON_SYSTEM_PROMPT, lessonUserPrompt } from "./prompts.js";
 import { citationKey, invalidSummary, parseCitations, verifyCitations } from "./citations.js";
 import { fakeLessonBody, fakeModelInfo, isFake } from "./fake-model.js";
 import { getLesson, getUnit, saveLesson, symbolsInFiles, extractedTextsFor } from "../store.js";
+// Unified memory (DESIGN.md §14): the learner's progress shapes the starting point,
+// never the citable evidence.
+import { memoryContextBlock, retrieveForContext } from "../../memory.js";
 
 const CONTEXT_CHAR_BUDGET = 12_000;
 const BLOCK_CHAR_BUDGET = 1_800;
@@ -152,6 +155,11 @@ export async function generateLesson(
     project.id,
     blocks.map((block) => block.path),
   );
+  const memory = await retrieveForContext(
+    { kind: "teaching", projectId: project.id },
+    `${unit.title} ${unit.summary}`,
+  );
+  const memoryBlock = memoryContextBlock(memory.items);
   const userPrompt = lessonUserPrompt({
     projectName: project.name,
     title: unit.title,
@@ -160,6 +168,7 @@ export async function generateLesson(
     learningGoals: unit.learningGoals,
     evidenceBlocks: blocks,
     symbolHints: hints,
+    ...(memoryBlock ? { memoryBlock } : {}),
   });
 
   // Fake-model variants: "invalid" fails both attempts (degradation path), "repair"

@@ -10,6 +10,7 @@ import type {
   GalaLesson,
   GalaMessage,
   GalaOutline,
+  GalaProgress,
   GalaProject,
   GalaSearch,
   GalaSearchHit,
@@ -95,6 +96,11 @@ export default function GalaGame() {
   const [importError, setImportError] = useState("");
   const [importNotice, setImportNotice] = useState("");
   const [reindexing, setReindexing] = useState(false);
+
+  // Learning progress (DESIGN.md §14): user-explicit unit marks stored as LEARNING
+  // memories; reload after every mark so the outline badges reflect the store.
+  const [progress, setProgress] = useState<GalaProgress | null>(null);
+  const [markingUnitId, setMarkingUnitId] = useState("");
 
   const writeRoute = useCallback((next: LearnRoute, mode: "push" | "replace") => {
     const params = new URLSearchParams(location.search);
@@ -210,6 +216,14 @@ export default function GalaGame() {
       })
       .catch(() => {
         if (!cancelled) setFiles(null);
+      });
+    galaApi
+      .progress(projectId)
+      .then((value) => {
+        if (!cancelled) setProgress(value);
+      })
+      .catch(() => {
+        if (!cancelled) setProgress(null);
       });
     return () => {
       cancelled = true;
@@ -410,6 +424,20 @@ export default function GalaGame() {
     }
   }
 
+  async function handleMarkProgress(unitId: string, status: "learning" | "understood" | "confused") {
+    const projectId = route.projectId;
+    if (!projectId || !unitId || markingUnitId) return;
+    setMarkingUnitId(unitId);
+    try {
+      await galaApi.markProgress(projectId, unitId, status);
+      setProgress(await galaApi.progress(projectId));
+    } catch (error) {
+      setImportError(describeError(error));
+    } finally {
+      setMarkingUnitId("");
+    }
+  }
+
   return (
     <div className="gala-shell">
       <header className="gala-topbar">
@@ -425,6 +453,9 @@ export default function GalaGame() {
             : null}
           {status && !llmAvailable ? "模型不可用" : null}
         </span>
+        <a className="gala-back" href="/?view=memory">
+          我的记忆
+        </a>
         <a className="gala-back" href="/">
           返回工作台
         </a>
@@ -465,6 +496,9 @@ export default function GalaGame() {
           outlineError={outlineError}
           activeUnitId={route.unitId}
           onSelectUnit={(unitId) => writeRoute({ projectId: route.projectId, unitId }, "push")}
+          progress={progress}
+          markingUnitId={markingUnitId}
+          onMarkProgress={(unitId, status) => void handleMarkProgress(unitId, status)}
         />
         <LearnCenter
           project={project}

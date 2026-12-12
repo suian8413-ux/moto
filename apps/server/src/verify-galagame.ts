@@ -18,7 +18,7 @@
  *   GALA_SKIP_SCALE=1   skip the scale regression import
  */
 import "./config.js";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { cpSync, mkdirSync, rmSync } from "node:fs";
 import { mkdir, readFile, readdir, stat as statFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -31,6 +31,7 @@ import {
   galaFilesSchema,
   galaLessonSchema,
   galaOutlineSchema,
+  galaProgressSchema,
   galaProjectSchema,
   galaSearchSchema,
 } from "@mote/contracts";
@@ -53,6 +54,16 @@ import {
   listUnits,
 } from "./operations/galagame/store.js";
 import { generateLesson } from "./operations/galagame/teach/lesson.js";
+import {
+  expireSessions,
+  learningProgressView,
+  markUnitProgress,
+  recordLearningQuestion,
+  recordMemory,
+  retrieveForContext,
+  sessionExpiry,
+  shareMemory,
+} from "./operations/memory.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Configuration
@@ -399,6 +410,7 @@ async function main(): Promise<void> {
       ["A18", "纯文档语料真实导入可教"],
       ["A19", "容器文档（DOCX/EPUB）真实导入可教且证据可回读"],
       ["A20", "Mote 主题资料库接入：真实快照→学习语料（无材料时诚实跳过）"],
+      ["A21", "统一记忆：四层隔离/冲突/共享/进度/TTL"],
       ["A15", "可重建（隔离语料，删除后重建一致）"],
     ];
     for (const [id, title] of pending) skip(id, title, "前置导入失败，未执行");
@@ -1386,6 +1398,186 @@ async function main(): Promise<void> {
     }
   });
 
+  // ── A21: unified memory (DESIGN.md §14) ───────────────────────────────────
+  // Real DB operations on isolated fixture rows: four layers with scope isolation,
+  // conflict rules (user outranks AI), explicit share, learning progress and session
+  // TTL. All rows carry a MEMVERIFY marker and are removed in finally.
+  await runCheck("A21", "统一记忆：四层隔离/冲突/共享/进度/TTL", async () => {
+    const [ws] = await rawRows<{ id: string }>(
+      sql`insert into workspaces (need_text) values ('MEMVERIFY 记忆验收主题') returning id`,
+    );
+    const workspaceId = ws!.id;
+    const [proj] = await rawRows<{ id: string }>(
+      sql`insert into gala_projects (name, root_path, status, stats)
+          values ('MEMVERIFY 记忆验收项目', ${"mem-verify:" + randomUUID()}, 'ready', '{}') returning id`,
+    );
+    const projectId = proj!.id;
+    const unitRows = await rawRows<{ id: string }>(
+      sql`insert into gala_units (project_id, "order", kind, title, summary, learning_goals, evidence_refs, depends_on)
+          values
+          (${projectId}, 0, 'module', 'MEMVERIFY 单元一', '验收单元一', '[]'::jsonb, '[]'::jsonb, '[]'::jsonb),
+          (${projectId}, 1, 'module', 'MEMVERIFY 单元二', '验收单元二', '[]'::jsonb, '[]'::jsonb, '[]'::jsonb)
+          returning id`,
+    );
+    const unitId = unitRows[0]!.id;
+    const sessionKey = `memverify-conv-${randomUUID()}`;
+    try {
+      const failures: string[] = [];
+
+      // 1. Four layers record; global carries no scope keys.
+      const globalMem = await recordMemory({
+        layer: "global",
+        kind: "preference",
+        content: "MEMVERIFY 全局偏好：先结论后细节",
+        origin: "user",
+        sourceType: "manual",
+      });
+      if (!globalMem.memory) failures.push("global 记忆写入失败");
+      const workspaceMem = await recordMemory({
+        layer: "workspace",
+        kind: "fact",
+        content: "MEMVERIFY 主题事实：验收脚本在 8788 端口运行",
+        origin: "user",
+        sourceType: "manual",
+        workspaceId,
+      });
+      if (!workspaceMem.memory) failures.push("workspace 记忆写入失败");
+      const learningMem = await recordMemory({
+        layer: "learning",
+        kind: "understanding",
+        content: "MEMVERIFY 学习事实：已理解导入管线",
+        origin: "ai",
+        sourceType: "extraction",
+        projectId,
+        confidence: 70,
+      });
+      if (!learningMem.memory) failures.push("learning 记忆写入失败");
+      const sessionMem = await recordMemory({
+        layer: "session",
+        kind: "note",
+        content: "MEMVERIFY 会话备注：正在验收记忆",
+        origin: "user",
+        sourceType: "manual",
+        sessionKey,
+        expiresAt: sessionExpiry(),
+      });
+      if (!sessionMem.memory) failures.push("session 记忆写入失败");
+
+      // 2. Scope isolation: teaching sees learning+global+session; explorer sees
+      // workspace+global; nothing crosses projects/workspaces.
+      const teaching = await retrieveForContext({ kind: "teaching", projectId, conversationId: sessionKey });
+      const teachingTexts = teaching.items.map((item) => item.content);
+      for (const needle of ["学习事实", "全局偏好", "会话备注"]) {
+        if (!teachingTexts.some((text) => text.includes(needle)))
+          failures.push(`teaching 检索缺少 ${needle}`);
+      }
+      if (teachingTexts.some((text) => text.includes("主题事实")))
+        failures.push("teaching 检索不应看到 workspace 层记忆");
+      const explorer = await retrieveForContext({ kind: "explorer", workspaceId });
+      const explorerTexts = explorer.items.map((item) => item.content);
+      if (!explorerTexts.some((text) => text.includes("主题事实")))
+        failures.push("explorer 检索缺少本主题记忆");
+      if (!explorerTexts.some((text) => text.includes("全局偏好")))
+        failures.push("explorer 检索缺少全局记忆");
+      if (explorerTexts.some((text) => text.includes("学习事实")))
+        failures.push("explorer 检索不应看到 learning 层记忆");
+
+      // 3. Conflicts: similar user memory supersedes; AI write against user is refused;
+      // progress marks supersede by structured key.
+      const supersede = await recordMemory({
+        layer: "workspace",
+        kind: "fact",
+        content: "MEMVERIFY 主题事实：验收脚本在 8788 端口真实运行",
+        origin: "user",
+        sourceType: "manual",
+        workspaceId,
+      });
+      if (!supersede.memory || !supersede.conflicts.some((c) => c.superseded))
+        failures.push("自由文本冲突未触发取代");
+      const refused = await recordMemory({
+        layer: "workspace",
+        kind: "fact",
+        content: "MEMVERIFY 主题事实：验收脚本在 8788 端口真实运行并可复现",
+        origin: "ai",
+        sourceType: "extraction",
+        workspaceId,
+        confidence: 70,
+      });
+      if (refused.memory) failures.push("AI 记忆不应压过用户记忆");
+      const mark = await markUnitProgress(projectId, unitId, { status: "learning" });
+      const markAgain = await markUnitProgress(projectId, unitId, { status: "understood" });
+      if (!markAgain.memory || !markAgain.conflicts.some((c) => c.id === mark.memory?.id && c.superseded))
+        failures.push("进度标记未按 conflictKey 取代旧标记");
+      const activeProgress = await rawRows<{ count: number }>(
+        sql`select count(*)::int as count from memories
+            where layer = 'learning' and project_id = ${projectId}
+              and kind = 'progress' and status = 'active'`,
+      );
+      if (Number(activeProgress[0]?.count ?? 0) !== 1) failures.push("同单元应只有一条 active 进度记忆");
+
+      // 4. Questions accumulate; duplicate is idempotent.
+      const q1 = await recordLearningQuestion(projectId, unitId, "MEMVERIFY 为什么 pg-boss 独占调度？");
+      const q1Again = await recordLearningQuestion(projectId, unitId, "MEMVERIFY 为什么 pg-boss 独占调度？");
+      if (!q1.memory || !q1Again.memory || q1Again.created) failures.push("重复提问应幂等 touch 而不是新增");
+      const q2 = await recordLearningQuestion(
+        projectId,
+        unitId,
+        "MEMVERIFY pg-boss 与 pg-boss 重试预算如何计算？",
+      );
+      if (!q2.created) failures.push("相似新问题应累积");
+
+      // 5. Progress view reflects marks + deterministic facts.
+      const view = await learningProgressView(projectId);
+      const unitView = view.units.find((entry) => entry.unitId === unitId);
+      if (unitView?.status !== "understood")
+        failures.push(`进度视图状态=${unitView?.status}，期望 understood`);
+      if (unitView?.questionCount !== 2) failures.push(`疑问计数=${unitView?.questionCount}，期望 2`);
+      const unitView2 = view.units[1];
+      if (unitView2?.status !== "not_started") failures.push("未标记单元应为 not_started");
+
+      // 6. Explicit share: workspace → global carries provenance. The share targets
+      // the newest active row (the conflict step above superseded the first one).
+      const shared = await shareMemory(supersede.memory!.id, { target: "global" });
+      if (!shared.memory || shared.memory.layer !== "global" || shared.memory.origin !== "shared")
+        failures.push("共享到全局失败或来源链缺失");
+      if (shared.memory?.sourceId !== supersede.memory!.id)
+        failures.push("共享记忆 sourceId 未指向原记忆");
+
+      // 7. Session TTL: a past expiry is retired by the lazy sweep.
+      await recordMemory({
+        layer: "session",
+        kind: "note",
+        content: "MEMVERIFY 已过期会话记忆",
+        origin: "user",
+        sourceType: "manual",
+        sessionKey,
+        expiresAt: new Date(Date.now() - 1000),
+      });
+      const expired = await expireSessions();
+      if (expired < 1) failures.push("过期会话未被标记 expired");
+
+      return {
+        status: failures.length ? "FAIL" : "PASS",
+        note: `layers=4 conflicts ok, share ok, progress ok, questions=2, expired=${expired}`,
+        detail: {
+          workspaceId,
+          projectId,
+          unitId,
+          sessionKey,
+          teachingLayers: teaching.items.map((item) => item.layer),
+          explorerLayers: explorer.items.map((item) => item.layer),
+        },
+        failures,
+      };
+    } finally {
+      // Fixture cleanup: project/workspace cascades remove scoped memories; the
+      // global layer has no scope key, so MEMVERIFY-marked rows are deleted directly.
+      await rawRows(sql`delete from gala_projects where id = ${projectId}`).catch(() => undefined);
+      await rawRows(sql`delete from workspaces where id = ${workspaceId}`).catch(() => undefined);
+      await rawRows(sql`delete from memories where content like '%MEMVERIFY%'`).catch(() => undefined);
+    }
+  });
+
   // ── A15: delete and rebuild must reproduce identical artifacts ────────────
   // Runs on an isolated scratch copy, never on a user project: deleting the real project
   // would cascade-delete the user's conversations (that data loss actually happened when
@@ -1482,6 +1674,8 @@ async function runHttpChecks(context: HttpContext | null): Promise<void> {
       ["H4", "HTTP GET /search?q=guarded"],
       ["H5", "HTTP GET /evidence"],
       ["H6", "HTTP POST /lessons 讲解生成或降级"],
+      ["M1", "HTTP 记忆 CRUD（POST/GET/PATCH/DELETE）"],
+      ["M2", "HTTP 学习进度标记与进度视图"],
     ] as const) {
       skip(id, title, `API 不在线（${projectsReply.error}）`);
     }
@@ -1621,6 +1815,99 @@ async function runHttpChecks(context: HttpContext | null): Promise<void> {
   if (failures.length)
     fail("H6", "HTTP POST /lessons 讲解生成或降级", `status=${reply.status}`, failures, detail);
   else pass("H6", "HTTP POST /lessons 讲解生成或降级", summary, detail);
+
+  // ── Memory HTTP surface (DESIGN.md §14): create → list → patch → delete, plus
+  // the GalaGame progress routes when a unit is available. MEMVERIFY content only.
+  const memRecordSchema = z.object({
+    memory: z.object({ id: z.string(), layer: z.string(), content: z.string() }).nullable(),
+    conflicts: z.array(z.object({ id: z.string(), superseded: z.boolean() })),
+    created: z.boolean(),
+  });
+  const memCreate = await requestJson(`${apiBase}/api/memory`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      layer: "global",
+      kind: "note",
+      content: "MEMVERIFY HTTP 记忆写入验收",
+    }),
+  });
+  if (isOffline(memCreate)) {
+    skip("M1", "HTTP 记忆 CRUD（POST/GET/PATCH/DELETE）", `请求失败（${memCreate.error}）`);
+  } else {
+    const mFailures: string[] = [];
+    const parsedCreate = memRecordSchema.safeParse(memCreate.body);
+    if (memCreate.status !== 201 || !parsedCreate.success || !parsedCreate.data.memory)
+      mFailures.push(`POST /api/memory status=${memCreate.status}, created=${parsedCreate.success}`);
+    const memoryId = parsedCreate.success ? parsedCreate.data.memory?.id : undefined;
+    const memList = await requestJson(`${apiBase}/api/memory?q=MEMVERIFY&status=active&layer=global`);
+    if (isOffline(memList)) mFailures.push(`GET /api/memory 离线（${memList.error}）`);
+    else if (memList.status !== 200) mFailures.push(`GET /api/memory status=${memList.status}`);
+    let patched = false;
+    if (memoryId) {
+      const memPatch = await requestJson(`${apiBase}/api/memory/${memoryId}`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ content: "MEMVERIFY HTTP 记忆写入验收（已更新）" }),
+      });
+      patched = !isOffline(memPatch) && memPatch.status === 200;
+      if (isOffline(memPatch)) mFailures.push(`PATCH /api/memory 离线（${memPatch.error}）`);
+      else if (!patched) mFailures.push(`PATCH /api/memory status=${memPatch.status}`);
+      const memDelete = await requestJson(`${apiBase}/api/memory/${memoryId}`, { method: "DELETE" });
+      if (isOffline(memDelete)) mFailures.push(`DELETE /api/memory 离线（${memDelete.error}）`);
+      else if (memDelete.status !== 200) {
+        mFailures.push(`DELETE /api/memory status=${memDelete.status}`);
+      }
+    } else {
+      mFailures.push("POST 未返回记忆 id");
+    }
+    if (mFailures.length)
+      fail("M1", "HTTP 记忆 CRUD（POST/GET/PATCH/DELETE）", `status=${memCreate.status}`, mFailures);
+    else
+      pass(
+        "M1",
+        "HTTP 记忆 CRUD（POST/GET/PATCH/DELETE）",
+        patched ? "201→200→200→200 全链路" : "201/GET/DELETE",
+      );
+  }
+
+  if (context?.units[0]?.id) {
+    const progressUnitId = context.units[0]!.id;
+    const markReply = await requestJson(
+      `${apiBase}/api/galagame/projects/${httpProjectId}/units/${progressUnitId}/progress`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ status: "learning", note: "MEMVERIFY HTTP 进度标记验收" }),
+      },
+    );
+    if (isOffline(markReply)) {
+      skip("M2", "HTTP 学习进度标记与进度视图", `请求失败（${markReply.error}）`);
+    } else {
+      const m2Failures: string[] = [];
+      if (markReply.status !== 201) m2Failures.push(`POST progress status=${markReply.status}`);
+      const viewReply = await requestJson(`${apiBase}/api/galagame/projects/${httpProjectId}/progress`);
+      if (isOffline(viewReply)) {
+        m2Failures.push(`GET progress 离线（${viewReply.error}）`);
+      } else if (viewReply.status !== 200) {
+        m2Failures.push(`GET progress status=${viewReply.status}`);
+      } else {
+        const view = galaProgressSchema.safeParse(viewReply.body);
+        if (!view.success) m2Failures.push(`进度视图 schema: ${zodIssues(view) ?? "unknown"}`);
+        else {
+          const entry = view.data.units.find((unit) => unit.unitId === progressUnitId);
+          if (entry?.status !== "learning") m2Failures.push(`进度视图状态=${entry?.status}，期望 learning`);
+        }
+      }
+      // Remove the progress memory again so the mark never leaks into the live project.
+      await rawRows(sql`delete from memories where content like '%MEMVERIFY HTTP 进度标记验收%'`);
+      if (m2Failures.length)
+        fail("M2", "HTTP 学习进度标记与进度视图", `status=${markReply.status}`, m2Failures);
+      else pass("M2", "HTTP 学习进度标记与进度视图", "201 → 视图 learning → 清理完成");
+    }
+  } else {
+    skip("M2", "HTTP 学习进度标记与进度视图", "没有可用 unitId");
+  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

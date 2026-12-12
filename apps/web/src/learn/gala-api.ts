@@ -16,6 +16,7 @@ import {
   galaLessonSchema,
   galaMessageSchema,
   galaOutlineSchema,
+  galaProgressSchema,
   galaProjectSchema,
   galaSearchSchema,
   type GalaConversation,
@@ -23,6 +24,7 @@ import {
   type GalaLesson,
   type GalaMessage,
   type GalaOutline,
+  type GalaProgress,
   type GalaProject,
   type GalaSearch,
 } from "@mote/contracts";
@@ -216,4 +218,20 @@ export const galaApi = {
       userMessage: response.userMessage,
       assistantMessage: response.assistantMessage,
     })),
+
+  // Learning progress (DESIGN.md §14): user-explicit unit marks + deterministic view.
+  progress: (projectId: string): Promise<GalaProgress> =>
+    request(projectPath(projectId, "/progress"), galaProgressSchema),
+
+  markProgress: (
+    projectId: string,
+    unitId: string,
+    status: "learning" | "understood" | "confused",
+    note?: string,
+  ): Promise<{ created: boolean }> =>
+    request(
+      projectPath(projectId, `/units/${encodeURIComponent(unitId)}/progress`),
+      z.object({ created: z.boolean() }),
+      post({ status, ...(note ? { note } : {}) }),
+    ).then((response) => ({ created: response.created })),
 };

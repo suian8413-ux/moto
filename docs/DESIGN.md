@@ -755,3 +755,21 @@ Inspector 按可用纵向切片逐步交付：先让独立应用显示当前服�
 - **Pi Agent Core**：复用 Agent 的事件订阅/工具调用生命周期，归一到 Mote 的 ActionRecord；以实际锁定的 Pi 包版本为准，不把 runtime 事件直接等同完整业务证据。[仓库](https://github.com/earendil-works/pi)。
 - **Langfuse**：能提供 LLM tracing、评估与实验，但五天内如果再部署一套平台，会出现业务证据和 tracing 的双重检视。先不把它作为依赖；未来需要跨服务模型质量分析时再接。[文档](https://langfuse.com/docs/observability/overview)。
 - **不采用**：LangGraph/通用 DAG、复杂 OTel Collector、多套日志服务、第二个业务数据库、为可视化专门设计的额外 Agent、任意脚本/SQL 执行调试控制台。
+
+## 14. 统一记忆（GLOBAL / WORKSPACE / LEARNING / SESSION）
+
+Mote 与 GalaGame 共用一套底层记忆管理（`operations/memory.ts` + `memories` 表），保留各自独立的业务配置、Agent 与注入策略。详细审计与实现依据见 `docs/engineering/MEMORY_FRAMEWORK.md`。
+
+### 14.1 层与作用域（必须一直成立）
+
+1. 四层：GLOBAL（用户长期，隐式单用户全域）、WORKSPACE（主题记忆，绑定 workspaceId）、LEARNING（学习记忆，绑定 projectId，可带 unitId）、SESSION（会话临时，绑定 sessionKey + expiresAt）。
+2. **隔离默认成立**：任何上下文检索只取当前作用域的 WORKSPACE/LEARNING/SESSION 记忆。跨主题流通只有两条路径：GLOBAL 层、用户显式 `share`。禁止自动混合不同主题/项目的上下文。
+3. **GLOBAL 只能由用户显式产生**：手动创建或用户确认的共享提升；AI 推断与自动流程禁止直写 GLOBAL。
+4. **来源必须可追溯**：每条记忆携带 origin（user/ai/derived/shared）、source_type、source_id、conversation_id。用户显式记忆永远压过 AI 推断记忆；两者冲突时 AI 写入被拒绝并报告，不静默覆盖。
+5. **替换链可审计**：被取代的记忆 status='superseded' 且 superseded_by 指向替代者；会话过期 status='expired'；归档/删除是用户显式操作。记忆是背景不是证据：任何产品不得把记忆当作可引用事实来源（GalaGame 引用校验、Explorer 证据规则不变）。
+
+### 14.2 统一操作与接入
+
+- 统一操作：record（幂等 + 冲突识别：结构化 conflict_key 或关键词 Jaccard ≥ 0.6）、retrieve（active 且未过期，层集合按作用域规则）、update/archive、delete、share、promoteSession、expireSessions、markUnitProgress、learningProgressView。
+- 接入点：GalaGame QA/Lesson 提示注入 memoryBlock（LEARNING+GLOBAL，QA 另含 SESSION）；Mote Explorer `get_context` 返回 WORKSPACE+GLOBAL 记忆字段；用户记忆管理走 `/api/memory`（CRUD/share/stats/提升）。
+- 记忆不改变既有权威：feedback(kind=requirement) 仍是显式要求唯一权威；galaConversations/galaMessages 仍是会话消息权威；assessments/snapshots 判断链不变。

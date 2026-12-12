@@ -5,6 +5,33 @@
 
 ---
 
+## R4 — Mote × GalaGame 统一记忆（2026-12-12）
+
+**起点**：`v4-mem-wip`（= v3-b 交付态）。终点快照 `v4-mem`（tree `d3dffdd5fcde8135`，--verify 0 差异）。权威契约 `DESIGN.md §14`，审计与设计依据 `docs/engineering/MEMORY_FRAMEWORK.md`。
+
+### 交付（四层统一记忆，共用底层、策略独立）
+
+- **迁移 0010 `memories` 表**：`layer`（global/workspace/learning/session）× 作用域键（workspaceId/projectId/unitId/sessionKey）由 CHECK 约束强制；`origin`（user/ai/derived/shared）+ `source_type` + `source_id` + `conversation_id` 完整来源链；`keywords` GIN（复用 gala tokenize）；`conflict_key` + `superseded_by` 替换链；`expires_at` 会话 TTL。**无既有表变更，纯 additive**。
+- **`operations/memory.ts` 统一操作**：recordMemory（同内容幂等 touch；结构化 conflictKey 或关键词 Jaccard≥0.6 触发取代并保留链；**AI 写入撞用户记忆被拒并报告，用户永远压过 AI**）/ retrieveForContext（teaching=本项目 learning+global+会话；explorer=本主题 workspace+global；跨主题流通只有 GLOBAL 与显式 share）/ update/delete/share（origin=shared+sourceId 溯源）/promoteSession/expireSessions（过期→expired 可查证不静默丢）/markUnitProgress/learningProgressView/recordLearningQuestion（**疑问累积不取代**，重复幂等）/memoryContextBlock（渲染为「仅背景、不是可引用证据」）。
+- **AI 提取（诚实降级）**：`extractLearningInsights` 仅在 `llmStatus().available` 时经现有 `ask()` 抽取持久事实（origin=ai，confidence 70，≤3 条）；无密钥跳过并在结果中说明，不伪造。QA 每轮确定性记录提问（origin=user，逐字），AI 提取失败不影响答疑。
+- **产品接入**：GalaGame QA/Lesson 提示注入 memoryBlock（citations 校验规则不变）；Mote Explorer `get_context` 增 `memory` 字段（≤8 条，EXPLORER_PROMPT 追加一句「记忆是背景不是证据」）；`/api/memory` CRUD+share+promote+stats；GalaGame 进度路由 `POST /units/:unitId/progress` + `GET /progress`。
+- **前端**：`/?view=memory` 记忆管理页（层/状态/关键词筛选、创建/编辑/归档/恢复/删除、显式共享到全局或其他主题、会话提升、冲突原文展示、逐层统计）；learn 大纲进度徽章 + 「我的进度」标记按钮 + 疑问计数。
+- **验收**：`verify-galagame.ts` 新增 A21（真实 DB 四层隔离/冲突方向/共享溯源/进度视图/疑问幂等/TTL 过期，隔离 fixture，finally 级联清理）+ M1（HTTP CRUD 全链路）+ M2（HTTP 进度标记→视图→清理）。
+
+### 测试与实测
+
+- 单测 **110/110**（+14 项记忆操作测试，真实 PG、随机 fixture、after 级联清理，不触碰用户数据）；`pnpm check` 全通过（format/lint/tsc/双前端 build）。
+- 真实验收 **PASS=27 FAIL=0 SKIP=2**（A20 资料库空诚实 SKIP；A13 按参数 SKIP；A21/M1/M2 新增全过）。修复过程：A21 首跑暴露「分享已被取代记忆」用例缺陷（改分享最新 active 行）；M2 首跑暴露 `markedAt` 未转 ISO 字符串（契约 400，已修）。
+- 迁移 0010 已应用本地库；`db:generate` 由 schema 派生（drizzle check 约束）。
+
+### 边界与未验证（如实）
+
+- 记忆管理页为服务构建产物验证（vite build 通过）+ API 契约解析覆盖；**未做浏览器人工点击验收**。
+- `MOTE_LLM_API_KEY` 空 → AI 洞察提取与教学正文仍 BLOCKED（确定性路径全绿：提问/进度/冲突/共享/过期）。
+- SESSION 层当前消费方为 GalaGame 会话（QA 注入含会话记忆）；Mote 侧尚无前台会话流，SESSION 写入仅 API 路径（机制完整、自动写入缺产品场景，不虚构）。
+
+---
+
 ## R3-B — Phase B：引用可读性 + learn 视图 + 真实论文验证（2026-12-12）
 
 **起点**：`v3-b-wip`（Phase A 终点 `v3-a` 工作区一致）。终点快照 `v3-b`；**Git 首提交 `7c1bba4`**（4884 文件，.env/.local 零泄露，无远程——远程归属待用户决定）。

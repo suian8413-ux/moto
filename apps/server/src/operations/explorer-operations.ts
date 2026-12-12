@@ -22,6 +22,7 @@ import {
 import { isReadMaterial } from "./read-evidence.js";
 import { deepSeekSearch, SearchAccessError, type DeepSeekSearchInput } from "../search/deepseek-search.js";
 import { AccessError, fingerprint, publicUrl, readPublicMaterial, type Material } from "./acquisition.js";
+import { retrieveForContext } from "./memory.js";
 import {
   guarded,
   reserveAction,
@@ -105,7 +106,7 @@ export async function turnSnapshot(ctx: RunContext) {
 }
 
 export async function runContext(ctx: RunContext) {
-  return guarded(ctx, async (tx, task, workspace) => ({
+  const context = await guarded(ctx, async (tx, task, workspace) => ({
     workspace,
     run: {
       id: task.id,
@@ -196,6 +197,23 @@ export async function runContext(ctx: RunContext) {
       .where(eq(actionRecords.taskId, task.id))
       .groupBy(actionRecords.operation),
   }));
+  // Unified memory (DESIGN.md §14): this workspace's memories + the user's global
+  // memories, as background. Read outside the guarded transaction (no business write,
+  // no lock held) and never fatal: a memory outage must not stop exploration.
+  const memory = await retrieveForContext(
+    { kind: "explorer", workspaceId: context.workspace.id },
+    undefined,
+    8,
+  ).catch(() => ({ items: [], expired: 0 }));
+  return {
+    ...context,
+    memory: memory.items.map((item) => ({
+      layer: item.layer,
+      origin: item.origin,
+      content: item.content,
+      updatedAt: item.updatedAt,
+    })),
+  };
 }
 
 export async function upsertPlan(ctx: RunContext, raw: PlanInput) {

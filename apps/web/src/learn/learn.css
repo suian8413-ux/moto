@@ -1063,3 +1063,177 @@ h3.gala-md-heading {
     max-height: 60vh;
   }
 }
+
+/* ── Learning progress marks (DESIGN.md §14) ─────────────────────────────── */
+.gala-progress {
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--gala-line);
+  white-space: nowrap;
+}
+.gala-progress-learning {
+  color: #8a6d1a;
+  border-color: #d9b64a;
+}
+.gala-progress-understood {
+  color: #2b6e46;
+  border-color: #6fbf8f;
+}
+.gala-progress-confused {
+  color: #a03b3b;
+  border-color: #d98a8a;
+}
+.gala-progress-marks {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--gala-line);
+}
+.gala-progress-marks .gala-section-head h3 {
+  font-size: 13px;
+  margin: 0;
+}
+.gala-progress-actions {
+  display: flex;
+  gap: 10px;
+  margin: 6px 0 4px;
+}
+
+/* ── Unified memory page (/?view=memory) ─────────────────────────────────── */
+.mem-body {
+  width: min(920px, 100%);
+  margin: 0 auto;
+  padding: 18px clamp(14px, 2.5vw, 32px) 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.mem-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.mem-stat {
+  font-size: 13px;
+  padding: 3px 10px;
+  border: 1px solid var(--gala-line);
+  border-radius: 999px;
+}
+.mem-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mem-form-row {
+  display: flex;
+  gap: 8px;
+}
+.mem-form-row .gala-input {
+  flex: 1;
+}
+.mem-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.mem-filters .gala-input {
+  flex: 1;
+  min-width: 140px;
+}
+.mem-tabs {
+  display: flex;
+  gap: 4px;
+}
+.mem-tab {
+  border: 1px solid var(--gala-line);
+  background: transparent;
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.mem-tab.is-active {
+  border-color: var(--gala-accent, #4a6fd4);
+  color: var(--gala-accent, #4a6fd4);
+}
+.mem-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.mem-item {
+  border: 1px solid var(--gala-line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mem-item-superseded,
+.mem-item-expired,
+.mem-item-archived {
+  opacity: 0.66;
+}
+.mem-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.mem-badge {
+  font-size: 11px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--gala-line);
+  white-space: nowrap;
+}
+.mem-origin-user {
+  border-color: #6fbf8f;
+  color: #2b6e46;
+}
+.mem-origin-ai {
+  border-color: #d9b64a;
+  color: #8a6d1a;
+}
+.mem-origin-shared,
+.mem-origin-derived {
+  border-color: #7a8ad4;
+  color: #4053a8;
+}
+.mem-status-superseded,
+.mem-status-expired,
+.mem-status-archived {
+  border-color: #b9b9b9;
+  color: #6f6f6f;
+}
+.mem-time {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--gala-muted, #7a7a7a);
+  white-space: nowrap;
+}
+.mem-content {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.mem-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mem-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.mem-danger {
+  color: #a03b3b;
+}

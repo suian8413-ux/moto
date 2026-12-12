@@ -60,6 +60,10 @@ import {
   listUnits,
   markProjectStatus,
 } from "./store.js";
+// Unified memory (DESIGN.md §14): user-explicit unit progress marks and the
+// deterministic learning progress view.
+import { learningProgressView, markUnitProgress } from "../memory.js";
+import { galaProgressMarkSchema, galaProgressSchema } from "@mote/contracts";
 
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
@@ -332,6 +336,34 @@ export function registerGalaRoutes(app: Hono) {
       const input = await readJson(c, galaAskInputSchema);
       const outcome = await askQuestion(project, conversationId, input.text);
       return c.json(outcome as never);
+    }),
+  );
+
+  // Learning progress (DESIGN.md §14.2): one user-explicit mark per unit, stored as a
+  // LEARNING memory with a structured conflict key so the newest mark wins and the
+  // replacement chain stays auditable.
+  app.post(
+    "/api/galagame/projects/:id/units/:unitId/progress",
+    handle(async (c) => {
+      const project = await getProject(projectIdOf(c));
+      const unitId = c.req.param("unitId") ?? "";
+      if (!UUID.test(unitId)) throw invalidInput("Invalid unit id.");
+      const mark = await readJson(c, galaProgressMarkSchema);
+      const outcome = await markUnitProgress(project.id, unitId, mark);
+      if (!outcome.memory) return c.json({ conflicts: outcome.conflicts, created: false } as never, 409);
+      return c.json(
+        { memory: outcome.memory, conflicts: outcome.conflicts, created: outcome.created } as never,
+        outcome.created ? 201 : 200,
+      );
+    }),
+  );
+
+  app.get(
+    "/api/galagame/projects/:id/progress",
+    handle(async (c) => {
+      const project = await getProject(projectIdOf(c));
+      const view = await learningProgressView(project.id);
+      return c.json(galaProgressSchema.parse(view) as never);
     }),
   );
 

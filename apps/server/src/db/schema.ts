@@ -9,7 +9,9 @@ import {
   bigint,
   uniqueIndex,
   index,
+  check,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 export const workspaces = pgTable("workspaces", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -477,4 +479,65 @@ export const galaActions = pgTable(
     endedAt: timestamp("ended_at", { withTimezone: true }),
   },
   (table) => [index("gala_actions_project_started_idx").on(table.projectId, table.startedAt)],
+);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Unified memory (DESIGN.md §14, docs/engineering/MEMORY_FRAMEWORK.md).
+// One table, four layers with hard scope invariants enforced by CHECK constraints:
+//   global   — user-level long-term memory; no scope keys; user-explicit writes only.
+//   workspace — one Mote topic (workspaceId); visible to that topic only.
+//   learning  — one GalaGame project (projectId, optional unitId).
+//   session   — one conversation (sessionKey) with a TTL; expired, not silently lost.
+// Superseded rows are kept with supersededBy so every replacement stays auditable,
+// and origin/sourceType/sourceId carry where a memory came from (user vs AI vs share).
+// ─────────────────────────────────────────────────────────────────────────────
+export const memories = pgTable(
+  "memories",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    // "global" | "workspace" | "learning" | "session" — validated against the scope
+    // columns by the memories_layer_scope_check constraint below.
+    layer: text("layer").notNull(),
+    kind: text("kind").notNull(),
+    content: text("content").notNull(),
+    // "active" | "superseded" | "expired" | "archived"; hard deletion is a real DELETE.
+    status: text("status").notNull().default("active"),
+    workspaceId: uuid("workspace_id").references(() => workspaces.id, { onDelete: "cascade" }),
+    projectId: uuid("project_id").references(() => galaProjects.id, { onDelete: "cascade" }),
+    unitId: uuid("unit_id").references(() => galaUnits.id, { onDelete: "set null" }),
+    sessionKey: text("session_key"),
+    // Provenance: who produced this memory and from which real row.
+    origin: text("origin").notNull(),
+    sourceType: text("source_type").notNull(),
+    sourceId: uuid("source_id"),
+    conversationId: uuid("conversation_id"),
+    confidence: integer("confidence").notNull().default(100),
+    // Tokenised content (gala_tokens.ts tokenize) — the GIN index is the retrieval path;
+    // scoring stays in application code so results stay explainable.
+    keywords: text("keywords").array().notNull().default([]),
+    // Structured conflict identity (e.g. "progress:<unitId>"); equal keys supersede.
+    conflictKey: text("conflict_key"),
+    supersededBy: uuid("superseded_by"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+  },
+  (table) => [
+    index("memories_layer_status_idx").on(table.layer, table.status),
+    index("memories_workspace_layer_idx").on(table.workspaceId, table.layer, table.status),
+    index("memories_project_layer_idx").on(table.projectId, table.layer, table.status),
+    index("memories_session_idx").on(table.sessionKey, table.status),
+    index("memories_keywords_gin").using("gin", table.keywords),
+    index("memories_superseded_idx").on(table.supersededBy),
+    // Layer/scope integrity: application code must not be the only guard.
+    check(
+      "memories_layer_scope_check",
+      sql`(
+        (layer = 'global' and workspace_id is null and project_id is null and session_key is null)
+        or (layer = 'workspace' and workspace_id is not null and project_id is null and session_key is null)
+        or (layer = 'learning' and project_id is not null)
+        or (layer = 'session' and session_key is not null and expires_at is not null)
+      )`,
+    ),
+  ],
 );
