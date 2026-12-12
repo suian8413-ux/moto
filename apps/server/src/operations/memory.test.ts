@@ -33,7 +33,7 @@ import {
   retrieveForContext,
   sessionExpiry,
   shareMemory,
-  teachingMemoryBlock,
+  teachingMemory,
   updateMemory,
 } from "./memory.js";
 
@@ -847,14 +847,15 @@ test("教学注入容错：记忆系统故障降级为空块，绝不带崩教�
     projectId: project.projectId,
     confidence: 70,
   });
-  const healthy = await teachingMemoryBlock(project.projectId, undefined, "导入管线");
-  assert.match(healthy, /\[记忆背景\]/);
-  assert.match(healthy, /学员已理解导入管线/);
+  const healthy = await teachingMemory(project.projectId, undefined, "导入管线");
+  assert.match(healthy.block, /\[记忆背景\]/);
+  assert.match(healthy.block, /学员已理解导入管线/);
   const broken = async () => {
     throw new Error("simulated memory outage");
   };
-  const degraded = await teachingMemoryBlock(project.projectId, undefined, "导入管线", broken);
-  assert.equal(degraded, "", "注入失败必须是空块而不是抛错");
+  const degraded = await teachingMemory(project.projectId, undefined, "导入管线", broken);
+  assert.equal(degraded.block, "", "注入失败必须是空块而不是抛错");
+  assert.deepEqual(degraded.items, [], "注入失败时条目也为空");
 });
 
 test("HTTP 引用校验：不存在的 workspace/project 精确 404 语义", async () => {

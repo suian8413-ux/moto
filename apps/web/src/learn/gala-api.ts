@@ -70,6 +70,7 @@ const galaAskResponseSchema = z.object({
   citations: z.array(galaCitationSchema).optional(),
   // How many memory rows actually joined this turn's prompt as background.
   memoryUsed: z.number().int().optional(),
+  memoryItems: z.array(z.object({ layer: z.string(), origin: z.string(), content: z.string() })).optional(),
 });
 
 export class GalaApiError extends Error {
@@ -216,7 +217,12 @@ export const galaApi = {
     projectId: string,
     conversationId: string,
     text: string,
-  ): Promise<{ userMessage: GalaMessage; assistantMessage: GalaMessage; memoryUsed: number }> =>
+  ): Promise<{
+    userMessage: GalaMessage;
+    assistantMessage: GalaMessage;
+    memoryUsed: number;
+    memoryItems: Array<{ layer: string; origin: string; content: string }>;
+  }> =>
     request(
       projectPath(projectId, `/conversations/${encodeURIComponent(conversationId)}/messages`),
       galaAskResponseSchema,
@@ -225,6 +231,7 @@ export const galaApi = {
       userMessage: response.userMessage,
       assistantMessage: response.assistantMessage,
       memoryUsed: response.memoryUsed ?? 0,
+      memoryItems: response.memoryItems ?? [],
     })),
 
   // Learning progress (DESIGN.md §14): user-explicit unit marks + deterministic view.

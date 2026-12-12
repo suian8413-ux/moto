@@ -49,6 +49,7 @@ export type LearnCenterProps = {
   generating: boolean;
   lessonMemoryUsed: number | null;
   askMemoryUsed: number | null;
+  askMemoryItems: Array<{ layer: string; origin: string; content: string }>;
   llmAvailable: boolean;
   onGenerate: (regenerate: boolean) => void;
   onOpenEvidence: (ref: CitationRef) => void;
@@ -120,6 +121,7 @@ export function LearnCenter({
   askError,
   lessonMemoryUsed,
   askMemoryUsed,
+  askMemoryItems,
 }: LearnCenterProps) {
   const composing = useRef(false);
   const canGenerate = llmAvailable && !generating && Boolean(project && unit);
@@ -303,9 +305,20 @@ export function LearnCenter({
               关于「{unit.title}」的追问
               <span className="gala-hint">回答会引用可核验的原文区间，点击角标查看证据。</span>
               {askMemoryUsed !== null ? (
-                <span className="gala-memory-note">
-                  上一轮已参考记忆 {askMemoryUsed} 条（背景参考，不是可引用证据）
-                </span>
+                <details className="gala-memory-note">
+                  <summary>上一轮已参考记忆 {askMemoryUsed} 条（背景参考，不是可引用证据）</summary>
+                  {askMemoryItems.length ? (
+                    <ul>
+                      {askMemoryItems.map((item, index) => (
+                        <li key={`${index}-${item.layer}`}>
+                          [{item.layer === "global" ? "全局" : item.layer === "session" ? "会话" : "学习"}·
+                          {item.origin === "ai" ? "AI记录" : item.origin === "shared" ? "共享" : "用户"}]{" "}
+                          {item.content}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </details>
               ) : null}
             </div>
           ) : null}

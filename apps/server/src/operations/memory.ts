@@ -739,23 +739,36 @@ export async function recordLearningQuestion(projectId: string, unitId: string |
  * Teaching-side memory injection with fault tolerance. A memory-system outage must
  * degrade to "no memory background", never to a failed lesson or Q&A turn — the same
  * contract the explorer side already has. The retrieve function is injectable so the
- * degradation path is testable offline.
+ * degradation path is testable offline. Returns both the rendered block (for the
+ * prompt) and the raw items (for provenance UI).
  */
-export async function teachingMemoryBlock(
+export type TeachingMemory = {
+  block: string;
+  items: Array<{ layer: string; origin: string; content: string }>;
+};
+
+export async function teachingMemory(
   projectId: string,
   conversationId?: string | undefined,
   query?: string | undefined,
   retrieveFn: typeof retrieveForContext = retrieveForContext,
-): Promise<string> {
+): Promise<TeachingMemory> {
   try {
     const memory = await retrieveFn(
       { kind: "teaching", projectId, ...(conversationId ? { conversationId } : {}) },
       query,
     );
-    return memoryContextBlock(memory.items);
+    return {
+      block: memoryContextBlock(memory.items),
+      items: memory.items.map((item) => ({
+        layer: item.layer,
+        origin: item.origin,
+        content: item.content.slice(0, 160),
+      })),
+    };
   } catch (error) {
     console.error("Memory retrieval failed; teaching continues without it:", (error as Error).message);
-    return "";
+    return { block: "", items: [] };
   }
 }
 

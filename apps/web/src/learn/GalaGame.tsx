@@ -77,6 +77,9 @@ export default function GalaGame() {
   // prompt, so the learner can see memory working instead of guessing.
   const [lessonMemoryUsed, setLessonMemoryUsed] = useState<number | null>(null);
   const [askMemoryUsed, setAskMemoryUsed] = useState<number | null>(null);
+  const [askMemoryItems, setAskMemoryItems] = useState<
+    Array<{ layer: string; origin: string; content: string }>
+  >([]);
 
   const [evidence, setEvidence] = useState<GalaEvidence | null>(null);
   const [evidenceLoading, setEvidenceLoading] = useState(false);
@@ -289,6 +292,9 @@ export default function GalaGame() {
     setConversationId("");
     setAskError("");
     setAskDraft("");
+    // A stale badge from another conversation would be a lie about this one.
+    setAskMemoryUsed(null);
+    setAskMemoryItems([]);
   }, [route.projectId, route.unitId]);
 
   async function openEvidence(ref: CitationRef) {
@@ -370,6 +376,7 @@ export default function GalaGame() {
       const result = await galaApi.sendMessage(projectId, conversation, text);
       setMessages((current) => [...current, result.userMessage, result.assistantMessage]);
       setAskMemoryUsed(result.memoryUsed);
+      setAskMemoryItems(result.memoryItems);
       setAskDraft("");
     } catch (error) {
       setAskError(describeError(error));
@@ -518,6 +525,7 @@ export default function GalaGame() {
           generating={generating}
           lessonMemoryUsed={lessonMemoryUsed}
           askMemoryUsed={askMemoryUsed}
+          askMemoryItems={askMemoryItems}
           llmAvailable={llmAvailable}
           onGenerate={(regenerate) => void handleGenerate(regenerate)}
           onOpenEvidence={(ref) => void openEvidence(ref)}

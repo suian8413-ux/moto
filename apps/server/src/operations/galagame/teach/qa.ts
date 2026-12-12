@@ -32,7 +32,7 @@ import {
 // Unified memory (DESIGN.md §14): the learner's durable context joins the prompt as
 // background; retrieval tools and citation verification stay untouched. Injection is
 // fault-tolerant — a memory outage degrades to no background, never a failed answer.
-import { extractLearningInsights, recordLearningQuestion, teachingMemoryBlock } from "../../memory.js";
+import { extractLearningInsights, recordLearningQuestion, teachingMemory } from "../../memory.js";
 
 const MAX_TOOL_CALLS = 6;
 
@@ -135,6 +135,8 @@ export type QaOutcome = {
   citations: GalaCitation[];
   /** How many memory rows actually joined the prompt as background (transparency). */
   memoryUsed: number;
+  /** The rows themselves (layer/origin/content), for per-turn provenance UI. */
+  memoryItems: Array<{ layer: string; origin: string; content: string }>;
 };
 
 export async function askQuestion(
@@ -158,7 +160,8 @@ export async function askQuestion(
   const history = await messageHistory(conversationId, 8);
   // The learner's memory: this project's learning records + global + this session,
   // rendered as clearly-labelled background (never citable evidence).
-  const memoryBlock = await teachingMemoryBlock(project.id, conversationId, question);
+  const memory = await teachingMemory(project.id, conversationId, question);
+  const memoryBlock = memory.block;
   const userMessage = await appendMessage(conversationId, {
     role: "user",
     text: question,
@@ -243,6 +246,7 @@ export async function askQuestion(
     userMessage,
     assistantMessage,
     citations,
-    memoryUsed: memoryBlock ? memoryBlock.split("\n").length - 1 : 0,
+    memoryUsed: memory.items.length,
+    memoryItems: memory.items,
   };
 }
