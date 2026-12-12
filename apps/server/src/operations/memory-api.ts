@@ -17,6 +17,7 @@ import {
 } from "@mote/contracts";
 import {
   deleteMemory,
+  ensureMemoryScopeRefs,
   getMemoryChain,
   listMemories,
   memoryStats,
@@ -131,6 +132,9 @@ export function registerMemoryRoutes(app: Hono) {
     "/api/memory",
     handle(async (c) => {
       const input = await readJson(c, memoryCreateInputSchema);
+      // Unknown scope references must fail as 404 here, not as an FK violation (500)
+      // after travelling all the way to INSERT.
+      await ensureMemoryScopeRefs(input);
       // Manual writes are user speech: origin=user with full provenance. Session rows
       // get their TTL here so no caller can create a session memory that never expires.
       const outcome = await recordMemory({
@@ -209,6 +213,13 @@ export function registerMemoryRoutes(app: Hono) {
     handle(async (c) => {
       const id = memoryIdOf(c);
       const input = await readJson(c, promoteSchema);
+      await ensureMemoryScopeRefs(
+        input.layer === "workspace"
+          ? { workspaceId: input.workspaceId }
+          : input.layer === "learning"
+            ? { projectId: input.projectId }
+            : {},
+      );
       const outcome = await promoteSession(
         id,
         input.layer === "global"

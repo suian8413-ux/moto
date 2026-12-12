@@ -24,7 +24,14 @@ import type {
 } from "@mote/contracts";
 import { memoryCreateInputSchema, memoryKindSchema } from "@mote/contracts";
 import { db } from "../db/client.js";
-import { galaConversations, galaLessons, galaUnits, memories } from "../db/schema.js";
+import {
+  galaConversations,
+  galaLessons,
+  galaProjects,
+  galaUnits,
+  memories,
+  workspaces as workspacesTable,
+} from "../db/schema.js";
 import { invalidInput, notFound } from "./galagame/errors.js";
 import { tokenize } from "./galagame/knowledge/tokens.js";
 
@@ -726,6 +733,68 @@ export async function recordLearningQuestion(projectId: string, unitId: string |
     conflictKey: null,
     skipFreeTextConflict: true,
   });
+}
+
+/**
+ * Teaching-side memory injection with fault tolerance. A memory-system outage must
+ * degrade to "no memory background", never to a failed lesson or Q&A turn — the same
+ * contract the explorer side already has. The retrieve function is injectable so the
+ * degradation path is testable offline.
+ */
+export async function teachingMemoryBlock(
+  projectId: string,
+  conversationId?: string | undefined,
+  query?: string | undefined,
+  retrieveFn: typeof retrieveForContext = retrieveForContext,
+): Promise<string> {
+  try {
+    const memory = await retrieveFn(
+      { kind: "teaching", projectId, ...(conversationId ? { conversationId } : {}) },
+      query,
+    );
+    return memoryContextBlock(memory.items);
+  } catch (error) {
+    console.error("Memory retrieval failed; teaching continues without it:", (error as Error).message);
+    return "";
+  }
+}
+
+/**
+ * Existence check for scope references supplied through the HTTP surface. Without
+ * it, an unknown workspace/project id would travel to INSERT and surface as an FK
+ * violation (500); with it, callers get a precise 404.
+ */
+export async function ensureMemoryScopeRefs(input: {
+  workspaceId?: string | undefined;
+  projectId?: string | undefined;
+  unitId?: string | undefined;
+}): Promise<void> {
+  if (input.workspaceId) {
+    const [workspace] = await db
+      .select({ id: workspacesTable.id })
+      .from(workspacesTable)
+      .where(eq(workspacesTable.id, input.workspaceId))
+      .limit(1);
+    if (!workspace) throw notFound("Target workspace not found.");
+  }
+  if (input.projectId) {
+    const [project] = await db
+      .select({ id: galaProjects.id })
+      .from(galaProjects)
+      .where(eq(galaProjects.id, input.projectId))
+      .limit(1);
+    if (!project) throw notFound("Target learning project not found.");
+  }
+  if (input.unitId) {
+    const [unit] = await db
+      .select({ id: galaUnits.id, projectId: galaUnits.projectId })
+      .from(galaUnits)
+      .where(eq(galaUnits.id, input.unitId))
+      .limit(1);
+    if (!unit) throw notFound("Target unit not found.");
+    if (input.projectId && unit.projectId !== input.projectId)
+      throw invalidInput("The unit does not belong to the given learning project.");
+  }
 }
 
 /** Learning progress view: per-unit marks + deterministic teaching facts. */

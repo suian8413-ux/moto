@@ -12,12 +12,14 @@ import { after, test } from "node:test";
 import type { GalaUnit } from "@mote/contracts";
 import { db, pool } from "../db/client.js";
 import { galaProjects, galaUnits, memories, workspaces } from "../db/schema.js";
+import { lessonUserPrompt, qaUserPrompt } from "./galagame/teach/prompts.js";
 import { eq, inArray, like } from "drizzle-orm";
 import {
   CONFLICT_MIN_TOKENS,
   CONFLICT_SIMILAR,
   CONFLICT_SUPERSEDE,
   deleteMemory,
+  ensureMemoryScopeRefs,
   extractLearningInsights,
   getMemoryChain,
   learningProgressView,
@@ -31,6 +33,7 @@ import {
   retrieveForContext,
   sessionExpiry,
   shareMemory,
+  teachingMemoryBlock,
   updateMemory,
 } from "./memory.js";
 
@@ -802,4 +805,77 @@ test("闭环-偏好变化：新偏好取代旧偏好，后续检索只见新偏�
   const prefs = seen.items.filter((item) => item.content.includes("输出偏好"));
   assert.equal(prefs.length, 1, "偏好变化后上下文只含当前偏好");
   assert.match(prefs[0]!.content, /先给结论/);
+});
+
+// ── Audit fixes (R3): teaching fault-tolerance + HTTP scope-reference checks ──
+
+test("教学注入容错：记忆系统故障降级为空块，绝不带崩教学", async () => {
+  const project = await fixtureProject();
+  await recordMemory({
+    layer: "learning",
+    kind: "understanding",
+    content: "MEMTEST 学员已理解导入管线",
+    origin: "ai",
+    sourceType: "extraction",
+    projectId: project.projectId,
+    confidence: 70,
+  });
+  const healthy = await teachingMemoryBlock(project.projectId, undefined, "导入管线");
+  assert.match(healthy, /\[记忆背景\]/);
+  assert.match(healthy, /学员已理解导入管线/);
+  const broken = async () => {
+    throw new Error("simulated memory outage");
+  };
+  const degraded = await teachingMemoryBlock(project.projectId, undefined, "导入管线", broken);
+  assert.equal(degraded, "", "注入失败必须是空块而不是抛错");
+});
+
+test("HTTP 引用校验：不存在的 workspace/project 精确 404 语义", async () => {
+  const ws = await fixtureWorkspace();
+  const project = await fixtureProject();
+  await assert.rejects(() => ensureMemoryScopeRefs({ workspaceId: randomUUID() }), /not found/i);
+  await assert.rejects(() => ensureMemoryScopeRefs({ projectId: randomUUID() }), /not found/i);
+  await assert.doesNotReject(() => ensureMemoryScopeRefs({ workspaceId: ws, projectId: project.projectId }));
+  // unitId must belong to the given project.
+  await assert.rejects(
+    () => ensureMemoryScopeRefs({ projectId: project.projectId, unitId: randomUUID() }),
+    /not found/i,
+  );
+  const [foreignUnit] = await db.select().from(galaUnits).limit(1);
+  const other = await fixtureProject();
+  await assert.rejects(
+    () => ensureMemoryScopeRefs({ projectId: other.projectId, unitId: foreignUnit!.id }),
+    /does not belong/i,
+  );
+});
+
+// ── Injection contract: memory background reaches teaching prompts verbatim ──
+
+test("QA/Lesson 提示注入：记忆块进入 prompt 且声明非证据，不传则不含", async () => {
+  const block = "[记忆背景]\n- [学习·用户] MEMTEST 单元「入口」：已理解。";
+  const qa = qaUserPrompt({
+    question: "MEMTEST 怎么用？",
+    projectName: "P",
+    history: [],
+    memoryBlock: block,
+  });
+  assert.match(qa, /\[记忆背景\]/);
+  assert.match(qa, /MEMTEST 单元「入口」：已理解/);
+  const qaWithout = qaUserPrompt({ question: "MEMTEST 怎么用？", projectName: "P", history: [] });
+  assert.doesNotMatch(qaWithout, /\[记忆背景\]/);
+  const lesson = lessonUserPrompt({
+    projectName: "P",
+    title: "T",
+    kind: "module",
+    summary: "S",
+    learningGoals: ["G"],
+    evidenceBlocks: [{ path: "a.ts", startLine: 1, endLine: 2, content: "code" }],
+    symbolHints: [],
+    memoryBlock: block,
+  });
+  assert.match(lesson, /\[记忆背景\]/);
+  // The memory block must appear BEFORE the evidence section (background first),
+  // and the evidence fence stays intact for citation binding.
+  assert.ok(lesson.indexOf("[记忆背景]") < lesson.indexOf("### 证据"), "记忆块在证据之前");
+  assert.match(lesson, /### 证据 a\.ts:1-2/);
 });

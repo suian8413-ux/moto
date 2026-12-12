@@ -30,13 +30,9 @@ import {
   messageHistory,
 } from "../store.js";
 // Unified memory (DESIGN.md §14): the learner's durable context joins the prompt as
-// background; retrieval tools and citation verification stay untouched.
-import {
-  extractLearningInsights,
-  memoryContextBlock,
-  recordLearningQuestion,
-  retrieveForContext,
-} from "../../memory.js";
+// background; retrieval tools and citation verification stay untouched. Injection is
+// fault-tolerant — a memory outage degrades to no background, never a failed answer.
+import { extractLearningInsights, recordLearningQuestion, teachingMemoryBlock } from "../../memory.js";
 
 const MAX_TOOL_CALLS = 6;
 
@@ -160,11 +156,7 @@ export async function askQuestion(
   const history = await messageHistory(conversationId, 8);
   // The learner's memory: this project's learning records + global + this session,
   // rendered as clearly-labelled background (never citable evidence).
-  const memory = await retrieveForContext(
-    { kind: "teaching", projectId: project.id, conversationId },
-    question,
-  );
-  const memoryBlock = memoryContextBlock(memory.items);
+  const memoryBlock = await teachingMemoryBlock(project.id, conversationId, question);
   const userMessage = await appendMessage(conversationId, {
     role: "user",
     text: question,

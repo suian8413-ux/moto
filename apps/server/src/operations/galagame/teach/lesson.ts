@@ -13,8 +13,8 @@ import { citationKey, invalidSummary, parseCitations, verifyCitations } from "./
 import { fakeLessonBody, fakeModelInfo, isFake } from "./fake-model.js";
 import { getLesson, getUnit, saveLesson, symbolsInFiles, extractedTextsFor } from "../store.js";
 // Unified memory (DESIGN.md §14): the learner's progress shapes the starting point,
-// never the citable evidence.
-import { memoryContextBlock, retrieveForContext } from "../../memory.js";
+// never the citable evidence. Injection is fault-tolerant like the QA side.
+import { teachingMemoryBlock } from "../../memory.js";
 
 const CONTEXT_CHAR_BUDGET = 12_000;
 const BLOCK_CHAR_BUDGET = 1_800;
@@ -155,11 +155,7 @@ export async function generateLesson(
     project.id,
     blocks.map((block) => block.path),
   );
-  const memory = await retrieveForContext(
-    { kind: "teaching", projectId: project.id },
-    `${unit.title} ${unit.summary}`,
-  );
-  const memoryBlock = memoryContextBlock(memory.items);
+  const memoryBlock = await teachingMemoryBlock(project.id, undefined, `${unit.title} ${unit.summary}`);
   const userPrompt = lessonUserPrompt({
     projectName: project.name,
     title: unit.title,
