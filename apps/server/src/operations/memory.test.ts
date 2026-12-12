@@ -521,6 +521,24 @@ test("学习进度：新标记取代旧标记，进度视图反映状态与确�
   assert.equal(view.openQuestions.length, 1);
   assert.match(view.openQuestions[0]!.content, /pg-boss 的重试预算/);
   assert.equal(view.openQuestions[0]!.unitId, unit.id);
+  // Fresh "understood" marks are not yet due for review.
+  assert.equal(view.units.find((u) => u.unitId === unit.id)!.reviewDue, false);
+});
+
+test("间隔复习：已理解超过阈值天数后 reviewDue 翻转", async () => {
+  const project = await fixtureProject();
+  const unit = project.units[0]!;
+  const mark = await markUnitProgress(project.projectId, unit.id, { status: "understood" });
+  assert.ok(mark.memory);
+  const before = await learningProgressView(project.projectId);
+  assert.equal(before.units.find((u) => u.unitId === unit.id)!.reviewDue, false);
+  // Age the mark past the 7-day review window.
+  await db
+    .update(memories)
+    .set({ updatedAt: new Date(Date.now() - 8 * 86_400_000) })
+    .where(eq(memories.id, mark.memory!.id));
+  const after = await learningProgressView(project.projectId);
+  assert.equal(after.units.find((u) => u.unitId === unit.id)!.reviewDue, true);
 });
 
 test("继续学习锚点：最近会话推动 lastActivity，无活动时为 null", async () => {

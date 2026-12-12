@@ -28,6 +28,22 @@ type ChunkRow = {
   symbol_name: string | null;
 };
 
+export const PHRASE_BOOST = 1.5;
+
+/** Contiguous in-order phrase match => PHRASE_BOOST, otherwise 1. Exported for tests. */
+export function phraseBoost(text: string, tokens: string[]): number {
+  if (tokens.length < 2) return 1;
+  return text.toLowerCase().includes(tokens.join(" ")) ? PHRASE_BOOST : 1;
+}
+
+/** Row text lookup for the phrase boost (hits carry only the excerpt). */
+function rowTextOf(rows: ChunkRow[], hit: GalaSearchHit): string {
+  const row = rows.find(
+    (candidate) => candidate.rel_path === hit.path && Number(candidate.start_line) === hit.startLine,
+  );
+  return row?.text ?? "";
+}
+
 function excerptOf(text: string): string {
   return text.length > 700 ? `${text.slice(0, 699)}…` : text;
 }
@@ -120,6 +136,13 @@ export async function searchChunks(
       sha256: row.sha256,
     } satisfies GalaSearchHit;
   });
+
+  // Phrase proximity: a multi-token query answered by tokens scattered across the
+  // chunk (a table of contents, a bibliography) is usually NOT the passage the
+  // learner needs. When the tokens appear in order as a contiguous phrase, boost.
+  for (const hit of scored) {
+    hit.score = Number((hit.score * phraseBoost(rowTextOf(rows, hit), tokens)).toFixed(4));
+  }
 
   scored.sort(
     (left, right) =>

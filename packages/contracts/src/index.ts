@@ -753,6 +753,8 @@ export const galaUnitProgressSchema = z.object({
   lessonGenerated: z.boolean(),
   questionCount: z.number().int(),
   conversationCount: z.number().int(),
+  // True when this unit was marked understood long enough ago to deserve review.
+  reviewDue: z.boolean(),
 });
 // Where the learner left off (deterministic, from real activity) and the questions
 // still open — the "continue learning" anchor and the visible blind-spot list.

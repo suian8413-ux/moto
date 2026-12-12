@@ -868,6 +868,11 @@ export async function learningProgressView(projectId: string) {
     conversationRows.map((row) => [row.unitId ?? "none", Number(row.count)]),
   );
   const lessonUnits = new Set(lessonRows.map((row) => row.unitId));
+  // Spaced-review reminder: a unit marked "understood" long enough ago is due for
+  // review (learning-science default 7 days, operator-tunable). Deterministic from
+  // the mark timestamps — no model, no fabrication.
+  const reviewIntervalDays = Math.max(1, Number(process.env.MOTE_REVIEW_INTERVAL_DAYS ?? 7) || 7);
+  const reviewDeadline = Date.now() - reviewIntervalDays * 86_400_000;
   const unitsOut = units.map((unit) => {
     const progress = progressByUnit.get(unit.id);
     // The status is parsed from the anchored prefix markUnitProgress writes; a note
@@ -880,14 +885,18 @@ export async function learningProgressView(projectId: string) {
           ? "confused"
           : "learning"
       : "not_started";
+    const markedAt = progress ? progress.updatedAt.toISOString() : null;
+    const reviewDue =
+      status === "understood" && markedAt !== null && new Date(markedAt).getTime() < reviewDeadline;
     return {
       unitId: unit.id,
       status: status as "not_started" | "learning" | "understood" | "confused",
       note: progress ? progress.content : null,
-      markedAt: progress ? progress.updatedAt.toISOString() : null,
+      markedAt,
       lessonGenerated: lessonUnits.has(unit.id),
       questionCount: questionsByUnit.get(unit.id) ?? 0,
       conversationCount: conversationsByUnit.get(unit.id) ?? 0,
+      reviewDue,
     };
   });
   return { projectId, units: unitsOut, ...(await lastActivityOf(projectId, unitsOut)) };

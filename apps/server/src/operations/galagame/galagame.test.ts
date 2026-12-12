@@ -436,3 +436,15 @@ test("无模型时错误体符合契约（U9）", () => {
   assert.equal(galaErrorSchema.safeParse({ error: { code: "model_broken", message: "m" } }).success, false);
   assert.equal(galaErrorSchema.safeParse({ error: { code: "llm_unavailable" } }).success, false);
 });
+
+// ── Phrase proximity boost (R9): scattered tokens must not beat real passages ──
+test("短语邻近：连续短语命中获得 PHRASE_BOOST，分散 token 不加分", async () => {
+  const { phraseBoost, PHRASE_BOOST } = await import("./knowledge/search.js");
+  assert.equal(
+    phraseBoost("chunk boundaries should follow the document structure", ["document", "structure"]),
+    PHRASE_BOOST,
+  );
+  assert.equal(phraseBoost("the document index and its structure differ", ["document", "structure"]), 1);
+  assert.equal(phraseBoost("anything", ["single"]), 1, "单 token 查询不做短语加成");
+  assert.equal(phraseBoost("", ["a", "b"]), 1);
+});

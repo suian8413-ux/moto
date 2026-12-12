@@ -1294,3 +1294,20 @@ h3.gala-md-heading {
   color: var(--gala-muted, #7a7a7a);
   margin: 4px 0;
 }
+
+.gala-review {
+  margin-top: 8px;
+}
+.gala-review .gala-section-head h4 {
+  font-size: 12px;
+  margin: 0;
+  color: #8a6d1a;
+}
+.gala-review ul {
+  list-style: none;
+  margin: 4px 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

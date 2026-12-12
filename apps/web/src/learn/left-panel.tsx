@@ -253,6 +253,33 @@ export function LearnLeft({
                 ) : null}
               </div>
             ) : null}
+            {progress?.units.filter((entry) => entry.reviewDue).length ? (
+              <div className="gala-review">
+                <div className="gala-section-head">
+                  <h4>建议复习</h4>
+                </div>
+                <ul>
+                  {progress.units
+                    .filter((entry) => entry.reviewDue)
+                    .slice(0, 4)
+                    .map((entry) => {
+                      const unit = units.find((candidate) => candidate.id === entry.unitId);
+                      return (
+                        <li key={entry.unitId}>
+                          <button
+                            type="button"
+                            className="gala-link"
+                            onClick={() => onSelectUnit(entry.unitId)}
+                          >
+                            {unit ? `单元 ${unit.order + 1}：${unit.title}` : "一个已学单元"}
+                          </button>
+                        </li>
+                      );
+                    })}
+                </ul>
+                <p className="gala-hint">学完超过 7 天的单元会出现在这里——间隔复习比一次性记住更牢。</p>
+              </div>
+            ) : null}
             {progress?.openQuestions?.length ? (
               <div className="gala-open-questions">
                 <div className="gala-section-head">
