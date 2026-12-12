@@ -1,0 +1,42 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+.vite/
+*.tsbuildinfo
+apps/server/verification/*.json
+
+# WorkBuddy agent workspace state
+.workbuddy-ai/
+.workbuddy/
+
+# Local runtime state (portable PostgreSQL cluster, setup logs). Never committed.
+.local/
+
+# Python voice inference service (services/voice-inference)
+__pycache__/
+*.pyc
+services/voice-inference/.env
+
+# RVC->GPT-SoVITS distillation assets (large models/audio, never commit)
+services/voice-inference/.tmp_rvc_distill/
+services/voice-inference/models/distilled_dfy/
+services/voice-inference/models/dfy_origin/
+
+# gsv.cpp runtime: ~2.6 GB GGUF weights, 608 MB G2PW frontend model, engine DLLs
+# and the vendored C++ sources. All downloadable/rebuildable, never commit.
+# Rebuild steps: docs/engineering/TTS_LATENCY_RESEARCH.md 5.3
+services/voice-inference/models/gsv/
+services/voice-inference/models/g2pw/
+services/voice-inference/models/bert_tokenizer/
+services/voice-inference/engines/
+services/voice-inference/third_party/
+services/voice-inference/logs/
+services/voice-inference/.tmp_probe/

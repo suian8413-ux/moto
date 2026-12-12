@@ -1,0 +1,39 @@
+{
+  "tag": "baseline_final",
+  "enhance": "none",
+  "noise_source": "ai_iteration\\fixtures\\voice_quality\\noise\\mic_ambient_10min.wav",
+  "noise_duration_min": 10.0,
+  "false_triggers": 121,
+  "false_triggers_per_10min": 121.0,
+  "rejected_segments": 443,
+  "false_trigger_eval_s": 2.5,
+  "endpoint_delay_ms": {
+    "n": 29,
+    "mean": -60.69,
+    "p50": 288.0,
+    "p95": 448.0,
+    "max": 480.0
+  },
+  "barge_delay_ms": {
+    "n": 10,
+    "mean": 4671.6,
+    "p50": 1296.0,
+    "p95": 9999.0,
+    "max": 9999.0
+  },
+  "frame_cpu_ms": {
+    "n": 2632,
+    "mean": 0.15,
+    "p50": 0.13,
+    "p95": 0.24,
+    "max": 0.74
+  },
+  "missed_segments": 1,
+  "truncated_segments": 24,
+  "cfg": {
+    "barge_in_ms": 700,
+    "barge_window_ms": 1200,
+    "min_silence_ms": 400,
+    "threshold": 0.3
+  }
+}

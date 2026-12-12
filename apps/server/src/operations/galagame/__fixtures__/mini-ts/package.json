@@ -1,0 +1,11 @@
+{
+  "name": "mini-ts",
+  "version": "1.0.0",
+  "description": "A deliberately small TypeScript project used by GalaGame offline tests.",
+  "main": "src/index.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "tsx --test src/**/*.test.ts",
+    "start": "tsx src/app.ts"
+  }
+}

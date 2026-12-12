@@ -1,0 +1,1 @@
+ALTER TABLE "gala_projects" ADD COLUMN "source_kind" text DEFAULT 'directory' NOT NULL;

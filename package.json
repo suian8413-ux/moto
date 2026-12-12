@@ -1,0 +1,47 @@
+{
+  "name": "mote",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@11.5.2",
+  "engines": {
+    "node": ">=24.0.0 <25",
+    "pnpm": ">=11 <12"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @mote/contracts build && concurrently -k -n api,worker,web,inspector -c blue,magenta,green,cyan \"pnpm dev:api\" \"pnpm dev:worker\" \"pnpm dev:web\" \"pnpm dev:inspector\"",
+    "dev:api": "pnpm --filter @mote/server dev:api",
+    "dev:worker": "pnpm --filter @mote/server dev:worker",
+    "dev:web": "pnpm --filter @mote/web dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm --filter @mote/contracts build && pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "format:check": "prettier --check \"apps/**/*.{ts,tsx,css,json}\" \"packages/**/*.{ts,json}\" \"*.{json,js,yaml}\" \"scripts/*.mjs\"",
+    "format": "prettier --write \"apps/**/*.{ts,tsx,css,json}\" \"packages/**/*.{ts,json}\" \"*.{json,js,yaml}\" \"scripts/*.mjs\"",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm build",
+    "db:up": "docker compose up -d db",
+    "db:down": "docker compose stop db",
+    "db:logs": "docker compose logs -f db",
+    "db:generate": "pnpm --filter @mote/server db:generate",
+    "db:migrate": "pnpm --filter @mote/server db:migrate",
+    "db:setup": "pnpm db:up && pnpm db:migrate && pnpm --filter @mote/server boss:migrate",
+    "smoke:llm": "pnpm --filter @mote/server smoke:llm",
+    "smoke:search": "pnpm --filter @mote/server smoke:search",
+    "setup": "node scripts/setup.mjs",
+    "test": "pnpm --filter @mote/server test",
+    "test:db": "pnpm --filter @mote/server test:db",
+    "test:e2e": "node scripts/e2e.mjs",
+    "verify:galagame": "pnpm --filter @mote/server verify:galagame",
+    "dev:inspector": "pnpm --filter @mote/inspector dev"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "concurrently": "10.1.0",
+    "eslint": "10.16.0",
+    "globals": "17.15.0",
+    "playwright-core": "1.65.2",
+    "prettier": "3.10.2",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0"
+  },
+  "type": "module"
+}

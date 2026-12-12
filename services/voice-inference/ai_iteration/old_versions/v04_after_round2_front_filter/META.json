@@ -1,0 +1,33 @@
+{
+  "label": "v04_after_round2_front_filter",
+  "phase": "retained-round-2",
+  "created_at": "2026-12-10T14:27:05+0800",
+  "note": "R2 PASSED: VAD energy+duration dual gate, local short-command fast path (-12.0% paid ASR+LLM calls)",
+  "readonly": false,
+  "root": "D:\\mote\\services\\voice-inference",
+  "copied_files": 113,
+  "hash_only_files": 64,
+  "total_files": 177,
+  "policy": {
+    "copy": "content stored under files/, suffix in ['', '.bat', '.cfg', '.cmd', '.css', '.env', '.example', '.html']... or <= 8388608 bytes",
+    "hash": "content referenced in place (large immutable resource), SHA-256 recorded",
+    "skip_dirs": [
+      ".git",
+      ".mypy_cache",
+      ".pytest_cache",
+      ".ruff_cache",
+      ".tmp_probe",
+      ".tmp_rvc_distill",
+      "__pycache__",
+      "ai_iteration",
+      "logs",
+      "node_modules"
+    ],
+    "hash_only_dirs": [
+      "engines",
+      "models",
+      "third_party"
+    ]
+  },
+  "vcs": "not a git repository — this snapshot IS the version control"
+}

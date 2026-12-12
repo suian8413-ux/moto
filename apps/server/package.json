@@ -1,0 +1,46 @@
+{
+  "name": "@mote/server",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev:api": "tsx watch src/index.ts",
+    "dev:worker": "tsx watch src/worker/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint src",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx src/db/migrate.ts",
+    "boss:migrate": "tsx src/db/boss-migrate.ts",
+    "smoke:llm": "tsx src/smoke-llm.ts",
+    "smoke:search": "tsx src/smoke-search.ts",
+    "verify:galagame": "tsx src/verify-galagame.ts",
+    "test": "tsx --test src/**/*.test.ts",
+    "test:db": "tsx src/db/smoke.ts",
+    "test:exploration": "tsx src/db/exploration-smoke.ts"
+  },
+  "dependencies": {
+    "@earendil-works/pi-agent-core": "1.8.0",
+    "@earendil-works/pi-ai": "1.8.0",
+    "@earendil-works/pi-schema": "1.8.0",
+    "@hono/node-server": "2.1.11",
+    "@hono/zod-validator": "0.9.1",
+    "@mote/contracts": "workspace:*",
+    "cheerio": "1.2.0",
+    "dotenv": "18.0.10",
+    "drizzle-orm": "0.45.4",
+    "hono": "4.13.23",
+    "ipaddr.js": "2.5.0",
+    "pg": "8.23.1",
+    "pg-boss": "12.41.0",
+    "typescript": "5.9.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "@types/pg": "8.15.6",
+    "drizzle-kit": "0.31.11",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}

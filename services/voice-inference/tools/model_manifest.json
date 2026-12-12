@@ -1,0 +1,361 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-11",
+  "root": "services/voice-inference",
+  "hash_algorithm": "sha256",
+  "policy": "models/ 全部不入库；本清单保留来源、版本、下载地址与完整性校验，使项目可重新获取模型。",
+  "verification": "tools/verify_models.py 校验本地文件；tools/fetch_models.py 按清单下载 public 条目并校验 SHA-256。",
+  "models": [
+    {
+      "path": "models/bert_tokenizer/config.json",
+      "size": 963,
+      "sha256": "3d57de2fd7e80d0e5c8ff194f0bbb6baa10df7e43fc262a0cc71298a78b0a3e5",
+      "availability": "unknown-source",
+      "url": null,
+      "license": "待确认",
+      "note": "本机由 tokenizer.json 经 BertTokenizerFast.save_pretrained() 生成；与上游 frontend/bert_tokenizer 的 config.json/tokenizer_config.json/vocab.txt 均不同，原始 tokenizer.json 来源待确认"
+    },
+    {
+      "path": "models/bert_tokenizer/special_tokens_map.json",
+      "size": 132,
+      "sha256": "3c3507f36dff57bce437223db3b3081d1e2b52ec3e56ee55438193ecb2c94dd6",
+      "availability": "unknown-source",
+      "url": null,
+      "license": "待确认",
+      "note": "本机由 tokenizer.json 经 BertTokenizerFast.save_pretrained() 生成；与上游 frontend/bert_tokenizer 的 config.json/tokenizer_config.json/vocab.txt 均不同，原始 tokenizer.json 来源待确认"
+    },
+    {
+      "path": "models/bert_tokenizer/tokenizer.json",
+      "size": 268962,
+      "sha256": "173796956820ea27bd14f76bf28162607ff4254807e2948253eb5b46f5bb643b",
+      "availability": "unknown-source",
+      "url": null,
+      "license": "待确认",
+      "note": "本机由 tokenizer.json 经 BertTokenizerFast.save_pretrained() 生成；与上游 frontend/bert_tokenizer 的 config.json/tokenizer_config.json/vocab.txt 均不同，原始 tokenizer.json 来源待确认"
+    },
+    {
+      "path": "models/bert_tokenizer/tokenizer_config.json",
+      "size": 1305,
+      "sha256": "75a743f7397bf8e240ac050a98e85084af163f8d2cc175448e793897e2f67225",
+      "availability": "unknown-source",
+      "url": null,
+      "license": "待确认",
+      "note": "本机由 tokenizer.json 经 BertTokenizerFast.save_pretrained() 生成；与上游 frontend/bert_tokenizer 的 config.json/tokenizer_config.json/vocab.txt 均不同，原始 tokenizer.json 来源待确认"
+    },
+    {
+      "path": "models/bert_tokenizer/vocab.txt",
+      "size": 109540,
+      "sha256": "45bbac6b341c319adc98a532532882e91a9cefc0329aa57bac9ae761c27b291c",
+      "availability": "unknown-source",
+      "url": null,
+      "license": "待确认",
+      "note": "本机由 tokenizer.json 经 BertTokenizerFast.save_pretrained() 生成；与上游 frontend/bert_tokenizer 的 config.json/tokenizer_config.json/vocab.txt 均不同，原始 tokenizer.json 来源待确认"
+    },
+    {
+      "path": "models/dfy_origin/.gitattributes",
+      "size": 2325,
+      "sha256": "a45e67abdff67fc2161e18aedc7c63ffb81062a516a4e0be19c6e9c23173a539",
+      "availability": "public",
+      "url": "https://www.modelscope.cn/api/v1/models/seed200/MYSIR_DFY_YU1/repo?FilePath=.gitattributes&Revision=master",
+      "license": "CC BY-NC-SA 4.0（非商用）",
+      "note": "社区音色 yu1大肥鱼 by @铭言sir，ModelScope seed200/MYSIR_DFY_YU1；2026-12-11 比对仓库 Sha256 全部一致"
+    },
+    {
+      "path": "models/dfy_origin/configuration.json",
+      "size": 25,
+      "sha256": "3caa7e27973c6cd2181b5ee817702cf2d52091a4dea8e3c640ae29331411cf2e",
+      "availability": "public",
+      "url": "https://www.modelscope.cn/api/v1/models/seed200/MYSIR_DFY_YU1/repo?FilePath=configuration.json&Revision=master",
+      "license": "CC BY-NC-SA 4.0（非商用）",
+      "note": "社区音色 yu1大肥鱼 by @铭言sir，ModelScope seed200/MYSIR_DFY_YU1；2026-12-11 比对仓库 Sha256 全部一致"
+    },
+    {
+      "path": "models/dfy_origin/README.md",
+      "size": 7261,
+      "sha256": "f0cd50ea3acbba431df6f5c938cea76decbd201b6d67e5613babad75d3da8905",
+      "availability": "public",
+      "url": "https://www.modelscope.cn/api/v1/models/seed200/MYSIR_DFY_YU1/repo?FilePath=README.md&Revision=master",
+      "license": "CC BY-NC-SA 4.0（非商用）",
+      "note": "社区音色 yu1大肥鱼 by @铭言sir，ModelScope seed200/MYSIR_DFY_YU1；2026-12-11 比对仓库 Sha256 全部一致"
+    },
+    {
+      "path": "models/dfy_origin/yu01.pth",
+      "size": 55193472,
+      "sha256": "736cf9b393e3bd98e1829d443debc678a23c527e18c87104964917e7d790b391",
+      "availability": "public",
+      "url": "https://www.modelscope.cn/api/v1/models/seed200/MYSIR_DFY_YU1/repo?FilePath=yu01.pth&Revision=master",
+      "license": "CC BY-NC-SA 4.0（非商用）",
+      "note": "社区音色 yu1大肥鱼 by @铭言sir，ModelScope seed200/MYSIR_DFY_YU1；2026-12-11 比对仓库 Sha256 全部一致"
+    },
+    {
+      "path": "models/dfy_origin/yu01_added_IVF902_Flat_nprobe_4_yu01_v2.index",
+      "size": 111206619,
+      "sha256": "be36478d2e4e6f821f5e72aa4baa4d09faae2378b7dfcebf52b90f87407bf9e6",
+      "availability": "public",
+      "url": "https://www.modelscope.cn/api/v1/models/seed200/MYSIR_DFY_YU1/repo?FilePath=yu01_added_IVF902_Flat_nprobe_4_yu01_v2.index&Revision=master",
+      "license": "CC BY-NC-SA 4.0（非商用）",
+      "note": "社区音色 yu1大肥鱼 by @铭言sir，ModelScope seed200/MYSIR_DFY_YU1；2026-12-11 比对仓库 Sha256 全部一致"
+    },
+    {
+      "path": "models/dfy_origin/测试音频（升2调使用）.mp3",
+      "size": 664349,
+      "sha256": "73ff85c68c66e3db5dd6220578c6beb2cb8a65a0c6de7becc23bae08519bbc16",
+      "availability": "public",
+      "url": "https://www.modelscope.cn/api/v1/models/seed200/MYSIR_DFY_YU1/repo?FilePath=%E6%B5%8B%E8%AF%95%E9%9F%B3%E9%A2%91%EF%BC%88%E5%8D%872%E8%B0%83%E4%BD%BF%E7%94%A8%EF%BC%89.mp3&Revision=master",
+      "license": "CC BY-NC-SA 4.0（非商用）",
+      "note": "社区音色 yu1大肥鱼 by @铭言sir，ModelScope seed200/MYSIR_DFY_YU1；2026-12-11 比对仓库 Sha256 全部一致"
+    },
+    {
+      "path": "models/dfy_origin/用于做TTS（文本转语音）的模型，基于GPT-SOVITS-5/.gitkeep",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "availability": "public",
+      "url": "https://www.modelscope.cn/api/v1/models/seed200/MYSIR_DFY_YU1/repo?FilePath=%E7%94%A8%E4%BA%8E%E5%81%9ATTS%EF%BC%88%E6%96%87%E6%9C%AC%E8%BD%AC%E8%AF%AD%E9%9F%B3%EF%BC%89%E7%9A%84%E6%A8%A1%E5%9E%8B%EF%BC%8C%E5%9F%BA%E4%BA%8EGPT-SOVITS-5/.gitkeep&Revision=master",
+      "license": "CC BY-NC-SA 4.0（非商用）",
+      "note": "社区音色 yu1大肥鱼 by @铭言sir，ModelScope seed200/MYSIR_DFY_YU1；2026-12-11 比对仓库 Sha256 全部一致"
+    },
+    {
+      "path": "models/dfy_origin/用于做TTS（文本转语音）的模型，基于GPT-SOVITS-5/GSV语气参考，文本：目前模型已开源在魔搭社区，大家可以前往下载.mp3",
+      "size": 89896,
+      "sha256": "dd8543c9d574bfbe1f04042b7456009cb580aa051c41ac40b9c9a674b70ff8dc",
+      "availability": "public",
+      "url": "https://www.modelscope.cn/api/v1/models/seed200/MYSIR_DFY_YU1/repo?FilePath=%E7%94%A8%E4%BA%8E%E5%81%9ATTS%EF%BC%88%E6%96%87%E6%9C%AC%E8%BD%AC%E8%AF%AD%E9%9F%B3%EF%BC%89%E7%9A%84%E6%A8%A1%E5%9E%8B%EF%BC%8C%E5%9F%BA%E4%BA%8EGPT-SOVITS-5/GSV%E8%AF%AD%E6%B0%94%E5%8F%82%E8%80%83%EF%BC%8C%E6%96%87%E6%9C%AC%EF%BC%9A%E7%9B%AE%E5%89%8D%E6%A8%A1%E5%9E%8B%E5%B7%B2%E5%BC%80%E6%BA%90%E5%9C%A8%E9%AD%94%E6%90%AD%E7%A4%BE%E5%8C%BA%EF%BC%8C%E5%A4%A7%E5%AE%B6%E5%8F%AF%E4%BB%A5%E5%89%8D%E5%BE%80%E4%B8%8B%E8%BD%BD.mp3&Revision=master",
+      "license": "CC BY-NC-SA 4.0（非商用）",
+      "note": "社区音色 yu1大肥鱼 by @铭言sir，ModelScope seed200/MYSIR_DFY_YU1；2026-12-11 比对仓库 Sha256 全部一致"
+    },
+    {
+      "path": "models/dfy_origin/用于做TTS（文本转语音）的模型，基于GPT-SOVITS-5/yu_kaiyuan3-e15.ckpt",
+      "size": 155313376,
+      "sha256": "67c5e94a18497ba28a41ca339a50035ac591b5d635931d6701835591d0d6f0b6",
+      "availability": "public",
+      "url": "https://www.modelscope.cn/api/v1/models/seed200/MYSIR_DFY_YU1/repo?FilePath=%E7%94%A8%E4%BA%8E%E5%81%9ATTS%EF%BC%88%E6%96%87%E6%9C%AC%E8%BD%AC%E8%AF%AD%E9%9F%B3%EF%BC%89%E7%9A%84%E6%A8%A1%E5%9E%8B%EF%BC%8C%E5%9F%BA%E4%BA%8EGPT-SOVITS-5/yu_kaiyuan3-e15.ckpt&Revision=master",
+      "license": "CC BY-NC-SA 4.0（非商用）",
+      "note": "社区音色 yu1大肥鱼 by @铭言sir，ModelScope seed200/MYSIR_DFY_YU1；2026-12-11 比对仓库 Sha256 全部一致"
+    },
+    {
+      "path": "models/dfy_origin/用于做TTS（文本转语音）的模型，基于GPT-SOVITS-5/yu_kaiyuan3_e5_s690_l32.pth",
+      "size": 75550395,
+      "sha256": "89ced71796e438ce986e19a77ea7ff8bf7847c66eec2bef14ae68d66f4c0e9f7",
+      "availability": "public",
+      "url": "https://www.modelscope.cn/api/v1/models/seed200/MYSIR_DFY_YU1/repo?FilePath=%E7%94%A8%E4%BA%8E%E5%81%9ATTS%EF%BC%88%E6%96%87%E6%9C%AC%E8%BD%AC%E8%AF%AD%E9%9F%B3%EF%BC%89%E7%9A%84%E6%A8%A1%E5%9E%8B%EF%BC%8C%E5%9F%BA%E4%BA%8EGPT-SOVITS-5/yu_kaiyuan3_e5_s690_l32.pth&Revision=master",
+      "license": "CC BY-NC-SA 4.0（非商用）",
+      "note": "社区音色 yu1大肥鱼 by @铭言sir，ModelScope seed200/MYSIR_DFY_YU1；2026-12-11 比对仓库 Sha256 全部一致"
+    },
+    {
+      "path": "models/distilled_dfy/ref_best.wav",
+      "size": 153854,
+      "sha256": "e5e5dece0b5665e71978ff43e558f8037682246899ef019b8c683d531e2c51dc",
+      "availability": "derived",
+      "url": null,
+      "license": "CC BY-NC-SA 4.0（非商用）",
+      "note": "ref_best.wav 为 ModelScope 参考音频 mp3 的转码副本；test_synth*.wav 为本服务 TTS 合成样例"
+    },
+    {
+      "path": "models/distilled_dfy/test_synth.wav",
+      "size": 165164,
+      "sha256": "3fafa20e5dcd92345a69481cc2bf473cfa1c4bc072609a89221bde525f02265c",
+      "availability": "derived",
+      "url": null,
+      "license": "CC BY-NC-SA 4.0（非商用）",
+      "note": "ref_best.wav 为 ModelScope 参考音频 mp3 的转码副本；test_synth*.wav 为本服务 TTS 合成样例"
+    },
+    {
+      "path": "models/distilled_dfy/test_synth_full.wav",
+      "size": 165164,
+      "sha256": "3fafa20e5dcd92345a69481cc2bf473cfa1c4bc072609a89221bde525f02265c",
+      "availability": "derived",
+      "url": null,
+      "license": "CC BY-NC-SA 4.0（非商用）",
+      "note": "ref_best.wav 为 ModelScope 参考音频 mp3 的转码副本；test_synth*.wav 为本服务 TTS 合成样例"
+    },
+    {
+      "path": "models/g2pw/bopomofo_to_pinyin_wo_tune_dict.json",
+      "size": 7739,
+      "sha256": "0fe90e26be7653023772b3ad2d08952961bbf295fb39ba685c7172d3d9769f52",
+      "availability": "public",
+      "url": "https://huggingface.co/KakaruHayate/GSV.CPP/resolve/main/frontend/g2pw/bopomofo_to_pinyin_wo_tune_dict.json",
+      "license": "MIT",
+      "note": "gsv.cpp 文本前端 G2PW；2026-12-11 逐文件下载比对 SHA-256 一致"
+    },
+    {
+      "path": "models/g2pw/char_bopomofo_dict.json",
+      "size": 1851143,
+      "sha256": "4832fb6a553a9c5ee0c18b5cb698ce0acc312f324ee77ee61c340266d228184d",
+      "availability": "public",
+      "url": "https://huggingface.co/KakaruHayate/GSV.CPP/resolve/main/frontend/g2pw/char_bopomofo_dict.json",
+      "license": "MIT",
+      "note": "gsv.cpp 文本前端 G2PW；2026-12-11 逐文件下载比对 SHA-256 一致"
+    },
+    {
+      "path": "models/g2pw/config.py",
+      "size": 347,
+      "sha256": "b6154e494355d14a8d2c8a38d07720f77b34479e26aab21a5f63495ae904da76",
+      "availability": "public",
+      "url": "https://huggingface.co/KakaruHayate/GSV.CPP/resolve/main/frontend/g2pw/config.py",
+      "license": "MIT",
+      "note": "gsv.cpp 文本前端 G2PW；2026-12-11 逐文件下载比对 SHA-256 一致"
+    },
+    {
+      "path": "models/g2pw/g2pW.onnx",
+      "size": 635212732,
+      "sha256": "2eb3c71fd95117b2e1abef8d2d0cd78aae894bbe7f0fac105ddc9c32ce63cbd0",
+      "availability": "public",
+      "url": "https://huggingface.co/KakaruHayate/GSV.CPP/resolve/main/frontend/g2pw/g2pW.onnx",
+      "license": "MIT",
+      "note": "gsv.cpp 文本前端 G2PW；2026-12-11 逐文件下载比对 SHA-256 一致"
+    },
+    {
+      "path": "models/g2pw/MONOPHONIC_CHARS.txt",
+      "size": 120744,
+      "sha256": "fe7ed53098648441a94f414ed5fd3395789d1dceb98dc1e584489c2d43036b69",
+      "availability": "public",
+      "url": "https://huggingface.co/KakaruHayate/GSV.CPP/resolve/main/frontend/g2pw/MONOPHONIC_CHARS.txt",
+      "license": "MIT",
+      "note": "gsv.cpp 文本前端 G2PW；2026-12-11 逐文件下载比对 SHA-256 一致"
+    },
+    {
+      "path": "models/g2pw/POLYPHONIC_CHARS.txt",
+      "size": 102444,
+      "sha256": "cc7e5a3eb377e3289af5e3a6be7505ac11a0d21422f80cfbf161059798f8671b",
+      "availability": "public",
+      "url": "https://huggingface.co/KakaruHayate/GSV.CPP/resolve/main/frontend/g2pw/POLYPHONIC_CHARS.txt",
+      "license": "MIT",
+      "note": "gsv.cpp 文本前端 G2PW；2026-12-11 逐文件下载比对 SHA-256 一致"
+    },
+    {
+      "path": "models/g2pw/version",
+      "size": 5,
+      "sha256": "cf063c2ce8ac1403d4dca358f0568dfd32684e7a4412e24bc6e7cd1a7cd0cefb",
+      "availability": "public",
+      "url": "https://huggingface.co/KakaruHayate/GSV.CPP/resolve/main/frontend/g2pw/version",
+      "license": "MIT",
+      "note": "gsv.cpp 文本前端 G2PW；2026-12-11 逐文件下载比对 SHA-256 一致"
+    },
+    {
+      "path": "models/gsv/gsv-ar-q8.gguf",
+      "size": 88669856,
+      "sha256": "9f7b7aa0770e9107197b02d15edf6af35a7d4fefff1ceff9077c1c8acfcbac3a",
+      "availability": "derived",
+      "url": null,
+      "license": "继承底模与 dfy 音色义务（CC BY-NC-SA 4.0，非商用）",
+      "note": "本机由 s2Gv5turbo.pth + dfy LoRA 合并后导出，公开网络无此文件；重建步骤见 README「重新导出音色」"
+    },
+    {
+      "path": "models/gsv/gsv-bert-f16.gguf",
+      "size": 1297906400,
+      "sha256": "7a1e4f0084f2ab05361a2644e0a9fb049abef6d2d004b3124d7e4a37688e0f0a",
+      "availability": "derived",
+      "url": null,
+      "license": "继承底模与 dfy 音色义务（CC BY-NC-SA 4.0，非商用）",
+      "note": "本机由 s2Gv5turbo.pth + dfy LoRA 合并后导出，公开网络无此文件；重建步骤见 README「重新导出音色」"
+    },
+    {
+      "path": "models/gsv/gsv-cond-f16.gguf",
+      "size": 126491776,
+      "sha256": "9b321f1ec786c5528f57ec71a6381e46e3546e67da723e99f3025f892b54514d",
+      "availability": "derived",
+      "url": null,
+      "license": "继承底模与 dfy 音色义务（CC BY-NC-SA 4.0，非商用）",
+      "note": "本机由 s2Gv5turbo.pth + dfy LoRA 合并后导出，公开网络无此文件；重建步骤见 README「重新导出音色」"
+    },
+    {
+      "path": "models/gsv/gsv-dit-f16all.gguf",
+      "size": 682132096,
+      "sha256": "246ce8dc7708a61d63574f5404e4900cecbb80574a70f1fae867bf0e591ac7a3",
+      "availability": "derived",
+      "url": null,
+      "license": "继承底模与 dfy 音色义务（CC BY-NC-SA 4.0，非商用）",
+      "note": "本机由 s2Gv5turbo.pth + dfy LoRA 合并后导出，公开网络无此文件；重建步骤见 README「重新导出音色」"
+    },
+    {
+      "path": "models/gsv/gsv-hubert-f16.gguf",
+      "size": 377495296,
+      "sha256": "3ffa29451e26312d9c8477292d36cbd1f6c8383b3e7bcb89633c4c474bbd06f6",
+      "availability": "derived",
+      "url": null,
+      "license": "继承底模与 dfy 音色义务（CC BY-NC-SA 4.0，非商用）",
+      "note": "本机由 s2Gv5turbo.pth + dfy LoRA 合并后导出，公开网络无此文件；重建步骤见 README「重新导出音色」"
+    },
+    {
+      "path": "models/gsv/gsv-refcode.gguf",
+      "size": 7867872,
+      "sha256": "0155c26bb402f1100042d88fbec94d7fb63f71445cb4543b208fdad0dd893f98",
+      "availability": "public",
+      "url": "https://huggingface.co/KakaruHayate/GSV.CPP/resolve/main/gsv-refcode.gguf",
+      "license": "MIT",
+      "note": "gsv.cpp 上游基础权重，未做音色定制；2026-12-11 与上游 LFS oid 比对一致"
+    },
+    {
+      "path": "models/gsv/gsv-vocoder-f32.gguf",
+      "size": 63843136,
+      "sha256": "ddcf45565d88111dba97a1287d20fa5206eb7d8cbb62cbe582479c3117a06bcb",
+      "availability": "public",
+      "url": "https://huggingface.co/KakaruHayate/GSV.CPP/resolve/main/gsv-vocoder-f32.gguf",
+      "license": "MIT",
+      "note": "gsv.cpp 上游基础权重，未做音色定制；2026-12-11 与上游 LFS oid 比对一致"
+    },
+    {
+      "path": "models/gsv/resampy_kaiser_best.bin",
+      "size": 3276824,
+      "sha256": "3de0d8d06b0959b1e8a078778f8ca071fefb75588914f7fd31525338f90ce9c1",
+      "availability": "public",
+      "url": "https://huggingface.co/KakaruHayate/GSV.CPP/resolve/main/resampy_kaiser_best.bin",
+      "license": "MIT",
+      "note": "gsv.cpp 上游基础权重，未做音色定制；2026-12-11 与上游 LFS oid 比对一致"
+    },
+    {
+      "path": "models/gsv/voices/dfy/manifest.json",
+      "size": 311,
+      "sha256": "5607d956dc5fa0cfa9309facec25cf49b6c47d300e165bbb691aa648fc476d06",
+      "availability": "derived",
+      "url": null,
+      "license": "本机生成",
+      "note": "音色装配清单，指向上述本机导出的 GGUF"
+    },
+    {
+      "path": "models/ref_audio/ref_upload.16k.wav",
+      "size": 153854,
+      "sha256": "e5e5dece0b5665e71978ff43e558f8037682246899ef019b8c683d531e2c51dc",
+      "availability": "derived",
+      "url": null,
+      "license": "CC BY-NC-SA 4.0（非商用）",
+      "note": "与 distilled_dfy/ref_best.wav 字节相同（面板上传副本），非用户本人录音"
+    },
+    {
+      "path": "models/ref_audio/ref_upload.wav",
+      "size": 153854,
+      "sha256": "e5e5dece0b5665e71978ff43e558f8037682246899ef019b8c683d531e2c51dc",
+      "availability": "derived",
+      "url": null,
+      "license": "CC BY-NC-SA 4.0（非商用）",
+      "note": "与 distilled_dfy/ref_best.wav 字节相同（面板上传副本），非用户本人录音"
+    },
+    {
+      "path": "models/silero_vad.onnx",
+      "size": 2204103,
+      "sha256": "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31",
+      "availability": "public",
+      "url": "https://raw.githubusercontent.com/snakers4/silero-vad/master/src/silero_vad/data/silero_vad.onnx",
+      "license": "MIT",
+      "note": "Silero VAD ONNX；2026-12-11 下载官方地址比对 SHA-256 一致"
+    },
+    {
+      "path": "models/vad_real_speech_16k.wav",
+      "size": 1920044,
+      "sha256": "89f17d9c94c4b31eb320f424628bcbc920abaddbee6e2760fd868bfb1d9a2e47",
+      "availability": "public",
+      "url": "https://raw.githubusercontent.com/snakers4/silero-vad/master/tests/data/test.wav",
+      "license": "MIT",
+      "note": "Silero 官方真实人声测试样本（两个文件字节相同）；tests/test_vad.py 依赖它，缺失时该用例 skip"
+    },
+    {
+      "path": "models/vad_real_speech_raw.wav",
+      "size": 1920044,
+      "sha256": "89f17d9c94c4b31eb320f424628bcbc920abaddbee6e2760fd868bfb1d9a2e47",
+      "availability": "public",
+      "url": "https://raw.githubusercontent.com/snakers4/silero-vad/master/tests/data/test.wav",
+      "license": "MIT",
+      "note": "Silero 官方真实人声测试样本（两个文件字节相同）；tests/test_vad.py 依赖它，缺失时该用例 skip"
+    }
+  ]
+}

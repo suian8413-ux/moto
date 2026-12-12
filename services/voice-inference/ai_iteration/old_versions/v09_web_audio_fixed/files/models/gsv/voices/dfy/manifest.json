@@ -1,0 +1,11 @@
+{
+  "name": "dfy",
+  "version": "v5turbo",
+  "ar": "../../gsv-ar-q8.gguf",
+  "cond": "../../gsv-cond-f16.gguf",
+  "dit": "../../gsv-dit-f16all.gguf",
+  "refcode": "../../gsv-refcode.gguf",
+  "bert": "../../gsv-bert-f16.gguf",
+  "hubert": "../../gsv-hubert-f16.gguf",
+  "vocoder": "../../gsv-vocoder-f32.gguf"
+}

@@ -1,0 +1,13 @@
+# 服务运行所需的最小依赖（本机 Python 3.11 验证可用）
+fastapi>=0.115
+uvicorn>=0.30
+websockets>=12
+pydantic>=2
+numpy>=2.0
+onnxruntime>=1.18     # 本机 1.32.0（当前仅 CPU EP）
+scipy>=1.11           # WAV 重采样到 16kHz
+httpx>=0.27           # LLM / ASR / TTS 三个客户端共用（P0-5：此前缺失，干净环境装不上）
+
+# 以下为工具链/实验脚本依赖（tools/ 下的下载、调参脚本），跑服务本身不需要
+# torch>=2.5 / torchaudio>=2.5   # 本机 2.11.0+cu128，CUDA 12.8 / RTX 5060 sm_120 可用
+# soundfile>=0.12                # 本机 0.14.0（音频解码备用）

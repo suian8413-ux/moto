@@ -1,0 +1,3 @@
+{"t": "2026-12-10T09:51:42", "kind": "dns", "target": "api.deepseek.com", "allowed": false, "pid": 5468}
+{"t": "2026-12-10T09:51:42", "kind": "connect", "target": "1.1.1.1", "allowed": false, "pid": 5468}
+{"t": "2026-12-10T09:51:42", "kind": "connect", "target": "127.0.0.1", "allowed": true, "pid": 5468}

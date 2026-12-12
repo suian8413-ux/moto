@@ -1,0 +1,10 @@
+{
+  "source_report": "ai_iteration\\cache\\reports\\voice_quality\\verified_ambient.json",
+  "xfade_ms": 50,
+  "runs": 39,
+  "seconds": 535.1,
+  "minutes": 8.92,
+  "rms_dbfs": -42.4,
+  "speech_windows": 177,
+  "error_windows": 0
+}

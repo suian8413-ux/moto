@@ -1,0 +1,185 @@
+{
+  "url": "http://127.0.0.1:8000/",
+  "browser": "chrome",
+  "scenarios": [
+    {
+      "id": "H_output_devices",
+      "ok": true,
+      "detail": [
+        "系统默认",
+        "（麦克风未授权：点『开始』后可列出扬声器）"
+      ]
+    },
+    {
+      "id": "G_autoplay_affordance",
+      "ok": true,
+      "detail": {
+        "ctx": "suspended",
+        "enableButton": true
+      }
+    },
+    {
+      "id": "A_single_turn",
+      "ok": true,
+      "detail": {
+        "text": "你好，请用一句话说明你现在能听到我说话。",
+        "seconds": 3.59,
+        "subtitles_added": 2,
+        "sources": 2,
+        "ctx": "running",
+        "analyser_peak": 0.6931,
+        "loopback_peak": 0.92966,
+        "loopback_rms": 0.056506,
+        "got_audio": true,
+        "audio_diag": "ctx=running@48000Hz · 输出=系统默认 · 末段 1.24s 16000Hz 峰值 -3.0dBFS · 若听不到→查 Windows 音量合成器里本浏览器是否被静音/0 音量"
+      }
+    },
+    {
+      "id": "B_multi_turn",
+      "ok": true,
+      "detail": [
+        {
+          "text": "第1轮：请用一句话回答，数字1。",
+          "seconds": 2.53,
+          "subtitles_added": 1,
+          "sources": 3,
+          "ctx": "running",
+          "analyser_peak": 0.7065,
+          "loopback_peak": 0.95156,
+          "loopback_rms": 0.131298,
+          "got_audio": true,
+          "audio_diag": "ctx=running@48000Hz · 输出=系统默认 · 末段 0.44s 16000Hz 峰值 -3.0dBFS · 若听不到→查 Windows 音量合成器里本浏览器是否被静音/0 音量"
+        }
+      ]
+    },
+    {
+      "id": "C_long_reply_multi_chunk",
+      "ok": true,
+      "detail": {
+        "text": "请用四句话介绍广州今天的天气和出行建议。",
+        "seconds": 2.02,
+        "subtitles_added": 4,
+        "sources": 4,
+        "ctx": "running",
+        "analyser_peak": 0.7071,
+        "loopback_peak": 0.94898,
+        "loopback_rms": 0.0894,
+        "got_audio": true,
+        "audio_diag": "ctx=running@48000Hz · 输出=系统默认 · 末段 1.48s 16000Hz 峰值 -3.1dBFS · 若听不到→查 Windows 音量合成器里本浏览器是否被静音/0 音量"
+      }
+    },
+    {
+      "id": "D_barge_in",
+      "ok": true,
+      "detail": {
+        "playing_before": true,
+        "pre_stop_peak": 0.53827,
+        "post_stop_peak": 0.0,
+        "sources_after": 0
+      }
+    },
+    {
+      "id": "E_resume_after_barge",
+      "ok": true,
+      "detail": {
+        "text": "继续，请说一句话确认你还在。",
+        "seconds": 2.28,
+        "subtitles_added": 2,
+        "sources": 6,
+        "ctx": "running",
+        "analyser_peak": 0.7071,
+        "loopback_peak": 0.62377,
+        "loopback_rms": 0.040166,
+        "got_audio": true,
+        "audio_diag": "ctx=running@48000Hz · 输出=系统默认 · 末段 1.68s 16000Hz 峰值 -3.0dBFS · 若听不到→查 Windows 音量合成器里本浏览器是否被静音/0 音量"
+      }
+    },
+    {
+      "id": "F_refresh_reconnect",
+      "ok": true,
+      "detail": {
+        "text": "刷新之后，请说一句话确认还能听到。",
+        "seconds": 3.59,
+        "subtitles_added": 2,
+        "sources": 1,
+        "ctx": "running",
+        "analyser_peak": 0.6865,
+        "loopback_peak": 0.93743,
+        "loopback_rms": 0.074078,
+        "got_audio": true,
+        "audio_diag": "ctx=running@48000Hz · 输出=系统默认 · 末段 1.44s 16000Hz 峰值 -3.3dBFS · 若听不到→查 Windows 音量合成器里本浏览器是否被静音/0 音量"
+      }
+    }
+  ],
+  "fatal": [],
+  "console": [
+    "verbose: [DOM] Password field is not contained in a form: (More info: https://goo.gl/9p2vKq) %o",
+    "verbose: [DOM] Password field is not contained in a form: (More info: https://goo.gl/9p2vKq) %o",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "verbose: [DOM] Password field is not contained in a form: (More info: https://goo.gl/9p2vKq) %o",
+    "verbose: [DOM] Password field is not contained in a form: (More info: https://goo.gl/9p2vKq) %o",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "recorder": {
+    "speaker": "<Speaker 扬声器 (Realtek(R) Audio) (2 channels)>",
+    "error": null
+  },
+  "final_state": {
+    "ctxState": "running",
+    "enableAudioVisible": false,
+    "audioOutOptions": [
+      "系统默认",
+      "（麦克风未授权：点『开始』后可列出扬声器）"
+    ],
+    "analyserPeaks": [
+      0.001,
+      0.0004,
+      0.0014,
+      0.2015,
+      0.2015,
+      0.1286,
+      0.1788,
+      0.3552,
+      0.3145,
+      0.2061,
+      0.255,
+      0.2284,
+      0.2021,
+      0.1213,
+      0.1247,
+      0.1696,
+      0.1626,
+      0.5259,
+      0.6865,
+      0.5106,
+      0.3666,
+      0.1788,
+      0.1197,
+      0.0771,
+      0.1925,
+      0.1355,
+      0.4189,
+      0.4751,
+      0.206,
+      0.0743,
+      0.3836,
+      0.6063,
+      0.5905,
+      0.0342
+    ],
+    "sources": 1,
+    "subtitles": [
+      "AI：我还能听到你说话",
+      "AI：。"
+    ],
+    "lastAudioInfo": {
+      "dur": 1.44,
+      "rate": 16000,
+      "db": "-3.3dBFS",
+      "peak": 0.68646240234375
+    },
+    "audioDiag": "ctx=running@48000Hz · 输出=系统默认 · 末段 1.44s 16000Hz 峰值 -3.3dBFS · 若听不到→查 Windows 音量合成器里本浏览器是否被静音/0 音量",
+    "logTail": "20:11:47 播放器创建: state=suspended rate=48000Hz\n20:11:47 输出端: ch=2/2 sink=default\n20:11:47 只能看到默认输出设备：麦克风尚未授权。点『开始』授权后即可列出扬声器\n20:11:48 WebSocket 已连接（文本通道）\n20:11:48 播放器已解锁: running @48000Hz\n20:11:48 播放器状态 -> running\n20:11:50 收到音频 23040 采样 @16000Hz 1.44s peak=-3.3dBFS rms=-20.0dBFS\n20:11:51 原生播放器已载入整轮 1.44s，可点播放\n"
+  }
+}

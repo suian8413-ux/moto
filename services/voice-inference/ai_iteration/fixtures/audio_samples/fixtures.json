@@ -1,0 +1,107 @@
+{
+  "generated_by": "ai_iteration/scripts/build_fixtures.py",
+  "source": "models\\vad_real_speech_16k.wav",
+  "seed": 20261210,
+  "sample_rate": 16000,
+  "fixtures": [
+    {
+      "file": "speech_8s.wav",
+      "duration_s": 8.0,
+      "samples": 128000,
+      "peak": 19859,
+      "rms": 2737.1,
+      "peak_dbfs": -4.3,
+      "rms_dbfs": -21.6
+    },
+    {
+      "file": "speech_short_1_2s.wav",
+      "duration_s": 1.2,
+      "samples": 19200,
+      "peak": 21001,
+      "rms": 4422.7,
+      "peak_dbfs": -3.9,
+      "rms_dbfs": -17.4
+    },
+    {
+      "file": "utterance_1_2s.wav",
+      "duration_s": 1.8,
+      "samples": 28800,
+      "peak": 21001,
+      "rms": 3611.1,
+      "peak_dbfs": -3.9,
+      "rms_dbfs": -19.2
+    },
+    {
+      "file": "silence_600ms.wav",
+      "duration_s": 0.6,
+      "samples": 9600,
+      "peak": 0,
+      "rms": 0.0,
+      "peak_dbfs": -90.3,
+      "rms_dbfs": -90.3
+    },
+    {
+      "file": "barge_speech_960ms.wav",
+      "duration_s": 0.96,
+      "samples": 15360,
+      "peak": 21001,
+      "rms": 4770.8,
+      "peak_dbfs": -3.9,
+      "rms_dbfs": -16.7
+    },
+    {
+      "file": "barge_speech_1_5s.wav",
+      "duration_s": 1.5,
+      "samples": 24000,
+      "peak": 16618,
+      "rms": 2917.0,
+      "peak_dbfs": -5.9,
+      "rms_dbfs": -21.0
+    },
+    {
+      "file": "barge_speech_2s.wav",
+      "duration_s": 2.0,
+      "samples": 32000,
+      "peak": 14748,
+      "rms": 2599.7,
+      "peak_dbfs": -6.9,
+      "rms_dbfs": -22.0
+    },
+    {
+      "file": "speech_quiet.wav",
+      "duration_s": 8.0,
+      "samples": 128000,
+      "peak": 992,
+      "rms": 136.6,
+      "peak_dbfs": -30.4,
+      "rms_dbfs": -47.6
+    },
+    {
+      "file": "silence_2s.wav",
+      "duration_s": 2.0,
+      "samples": 32000,
+      "peak": 0,
+      "rms": 0.0,
+      "peak_dbfs": -90.3,
+      "rms_dbfs": -90.3
+    },
+    {
+      "file": "noise_floor.wav",
+      "duration_s": 2.0,
+      "samples": 32000,
+      "peak": 40,
+      "rms": 9.4,
+      "peak_dbfs": -58.3,
+      "rms_dbfs": -70.8
+    },
+    {
+      "file": "click_0_12s.wav",
+      "duration_s": 0.12,
+      "samples": 1920,
+      "peak": 17528,
+      "rms": 2377.9,
+      "peak_dbfs": -5.4,
+      "rms_dbfs": -22.8
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+{"t": "2026-12-10T12:09:33", "kind": "connect", "target": "127.0.0.1", "allowed": true, "pid": 46560}
+{"t": "2026-12-10T12:39:12", "kind": "connect", "target": "127.0.0.1", "allowed": true, "pid": 34140}
+{"t": "2026-12-10T13:02:30", "kind": "connect", "target": "127.0.0.1", "allowed": true, "pid": 7580}
+{"t": "2026-12-10T13:07:43", "kind": "connect", "target": "127.0.0.1", "allowed": true, "pid": 20804}

@@ -1,0 +1,66 @@
+{
+  "_comment": "Fixed conversation cases for the offline gate. Text content is deterministic; the audio path drives VAD+ASR+TTS with the real client code.",
+  "seed": 20261210,
+  "barge_in_seed": 424242,
+  "stability": {
+    "rounds": 30,
+    "settle_round_timeout_ms": 12000,
+    "quiet_ms": 120,
+    "llm_response": "好的，记下了。还有问题吗？",
+    "user_texts": [
+      "今天天气怎么样",
+      "帮我看看明天的日程",
+      "提醒我十分钟后休息",
+      "现在几点了",
+      "这个方案有什么风险",
+      "再解释一遍刚才那段",
+      "播放一首轻音乐",
+      "把音量调小一点",
+      "明天要带伞吗",
+      "总结一下刚才的重点",
+      "我昨天说了什么",
+      "帮我查一下附近的咖啡馆",
+      "这个接口的延迟高吗",
+      "为什么首句要短一些",
+      "缓存放在哪个目录",
+      "打断之后旧音频会停吗",
+      "并发多个会话会怎样",
+      "显存不够怎么办",
+      "支持粤语吗",
+      "识别不出文字是为什么",
+      "能不能离线运行",
+      "回滚是怎么做的",
+      "测试集固定吗",
+      "零费用怎么证明",
+      "句间停顿有多长",
+      "首包延迟是多少",
+      "为什么要双缓冲",
+      "音色会变吗",
+      "缓存会串音色吗",
+      "最后还有什么建议"
+    ]
+  },
+  "barge_in": {
+    "count": 15,
+    "min_delay_ms": 120,
+    "max_delay_ms": 600,
+    "speech_ms": 960,
+    "llm_response": "今天广州多云，气温大约二十四度。傍晚可能有阵雨，出门记得带伞。空气质量不错，适合散步。",
+    "stop_budget_ms": 100,
+    "fixture": "barge_speech_2s.wav"
+  },
+  "performance": {
+    "repeats": 7,
+    "llm_response": "今天广州多云，气温大约二十四度。傍晚可能有阵雨，出门记得带伞。空气质量不错，适合散步。明天会转晴，最高气温三十度。记得多喝水。"
+  },
+  "fast_path": {
+    "phrases": [
+      "停止",
+      "暂停",
+      "别说了",
+      "继续",
+      "重复一遍"
+    ],
+    "llm_response": "好的，我记下了。还有别的问题吗？"
+  }
+}

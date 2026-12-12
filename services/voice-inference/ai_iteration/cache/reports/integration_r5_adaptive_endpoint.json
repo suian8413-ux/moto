@@ -1,0 +1,171 @@
+{
+  "generated_at": "2026-12-10T15:43:22+0800",
+  "stage": "integration",
+  "app_port": 8000,
+  "tts_port": 9880,
+  "fatal": [],
+  "errors": [],
+  "engine": {
+    "started": false,
+    "already_running": true
+  },
+  "device": {
+    "audio_device_available": true,
+    "note": "TTFA is measured to the instant the Windows audio device is handed the PCM"
+  },
+  "turns": [
+    {
+      "i": 0,
+      "ok": true,
+      "turn": 1,
+      "ttfa_device_ms": 828.0,
+      "chunks": 1,
+      "audio_s": 0.96,
+      "gaps_ms": [],
+      "device_submit_ms": 4.19
+    },
+    {
+      "i": 1,
+      "ok": true,
+      "turn": 2,
+      "ttfa_device_ms": 750.0,
+      "chunks": 2,
+      "audio_s": 5.76,
+      "gaps_ms": [
+        0.0
+      ],
+      "device_submit_ms": 0.1
+    },
+    {
+      "i": 2,
+      "ok": true,
+      "turn": 3,
+      "ttfa_device_ms": 500.0,
+      "chunks": 2,
+      "audio_s": 5.72,
+      "gaps_ms": [
+        0.0
+      ],
+      "device_submit_ms": 0.09
+    }
+  ],
+  "stop": {
+    "ok": true,
+    "turn": 4,
+    "stop_response_ms": 0.0,
+    "with_device_purge_ms": 11.19,
+    "device_purge_ms": 11.19
+  },
+  "fault": {
+    "engine_pid": 53740,
+    "port_down": true,
+    "tts_failed_status": true,
+    "fallback_audio": true,
+    "fallback_after_ms": 6110.0,
+    "restarted": true,
+    "restart_info": {
+      "started": true
+    },
+    "recovered": true,
+    "recovery_ms": 1359.0,
+    "recovery_turn": {
+      "i": 99,
+      "ok": true,
+      "turn": 7,
+      "ttfa_device_ms": 781.0,
+      "chunks": 2,
+      "audio_s": 5.88,
+      "gaps_ms": [
+        0.0
+      ],
+      "device_submit_ms": 0.11
+    },
+    "ok": true
+  },
+  "metrics": {
+    "ttfa_device_ms": {
+      "n": 3,
+      "mean": 692.67,
+      "p50": 750.0,
+      "p95": 820.2,
+      "min": 500.0,
+      "max": 828.0
+    },
+    "gap_ms": {
+      "n": 2,
+      "mean": 0.0,
+      "p50": 0.0,
+      "p95": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "device_submit_ms": {
+      "n": 9,
+      "mean": 0.58,
+      "p50": 0.11,
+      "p95": 2.63,
+      "min": 0.09,
+      "max": 4.19
+    },
+    "device_purge_ms": {
+      "n": 2,
+      "mean": 21.61,
+      "p50": 21.61,
+      "p95": 30.98,
+      "min": 11.19,
+      "max": 32.02
+    },
+    "stop_response_ms": 0.0,
+    "audio_device_available": true,
+    "gpu_mb_before": {
+      "available": true,
+      "median_mb": 4947,
+      "samples": [
+        4947,
+        4947,
+        4947
+      ]
+    },
+    "gpu_mb_after": {
+      "available": true,
+      "median_mb": 4948,
+      "samples": [
+        4948,
+        4948,
+        4948
+      ]
+    },
+    "gpu_delta_mb": 1,
+    "rss_mb_before": 40.68,
+    "rss_mb_after": 170.13,
+    "rss_delta_pct": 318.215,
+    "crosstalk": [],
+    "errors": [],
+    "expected_errors": [
+      "tts-failed turn=6: GPT-SoVITS 网络错误: All connection attempts failed"
+    ],
+    "residual_tasks": [],
+    "elapsed_s": 21.23
+  },
+  "netguard": {
+    "enabled": true,
+    "connect_attempts": 16,
+    "dns_attempts": 15,
+    "sendto_attempts": 0,
+    "external_attempts": 0,
+    "blocked": 0,
+    "allowed": 31,
+    "targets": {},
+    "by_kind": {
+      "connect": {
+        "allowed": 16,
+        "blocked": 0
+      },
+      "dns": {
+        "allowed": 15,
+        "blocked": 0
+      }
+    }
+  },
+  "socket_table_external": []
+}

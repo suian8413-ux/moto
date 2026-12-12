@@ -1,0 +1,1881 @@
+{
+  "generated_at": "2026-12-10T13:53:30+0800",
+  "harness": "ai_iteration/scripts/offline_eval.py",
+  "python": "3.11.3",
+  "fatal": [],
+  "uncaught": [],
+  "scenarios": {
+    "stability": {
+      "rounds": [
+        {
+          "i": 0,
+          "ok": true,
+          "turn": 4,
+          "ttfa_ms": 563.0,
+          "gaps_ms": [],
+          "state": "IDLE",
+          "wall_ms": 1375.0
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "turn": 5,
+          "ttfa_ms": 562.0,
+          "gaps_ms": [],
+          "state": "IDLE",
+          "wall_ms": 1344.0
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "turn": 6,
+          "ttfa_ms": 546.0,
+          "gaps_ms": [],
+          "state": "IDLE",
+          "wall_ms": 1344.0
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "turn": 7,
+          "ttfa_ms": 562.0,
+          "gaps_ms": [],
+          "state": "IDLE",
+          "wall_ms": 1375.0
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "turn": 8,
+          "ttfa_ms": 547.0,
+          "gaps_ms": [],
+          "state": "IDLE",
+          "wall_ms": 1344.0
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "turn": 9,
+          "ttfa_ms": 578.0,
+          "gaps_ms": [],
+          "state": "IDLE",
+          "wall_ms": 1375.0
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "turn": 10,
+          "ttfa_ms": 562.0,
+          "gaps_ms": [],
+          "state": "IDLE",
+          "wall_ms": 1343.0
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "turn": 11,
+          "ttfa_ms": 547.0,
+          "gaps_ms": [],
+          "state": "IDLE",
+          "wall_ms": 1344.0
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "turn": 12,
+          "ttfa_ms": 563.0,
+          "gaps_ms": [],
+          "state": "IDLE",
+          "wall_ms": 1359.0
+        },
+        {
+          "i": 9,
+          "ok": true,
+          "turn": 13,
+          "ttfa_ms": 547.0,
+          "gaps_ms": [],
+          "state": "IDLE",
+          "wall_ms": 1328.0
+        },
+        {
+          "i": 10,
+          "ok": true,
+          "turn": 14,
+          "ttfa_ms": 547.0,
+          "gaps_ms": [],
+          "state": "IDLE",
+          "wall_ms": 1328.0
+        },
+        {
+          "i": 11,
+          "ok": true,
+          "turn": 15,
+          "ttfa_ms": 547.0,
+          "gaps_ms": [],
+          "state": "IDLE",
+          "wall_ms": 1344.0
+        },
+        {
+          "i": 12,
+          "ok": true,
+          "turn": 16,
+          "ttfa_ms": 546.0,
+          "gaps_ms": [],
+          "state": "IDLE",
+          "wall_ms": 1312.0
+        },
+        {
+          "i": 13,
+          "ok": true,
+          "turn": 17,
+          "ttfa_ms": 547.0,
+          "gaps_ms": [],
+          "state": "IDLE",
+          "wall_ms": 1344.0
+        },
+        {
+          "i": 14,
+          "ok": true,
+          "turn": 18,
+          "ttfa_ms": 547.0,
+          "gaps_ms": [],
+          "state": "IDLE",
+          "wall_ms": 1344.0
+        },
+        {
+          "i": 15,
+          "ok": true,
+          "turn": 19,
+          "ttfa_ms": 562.0,
+          "gaps_ms": [],
+          "state": "IDLE",
+          "wall_ms": 1359.0
+        },
+        {
+          "i": 16,
+          "ok": true,
+          "turn": 20,
+          "ttfa_ms": 532.0,
+          "gaps_ms": [],
+          "state": "IDLE",
+          "wall_ms": 1328.0
+        },
+        {
+          "i": 17,
+          "ok": true,
+          "turn": 21,
+          "ttfa_ms": 563.0,
+          "gaps_ms": [],
+          "state": "IDLE",
+          "wall_ms": 1344.0
+        },
+        {
+          "i": 18,
+          "ok": true,
+          "turn": 22,
+          "ttfa_ms": 547.0,
+          "gaps_ms": [],
+          "state": "IDLE",
+          "wall_ms": 1360.0
+        },
+        {
+          "i": 19,
+          "ok": true,
+          "turn": 23,
+          "ttfa_ms": 547.0,
+          "gaps_ms": [],
+          "state": "IDLE",
+          "wall_ms": 1343.0
+        },
+        {
+          "i": 20,
+          "ok": true,
+          "turn": 24,
+          "ttfa_ms": 547.0,
+          "gaps_ms": [],
+          "state": "IDLE",
+          "wall_ms": 1344.0
+        },
+        {
+          "i": 21,
+          "ok": true,
+          "turn": 25,
+          "ttfa_ms": 562.0,
+          "gaps_ms": [],
+          "state": "IDLE",
+          "wall_ms": 1343.0
+        },
+        {
+          "i": 22,
+          "ok": true,
+          "turn": 26,
+          "ttfa_ms": 547.0,
+          "gaps_ms": [],
+          "state": "IDLE",
+          "wall_ms": 1344.0
+        },
+        {
+          "i": 23,
+          "ok": true,
+          "turn": 27,
+          "ttfa_ms": 547.0,
+          "gaps_ms": [],
+          "state": "IDLE",
+          "wall_ms": 1344.0
+        },
+        {
+          "i": 24,
+          "ok": true,
+          "turn": 28,
+          "ttfa_ms": 563.0,
+          "gaps_ms": [],
+          "state": "IDLE",
+          "wall_ms": 1360.0
+        },
+        {
+          "i": 25,
+          "ok": true,
+          "turn": 29,
+          "ttfa_ms": 546.0,
+          "gaps_ms": [],
+          "state": "IDLE",
+          "wall_ms": 1328.0
+        },
+        {
+          "i": 26,
+          "ok": true,
+          "turn": 30,
+          "ttfa_ms": 547.0,
+          "gaps_ms": [],
+          "state": "IDLE",
+          "wall_ms": 1343.0
+        },
+        {
+          "i": 27,
+          "ok": true,
+          "turn": 31,
+          "ttfa_ms": 547.0,
+          "gaps_ms": [],
+          "state": "IDLE",
+          "wall_ms": 1344.0
+        },
+        {
+          "i": 28,
+          "ok": true,
+          "turn": 32,
+          "ttfa_ms": 547.0,
+          "gaps_ms": [],
+          "state": "IDLE",
+          "wall_ms": 1359.0
+        },
+        {
+          "i": 29,
+          "ok": true,
+          "turn": 33,
+          "ttfa_ms": 578.0,
+          "gaps_ms": [],
+          "state": "IDLE",
+          "wall_ms": 1360.0
+        }
+      ],
+      "ok_rounds": 30,
+      "total_rounds": 30,
+      "failed": [],
+      "crosstalk_delta": 0,
+      "final_state": "IDLE"
+    },
+    "performance": {
+      "runs": [
+        {
+          "i": 0,
+          "ok": true,
+          "turn": 34,
+          "ttfa_ms": 969.0,
+          "gaps_ms": [
+            22.0,
+            -1219.0
+          ],
+          "gap_max_ms": 22.0,
+          "gap_mean_ms": -598.5,
+          "hole_mean_ms": 22.0,
+          "underrun": true,
+          "chunks": 3,
+          "audio_s": 3.15,
+          "subtitles": 3,
+          "chunk_offsets_ms": [
+            0.0,
+            672.0,
+            953.0
+          ],
+          "events_tail": [
+            {
+              "_t": 51.969,
+              "type": "asr_text",
+              "turn_id": 32,
+              "state": null,
+              "text": "最后还有什么建议",
+              "data_chars": null
+            },
+            {
+              "_t": 52.219,
+              "type": "subtitle",
+              "turn_id": 33,
+              "state": null,
+              "text": "好的，记下了。还有问题吗？",
+              "data_chars": null
+            },
+            {
+              "_t": 52.235,
+              "type": "llm_done",
+              "turn_id": 33,
+              "state": null,
+              "text": null,
+              "data_chars": null
+            },
+            {
+              "_t": 52.406,
+              "type": "audio",
+              "turn_id": 33,
+              "state": null,
+              "text": null,
+              "data_chars": 27736
+            },
+            {
+              "_t": 55.219,
+              "type": "asr_text",
+              "turn_id": 33,
+              "state": null,
+              "text": "性能测量第0次",
+              "data_chars": null
+            },
+            {
+              "_t": 55.485,
+              "type": "subtitle",
+              "turn_id": 34,
+              "state": null,
+              "text": "今天广州多云，气温大约二十",
+              "data_chars": null
+            },
+            {
+              "_t": 55.688,
+              "type": "audio",
+              "turn_id": 34,
+              "state": null,
+              "text": null,
+              "data_chars": 27736
+            },
+            {
+              "_t": 55.953,
+              "type": "subtitle",
+              "turn_id": 34,
+              "state": null,
+              "text": "四度。傍晚可能有阵雨，出门记得带伞。空气质量不错，适合散步。",
+              "data_chars": null
+            },
+            {
+              "_t": 56.266,
+              "type": "subtitle",
+              "turn_id": 34,
+              "state": null,
+              "text": "明天会转晴，最高气温三十度。记得多喝水。",
+              "data_chars": null
+            },
+            {
+              "_t": 56.281,
+              "type": "llm_done",
+              "turn_id": 34,
+              "state": null,
+              "text": null,
+              "data_chars": null
+            },
+            {
+              "_t": 56.36,
+              "type": "audio",
+              "turn_id": 34,
+              "state": null,
+              "text": null,
+              "data_chars": 64000
+            },
+            {
+              "_t": 56.641,
+              "type": "audio",
+              "turn_id": 34,
+              "state": null,
+              "text": null,
+              "data_chars": 42668
+            }
+          ]
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "turn": 35,
+          "ttfa_ms": 922.0,
+          "gaps_ms": [
+            37.0,
+            -1219.0
+          ],
+          "gap_max_ms": 37.0,
+          "gap_mean_ms": -591.0,
+          "hole_mean_ms": 37.0,
+          "underrun": true,
+          "chunks": 3,
+          "audio_s": 3.15,
+          "subtitles": 3,
+          "chunk_offsets_ms": [
+            0.0,
+            687.0,
+            968.0
+          ],
+          "events_tail": [
+            {
+              "_t": 56.266,
+              "type": "subtitle",
+              "turn_id": 34,
+              "state": null,
+              "text": "明天会转晴，最高气温三十度。记得多喝水。",
+              "data_chars": null
+            },
+            {
+              "_t": 56.281,
+              "type": "llm_done",
+              "turn_id": 34,
+              "state": null,
+              "text": null,
+              "data_chars": null
+            },
+            {
+              "_t": 56.36,
+              "type": "audio",
+              "turn_id": 34,
+              "state": null,
+              "text": null,
+              "data_chars": 64000
+            },
+            {
+              "_t": 56.641,
+              "type": "audio",
+              "turn_id": 34,
+              "state": null,
+              "text": null,
+              "data_chars": 42668
+            },
+            {
+              "_t": 60.922,
+              "type": "asr_text",
+              "turn_id": 34,
+              "state": null,
+              "text": "性能测量第1次",
+              "data_chars": null
+            },
+            {
+              "_t": 61.172,
+              "type": "subtitle",
+              "turn_id": 35,
+              "state": null,
+              "text": "今天广州多云，气温大约二十",
+              "data_chars": null
+            },
+            {
+              "_t": 61.36,
+              "type": "audio",
+              "turn_id": 35,
+              "state": null,
+              "text": null,
+              "data_chars": 27736
+            },
+            {
+              "_t": 61.641,
+              "type": "subtitle",
+              "turn_id": 35,
+              "state": null,
+              "text": "四度。傍晚可能有阵雨，出门记得带伞。空气质量不错，适合散步。",
+              "data_chars": null
+            },
+            {
+              "_t": 61.953,
+              "type": "subtitle",
+              "turn_id": 35,
+              "state": null,
+              "text": "明天会转晴，最高气温三十度。记得多喝水。",
+              "data_chars": null
+            },
+            {
+              "_t": 61.969,
+              "type": "llm_done",
+              "turn_id": 35,
+              "state": null,
+              "text": null,
+              "data_chars": null
+            },
+            {
+              "_t": 62.047,
+              "type": "audio",
+              "turn_id": 35,
+              "state": null,
+              "text": null,
+              "data_chars": 64000
+            },
+            {
+              "_t": 62.328,
+              "type": "audio",
+              "turn_id": 35,
+              "state": null,
+              "text": null,
+              "data_chars": 42668
+            }
+          ]
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "turn": 36,
+          "ttfa_ms": 953.0,
+          "gaps_ms": [
+            38.0,
+            -1219.0
+          ],
+          "gap_max_ms": 38.0,
+          "gap_mean_ms": -590.5,
+          "hole_mean_ms": 38.0,
+          "underrun": true,
+          "chunks": 3,
+          "audio_s": 3.15,
+          "subtitles": 3,
+          "chunk_offsets_ms": [
+            0.0,
+            688.0,
+            969.0
+          ],
+          "events_tail": [
+            {
+              "_t": 61.953,
+              "type": "subtitle",
+              "turn_id": 35,
+              "state": null,
+              "text": "明天会转晴，最高气温三十度。记得多喝水。",
+              "data_chars": null
+            },
+            {
+              "_t": 61.969,
+              "type": "llm_done",
+              "turn_id": 35,
+              "state": null,
+              "text": null,
+              "data_chars": null
+            },
+            {
+              "_t": 62.047,
+              "type": "audio",
+              "turn_id": 35,
+              "state": null,
+              "text": null,
+              "data_chars": 64000
+            },
+            {
+              "_t": 62.328,
+              "type": "audio",
+              "turn_id": 35,
+              "state": null,
+              "text": null,
+              "data_chars": 42668
+            },
+            {
+              "_t": 66.61,
+              "type": "asr_text",
+              "turn_id": 35,
+              "state": null,
+              "text": "性能测量第2次",
+              "data_chars": null
+            },
+            {
+              "_t": 66.86,
+              "type": "subtitle",
+              "turn_id": 36,
+              "state": null,
+              "text": "今天广州多云，气温大约二十",
+              "data_chars": null
+            },
+            {
+              "_t": 67.047,
+              "type": "audio",
+              "turn_id": 36,
+              "state": null,
+              "text": null,
+              "data_chars": 27736
+            },
+            {
+              "_t": 67.328,
+              "type": "subtitle",
+              "turn_id": 36,
+              "state": null,
+              "text": "四度。傍晚可能有阵雨，出门记得带伞。空气质量不错，适合散步。",
+              "data_chars": null
+            },
+            {
+              "_t": 67.641,
+              "type": "subtitle",
+              "turn_id": 36,
+              "state": null,
+              "text": "明天会转晴，最高气温三十度。记得多喝水。",
+              "data_chars": null
+            },
+            {
+              "_t": 67.656,
+              "type": "llm_done",
+              "turn_id": 36,
+              "state": null,
+              "text": null,
+              "data_chars": null
+            },
+            {
+              "_t": 67.735,
+              "type": "audio",
+              "turn_id": 36,
+              "state": null,
+              "text": null,
+              "data_chars": 64000
+            },
+            {
+              "_t": 68.016,
+              "type": "audio",
+              "turn_id": 36,
+              "state": null,
+              "text": null,
+              "data_chars": 42668
+            }
+          ]
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "turn": 37,
+          "ttfa_ms": 953.0,
+          "gaps_ms": [
+            38.0,
+            -1219.0
+          ],
+          "gap_max_ms": 38.0,
+          "gap_mean_ms": -590.5,
+          "hole_mean_ms": 38.0,
+          "underrun": true,
+          "chunks": 3,
+          "audio_s": 3.15,
+          "subtitles": 3,
+          "chunk_offsets_ms": [
+            0.0,
+            688.0,
+            969.0
+          ],
+          "events_tail": [
+            {
+              "_t": 67.641,
+              "type": "subtitle",
+              "turn_id": 36,
+              "state": null,
+              "text": "明天会转晴，最高气温三十度。记得多喝水。",
+              "data_chars": null
+            },
+            {
+              "_t": 67.656,
+              "type": "llm_done",
+              "turn_id": 36,
+              "state": null,
+              "text": null,
+              "data_chars": null
+            },
+            {
+              "_t": 67.735,
+              "type": "audio",
+              "turn_id": 36,
+              "state": null,
+              "text": null,
+              "data_chars": 64000
+            },
+            {
+              "_t": 68.016,
+              "type": "audio",
+              "turn_id": 36,
+              "state": null,
+              "text": null,
+              "data_chars": 42668
+            },
+            {
+              "_t": 72.313,
+              "type": "asr_text",
+              "turn_id": 36,
+              "state": null,
+              "text": "性能测量第3次",
+              "data_chars": null
+            },
+            {
+              "_t": 72.563,
+              "type": "subtitle",
+              "turn_id": 37,
+              "state": null,
+              "text": "今天广州多云，气温大约二十",
+              "data_chars": null
+            },
+            {
+              "_t": 72.75,
+              "type": "audio",
+              "turn_id": 37,
+              "state": null,
+              "text": null,
+              "data_chars": 27736
+            },
+            {
+              "_t": 73.031,
+              "type": "subtitle",
+              "turn_id": 37,
+              "state": null,
+              "text": "四度。傍晚可能有阵雨，出门记得带伞。空气质量不错，适合散步。",
+              "data_chars": null
+            },
+            {
+              "_t": 73.344,
+              "type": "subtitle",
+              "turn_id": 37,
+              "state": null,
+              "text": "明天会转晴，最高气温三十度。记得多喝水。",
+              "data_chars": null
+            },
+            {
+              "_t": 73.36,
+              "type": "llm_done",
+              "turn_id": 37,
+              "state": null,
+              "text": null,
+              "data_chars": null
+            },
+            {
+              "_t": 73.438,
+              "type": "audio",
+              "turn_id": 37,
+              "state": null,
+              "text": null,
+              "data_chars": 64000
+            },
+            {
+              "_t": 73.719,
+              "type": "audio",
+              "turn_id": 37,
+              "state": null,
+              "text": null,
+              "data_chars": 42668
+            }
+          ]
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "turn": 38,
+          "ttfa_ms": 984.0,
+          "gaps_ms": [
+            22.0,
+            -1203.0
+          ],
+          "gap_max_ms": 22.0,
+          "gap_mean_ms": -590.5,
+          "hole_mean_ms": 22.0,
+          "underrun": true,
+          "chunks": 3,
+          "audio_s": 3.15,
+          "subtitles": 3,
+          "chunk_offsets_ms": [
+            0.0,
+            672.0,
+            969.0
+          ],
+          "events_tail": [
+            {
+              "_t": 73.344,
+              "type": "subtitle",
+              "turn_id": 37,
+              "state": null,
+              "text": "明天会转晴，最高气温三十度。记得多喝水。",
+              "data_chars": null
+            },
+            {
+              "_t": 73.36,
+              "type": "llm_done",
+              "turn_id": 37,
+              "state": null,
+              "text": null,
+              "data_chars": null
+            },
+            {
+              "_t": 73.438,
+              "type": "audio",
+              "turn_id": 37,
+              "state": null,
+              "text": null,
+              "data_chars": 64000
+            },
+            {
+              "_t": 73.719,
+              "type": "audio",
+              "turn_id": 37,
+              "state": null,
+              "text": null,
+              "data_chars": 42668
+            },
+            {
+              "_t": 78.031,
+              "type": "asr_text",
+              "turn_id": 37,
+              "state": null,
+              "text": "性能测量第4次",
+              "data_chars": null
+            },
+            {
+              "_t": 78.297,
+              "type": "subtitle",
+              "turn_id": 38,
+              "state": null,
+              "text": "今天广州多云，气温大约二十",
+              "data_chars": null
+            },
+            {
+              "_t": 78.5,
+              "type": "audio",
+              "turn_id": 38,
+              "state": null,
+              "text": null,
+              "data_chars": 27736
+            },
+            {
+              "_t": 78.766,
+              "type": "subtitle",
+              "turn_id": 38,
+              "state": null,
+              "text": "四度。傍晚可能有阵雨，出门记得带伞。空气质量不错，适合散步。",
+              "data_chars": null
+            },
+            {
+              "_t": 79.078,
+              "type": "subtitle",
+              "turn_id": 38,
+              "state": null,
+              "text": "明天会转晴，最高气温三十度。记得多喝水。",
+              "data_chars": null
+            },
+            {
+              "_t": 79.094,
+              "type": "llm_done",
+              "turn_id": 38,
+              "state": null,
+              "text": null,
+              "data_chars": null
+            },
+            {
+              "_t": 79.172,
+              "type": "audio",
+              "turn_id": 38,
+              "state": null,
+              "text": null,
+              "data_chars": 64000
+            },
+            {
+              "_t": 79.469,
+              "type": "audio",
+              "turn_id": 38,
+              "state": null,
+              "text": null,
+              "data_chars": 42668
+            }
+          ]
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "turn": 39,
+          "ttfa_ms": 953.0,
+          "gaps_ms": [
+            38.0,
+            -1203.0
+          ],
+          "gap_max_ms": 38.0,
+          "gap_mean_ms": -582.5,
+          "hole_mean_ms": 38.0,
+          "underrun": true,
+          "chunks": 3,
+          "audio_s": 3.15,
+          "subtitles": 3,
+          "chunk_offsets_ms": [
+            0.0,
+            688.0,
+            985.0
+          ],
+          "events_tail": [
+            {
+              "_t": 79.078,
+              "type": "subtitle",
+              "turn_id": 38,
+              "state": null,
+              "text": "明天会转晴，最高气温三十度。记得多喝水。",
+              "data_chars": null
+            },
+            {
+              "_t": 79.094,
+              "type": "llm_done",
+              "turn_id": 38,
+              "state": null,
+              "text": null,
+              "data_chars": null
+            },
+            {
+              "_t": 79.172,
+              "type": "audio",
+              "turn_id": 38,
+              "state": null,
+              "text": null,
+              "data_chars": 64000
+            },
+            {
+              "_t": 79.469,
+              "type": "audio",
+              "turn_id": 38,
+              "state": null,
+              "text": null,
+              "data_chars": 42668
+            },
+            {
+              "_t": 83.766,
+              "type": "asr_text",
+              "turn_id": 38,
+              "state": null,
+              "text": "性能测量第5次",
+              "data_chars": null
+            },
+            {
+              "_t": 84.016,
+              "type": "subtitle",
+              "turn_id": 39,
+              "state": null,
+              "text": "今天广州多云，气温大约二十",
+              "data_chars": null
+            },
+            {
+              "_t": 84.203,
+              "type": "audio",
+              "turn_id": 39,
+              "state": null,
+              "text": null,
+              "data_chars": 27736
+            },
+            {
+              "_t": 84.485,
+              "type": "subtitle",
+              "turn_id": 39,
+              "state": null,
+              "text": "四度。傍晚可能有阵雨，出门记得带伞。空气质量不错，适合散步。",
+              "data_chars": null
+            },
+            {
+              "_t": 84.797,
+              "type": "subtitle",
+              "turn_id": 39,
+              "state": null,
+              "text": "明天会转晴，最高气温三十度。记得多喝水。",
+              "data_chars": null
+            },
+            {
+              "_t": 84.813,
+              "type": "llm_done",
+              "turn_id": 39,
+              "state": null,
+              "text": null,
+              "data_chars": null
+            },
+            {
+              "_t": 84.891,
+              "type": "audio",
+              "turn_id": 39,
+              "state": null,
+              "text": null,
+              "data_chars": 64000
+            },
+            {
+              "_t": 85.188,
+              "type": "audio",
+              "turn_id": 39,
+              "state": null,
+              "text": null,
+              "data_chars": 42668
+            }
+          ]
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "turn": 40,
+          "ttfa_ms": 953.0,
+          "gaps_ms": [
+            38.0,
+            -1203.0
+          ],
+          "gap_max_ms": 38.0,
+          "gap_mean_ms": -582.5,
+          "hole_mean_ms": 38.0,
+          "underrun": true,
+          "chunks": 3,
+          "audio_s": 3.15,
+          "subtitles": 3,
+          "chunk_offsets_ms": [
+            0.0,
+            688.0,
+            985.0
+          ],
+          "events_tail": [
+            {
+              "_t": 84.797,
+              "type": "subtitle",
+              "turn_id": 39,
+              "state": null,
+              "text": "明天会转晴，最高气温三十度。记得多喝水。",
+              "data_chars": null
+            },
+            {
+              "_t": 84.813,
+              "type": "llm_done",
+              "turn_id": 39,
+              "state": null,
+              "text": null,
+              "data_chars": null
+            },
+            {
+              "_t": 84.891,
+              "type": "audio",
+              "turn_id": 39,
+              "state": null,
+              "text": null,
+              "data_chars": 64000
+            },
+            {
+              "_t": 85.188,
+              "type": "audio",
+              "turn_id": 39,
+              "state": null,
+              "text": null,
+              "data_chars": 42668
+            },
+            {
+              "_t": 89.469,
+              "type": "asr_text",
+              "turn_id": 39,
+              "state": null,
+              "text": "性能测量第6次",
+              "data_chars": null
+            },
+            {
+              "_t": 89.719,
+              "type": "subtitle",
+              "turn_id": 40,
+              "state": null,
+              "text": "今天广州多云，气温大约二十",
+              "data_chars": null
+            },
+            {
+              "_t": 89.906,
+              "type": "audio",
+              "turn_id": 40,
+              "state": null,
+              "text": null,
+              "data_chars": 27736
+            },
+            {
+              "_t": 90.188,
+              "type": "subtitle",
+              "turn_id": 40,
+              "state": null,
+              "text": "四度。傍晚可能有阵雨，出门记得带伞。空气质量不错，适合散步。",
+              "data_chars": null
+            },
+            {
+              "_t": 90.5,
+              "type": "subtitle",
+              "turn_id": 40,
+              "state": null,
+              "text": "明天会转晴，最高气温三十度。记得多喝水。",
+              "data_chars": null
+            },
+            {
+              "_t": 90.516,
+              "type": "llm_done",
+              "turn_id": 40,
+              "state": null,
+              "text": null,
+              "data_chars": null
+            },
+            {
+              "_t": 90.594,
+              "type": "audio",
+              "turn_id": 40,
+              "state": null,
+              "text": null,
+              "data_chars": 64000
+            },
+            {
+              "_t": 90.891,
+              "type": "audio",
+              "turn_id": 40,
+              "state": null,
+              "text": null,
+              "data_chars": 42668
+            }
+          ]
+        }
+      ],
+      "repeats": 7,
+      "ttfa": {
+        "n": 7,
+        "mean": 955.29,
+        "p50": 953.0,
+        "p95": 979.5,
+        "min": 922.0,
+        "max": 984.0
+      },
+      "gap": {
+        "n": 14,
+        "mean": -589.43,
+        "p50": -590.5,
+        "p95": 38.0,
+        "min": -1219.0,
+        "max": 38.0
+      },
+      "underrun_pct": 50.0,
+      "hole_mean_ms": 33.29,
+      "per_run_gap_max": [
+        22.0,
+        37.0,
+        38.0,
+        38.0,
+        22.0,
+        38.0,
+        38.0
+      ]
+    },
+    "barge_in": {
+      "trials": [
+        {
+          "i": 0,
+          "triggered": false,
+          "reason": "no stop event",
+          "status": "barge_in_not_detected"
+        },
+        {
+          "i": 1,
+          "triggered": false,
+          "reason": "no stop event",
+          "status": "barge_in_not_detected"
+        },
+        {
+          "i": 2,
+          "triggered": false,
+          "reason": "no stop event",
+          "status": "barge_in_not_detected"
+        },
+        {
+          "i": 3,
+          "triggered": false,
+          "reason": "no stop event",
+          "status": "barge_in_not_detected"
+        },
+        {
+          "i": 4,
+          "triggered": false,
+          "reason": "no stop event",
+          "status": "barge_in_not_detected"
+        },
+        {
+          "i": 5,
+          "triggered": false,
+          "reason": "no stop event",
+          "status": "barge_in_not_detected"
+        },
+        {
+          "i": 6,
+          "triggered": false,
+          "reason": "no stop event",
+          "status": "barge_in_not_detected"
+        },
+        {
+          "i": 7,
+          "triggered": false,
+          "reason": "no stop event",
+          "status": "barge_in_not_detected"
+        },
+        {
+          "i": 8,
+          "triggered": false,
+          "reason": "no stop event",
+          "status": "barge_in_not_detected"
+        },
+        {
+          "i": 9,
+          "triggered": false,
+          "reason": "no stop event",
+          "status": "barge_in_not_detected"
+        },
+        {
+          "i": 10,
+          "triggered": false,
+          "reason": "no stop event",
+          "status": "barge_in_not_detected"
+        },
+        {
+          "i": 11,
+          "triggered": false,
+          "reason": "no stop event",
+          "status": "barge_in_not_detected"
+        },
+        {
+          "i": 12,
+          "triggered": false,
+          "reason": "no stop event",
+          "status": "barge_in_not_detected"
+        },
+        {
+          "i": 13,
+          "triggered": false,
+          "reason": "no stop event",
+          "status": "barge_in_not_detected"
+        },
+        {
+          "i": 14,
+          "triggered": false,
+          "reason": "no stop event",
+          "status": "barge_in_not_detected"
+        }
+      ],
+      "count": 15,
+      "triggered": 0,
+      "trigger_rate": 0.0,
+      "stop_response": {
+        "n": 0,
+        "mean": null,
+        "p50": null,
+        "p95": null,
+        "min": null,
+        "max": null
+      },
+      "fixture": "barge_speech_2s.wav",
+      "detector_trigger_frame": null,
+      "detector_trigger_ms": null
+    },
+    "forced_stop": {
+      "count": 3,
+      "samples_ms": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "stats": {
+        "n": 3,
+        "mean": 0.0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      }
+    },
+    "noise_rejection": {
+      "noise": {
+        "asr_calls": 1
+      },
+      "quiet_speech": {
+        "asr_calls": 3
+      },
+      "silence": {
+        "asr_calls": 0
+      }
+    },
+    "fast_path": {
+      "phrases": [
+        {
+          "phrase": "停止",
+          "llm_calls": 1,
+          "tts_calls": 2,
+          "audio": true
+        },
+        {
+          "phrase": "暂停",
+          "llm_calls": 1,
+          "tts_calls": 2,
+          "audio": true
+        },
+        {
+          "phrase": "别说了",
+          "llm_calls": 1,
+          "tts_calls": 2,
+          "audio": true
+        },
+        {
+          "phrase": "继续",
+          "llm_calls": 1,
+          "tts_calls": 2,
+          "audio": true
+        },
+        {
+          "phrase": "重复一遍",
+          "llm_calls": 1,
+          "tts_calls": 2,
+          "audio": true
+        }
+      ],
+      "llm_calls": 5,
+      "tts_calls": 10,
+      "audio_produced": 5
+    },
+    "tts_failure": {
+      "tts_failed_status": true,
+      "fallback_audio": true
+    }
+  },
+  "warmup_rounds": 3,
+  "scenario_seconds": {
+    "stability": 43.91,
+    "performance": 39.98,
+    "barge_in": 56.64,
+    "forced_stop": 4.39,
+    "noise_rejection": 4.64,
+    "fast_path": 10.09,
+    "tts_failure": 0.62
+  },
+  "cloud_calls_by_scenario": {
+    "stability": {
+      "asr": 30,
+      "llm": 30,
+      "tts": 30
+    },
+    "performance": {
+      "asr": 7,
+      "llm": 7,
+      "tts": 21
+    },
+    "barge_in": {
+      "asr": 14,
+      "llm": 29,
+      "tts": 30
+    },
+    "forced_stop": {
+      "asr": 0,
+      "llm": 3,
+      "tts": 3
+    },
+    "noise_rejection": {
+      "asr": 4,
+      "llm": 4,
+      "tts": 3
+    },
+    "fast_path": {
+      "asr": 5,
+      "llm": 5,
+      "tts": 10
+    },
+    "tts_failure": {
+      "asr": 0,
+      "llm": 1,
+      "tts": 2
+    }
+  },
+  "metrics": {
+    "stability_rounds": 30,
+    "stability_total": 30,
+    "ttfa_ms": {
+      "n": 7,
+      "mean": 955.29,
+      "p50": 953.0,
+      "p95": 979.5,
+      "min": 922.0,
+      "max": 984.0
+    },
+    "gap_ms": {
+      "n": 14,
+      "mean": -589.43,
+      "p50": -590.5,
+      "p95": 38.0,
+      "min": -1219.0,
+      "max": 38.0
+    },
+    "underrun_pct": 50.0,
+    "hole_mean_ms": 33.29,
+    "barge_stop_response_ms": {
+      "n": 0,
+      "mean": null,
+      "p50": null,
+      "p95": null,
+      "min": null,
+      "max": null
+    },
+    "barge_trigger_rate": 0.0,
+    "barge_triggered": 0,
+    "forced_stop_ms": {
+      "n": 3,
+      "mean": 0.0,
+      "p50": 0.0,
+      "p95": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "noise_rejection": {
+      "noise": {
+        "asr_calls": 1
+      },
+      "quiet_speech": {
+        "asr_calls": 3
+      },
+      "silence": {
+        "asr_calls": 0
+      }
+    },
+    "fast_path": {
+      "llm_calls": 5,
+      "tts_calls": 10,
+      "audio_produced": 5
+    },
+    "tts_failure": {
+      "tts_failed_status": true,
+      "fallback_audio": true
+    },
+    "cloud_calls": {
+      "asr": 63,
+      "llm": 82,
+      "tts": 102,
+      "total": 247,
+      "conversation": 156,
+      "conversation_scenarios": [
+        "stability",
+        "performance",
+        "fast_path",
+        "noise_rejection"
+      ],
+      "by_scenario": {
+        "stability": {
+          "asr": 30,
+          "llm": 30,
+          "tts": 30
+        },
+        "performance": {
+          "asr": 7,
+          "llm": 7,
+          "tts": 21
+        },
+        "barge_in": {
+          "asr": 14,
+          "llm": 29,
+          "tts": 30
+        },
+        "forced_stop": {
+          "asr": 0,
+          "llm": 3,
+          "tts": 3
+        },
+        "noise_rejection": {
+          "asr": 4,
+          "llm": 4,
+          "tts": 3
+        },
+        "fast_path": {
+          "asr": 5,
+          "llm": 5,
+          "tts": 10
+        },
+        "tts_failure": {
+          "asr": 0,
+          "llm": 1,
+          "tts": 2
+        }
+      }
+    },
+    "warmup_calls": {
+      "asr": 0,
+      "llm": 1,
+      "tts": 1
+    },
+    "crosstalk": [],
+    "errors": [],
+    "expected_errors": [
+      "tts-failed turn=124: GPT-SoVITS HTTP 503: {\"error\":\"mock tts failure\"}"
+    ],
+    "residual_tasks": [],
+    "state_machine": {
+      "transitions": [
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "THINKING",
+        "SPEAKING",
+        "INTERRUPTED",
+        "IDLE",
+        "THINKING",
+        "INTERRUPTED",
+        "THINKING",
+        "SPEAKING",
+        "THINKING",
+        "SPEAKING",
+        "INTERRUPTED",
+        "IDLE",
+        "THINKING",
+        "INTERRUPTED",
+        "THINKING",
+        "SPEAKING",
+        "THINKING",
+        "SPEAKING",
+        "INTERRUPTED",
+        "IDLE",
+        "THINKING",
+        "INTERRUPTED",
+        "THINKING",
+        "SPEAKING",
+        "THINKING",
+        "SPEAKING",
+        "INTERRUPTED",
+        "IDLE",
+        "THINKING",
+        "INTERRUPTED",
+        "THINKING",
+        "SPEAKING",
+        "THINKING",
+        "SPEAKING",
+        "INTERRUPTED",
+        "IDLE",
+        "THINKING",
+        "INTERRUPTED",
+        "THINKING",
+        "SPEAKING",
+        "THINKING",
+        "SPEAKING",
+        "INTERRUPTED",
+        "IDLE",
+        "THINKING",
+        "INTERRUPTED",
+        "THINKING",
+        "SPEAKING",
+        "THINKING",
+        "SPEAKING",
+        "INTERRUPTED",
+        "IDLE",
+        "THINKING",
+        "INTERRUPTED",
+        "THINKING",
+        "SPEAKING",
+        "THINKING",
+        "SPEAKING",
+        "INTERRUPTED",
+        "IDLE",
+        "THINKING",
+        "INTERRUPTED",
+        "THINKING",
+        "SPEAKING",
+        "THINKING",
+        "SPEAKING",
+        "INTERRUPTED",
+        "IDLE",
+        "THINKING",
+        "INTERRUPTED",
+        "THINKING",
+        "SPEAKING",
+        "THINKING",
+        "SPEAKING",
+        "INTERRUPTED",
+        "IDLE",
+        "THINKING",
+        "INTERRUPTED",
+        "THINKING",
+        "SPEAKING",
+        "THINKING",
+        "SPEAKING",
+        "INTERRUPTED",
+        "IDLE",
+        "THINKING",
+        "INTERRUPTED",
+        "THINKING",
+        "SPEAKING",
+        "THINKING",
+        "SPEAKING",
+        "INTERRUPTED",
+        "IDLE",
+        "THINKING",
+        "INTERRUPTED",
+        "THINKING",
+        "SPEAKING",
+        "THINKING",
+        "SPEAKING",
+        "INTERRUPTED",
+        "IDLE",
+        "THINKING",
+        "INTERRUPTED",
+        "THINKING",
+        "SPEAKING",
+        "THINKING",
+        "SPEAKING",
+        "INTERRUPTED",
+        "IDLE",
+        "THINKING",
+        "INTERRUPTED",
+        "THINKING",
+        "SPEAKING",
+        "THINKING",
+        "SPEAKING",
+        "INTERRUPTED",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "INTERRUPTED",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "INTERRUPTED",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "INTERRUPTED",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "INTERRUPTED",
+        "IDLE",
+        "THINKING",
+        "INTERRUPTED",
+        "THINKING",
+        "SPEAKING",
+        "INTERRUPTED",
+        "IDLE",
+        "INTERRUPTED",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "INTERRUPTED",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "INTERRUPTED",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "INTERRUPTED",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "INTERRUPTED",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "INTERRUPTED",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "INTERRUPTED",
+        "IDLE",
+        "INTERRUPTED"
+      ],
+      "final": "INTERRUPTED",
+      "idle_returns": 66,
+      "turns_seen": 66,
+      "pending_turns": [],
+      "stability_per_round_idle": 30
+    },
+    "memory": {
+      "before": {
+        "rss_mb": 168.53,
+        "rss_samples_mb": [
+          168.53,
+          168.53,
+          168.53,
+          168.53,
+          168.53
+        ],
+        "py_blocks": 516008,
+        "objects": 114428
+      },
+      "after": {
+        "rss_mb": 169.21,
+        "rss_samples_mb": [
+          169.21,
+          169.21,
+          169.21,
+          169.21,
+          169.21
+        ],
+        "py_blocks": 522211,
+        "objects": 114822
+      },
+      "rss_delta_mb": 0.68,
+      "rss_delta_pct": 0.403,
+      "py_blocks_delta": 6203,
+      "objects_delta": 394,
+      "gpu": {
+        "before": {
+          "available": true,
+          "used_mb": 4809,
+          "total_mb": 8151
+        },
+        "after": {
+          "available": true,
+          "used_mb": 4810,
+          "total_mb": 8151
+        },
+        "note": "offline harness uses no GPU (mocked TTS); GPU VRAM is measured in integration_eval"
+      }
+    },
+    "elapsed_s": 161.52,
+    "device_offsets_ms": {
+      "submit": 4.5,
+      "purge": 17.1
+    }
+  },
+  "netguard": {
+    "enabled": true,
+    "connect_attempts": 1,
+    "dns_attempts": 0,
+    "sendto_attempts": 0,
+    "external_attempts": 0,
+    "blocked": 0,
+    "allowed": 1,
+    "targets": {},
+    "by_kind": {
+      "connect": {
+        "allowed": 1,
+        "blocked": 0
+      }
+    }
+  },
+  "socket_table_external": []
+}

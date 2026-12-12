@@ -1,0 +1,193 @@
+# GalaGame 变更记录（v2 起）
+
+> 每个迭代轮次一条，不覆盖历史。快照命令与回滚见 `GALAGAME_VERSIONS.md`。
+> 记录纪律：只写真实发生的改动与实测结果；未验证的能力明确标注。
+
+---
+
+## R3-A — Mote 主题资料库接入：学习语料来源扩展（2026-12-12）
+
+**起点**：`v2-r2`（R2 终点快照，`--verify` 0 代码差异）。产品定位校准（Mote=知识资源中心，GalaGame=AI 学习模块）后的第一轮改造；审计与方案见 `MOTE_GALA_INTEGRATION_AUDIT.md`。
+**终点快照**：`v3-a`
+
+### 新增能力
+
+- **Mote 资料库 → 学习语料（只读接入）**：`operations/library.ts` 是 GalaGame 触碰 Mote 表的唯一入口（只读），按 `workspace_resources.snapshot_id` 取该主题实际收到的最新可读快照（`page_text`/`structured`），跨主题共享资源不串版本。
+- **虚拟语料合成** `galagame/mote-source.ts`（纯函数）：每个资源合成 `mote/<resourceId>/<标题slug>.md`，资源标题成为文档一级标题；`structured` 合法 JSON 记 `json`、非 JSON 诚实记 `text`；空正文/重复资源跳过并计数，不伪造覆盖率。
+- **导入管线重构**：`import.ts` 抽出共享 `importFileSet`（scan→parse→analyse→index→outline→persist 一条管线两种来源）；`importMoteWorkspace` 幂等重建（`root_path='mote-workspace:<id>'`）；事务内为虚拟语料写 `gala_texts`（extractor=`mote-snapshot`）。
+- **证据模型 `virtual` 标记**：mote 语料无磁盘根，`gala_texts` 即内容权威；`extractedTextsFor` 按项目 sourceKind 自动注入，citations/lesson/qa 透明生效；verify/read 对 virtual 源跳过磁盘，哈希覆盖 UTF-8 文本。
+- **契约**：`gala_project_input_schema` 改为可辨识联合（`directory` 默认兼容 | `mote_workspace`）；`GalaProject.sourceKind` 必填；`stats.mote` 可选核算（resources/indexed/skipped/workspaceId）。
+- **迁移 0009**：`gala_projects.source_kind text not null default 'directory'`（drizzle 正式应用，journal=10）。
+- **API**：`POST /api/galagame/projects` 分派两种来源；evidence 路由对 mote 项目跳过磁盘路径检查。
+
+### 测试与验收（实测）
+
+- 新增 `galagame-mote.test.ts` 6 项离线单测：虚拟身份稳定、md 语料走文档管线（章节+分块+CJK token）、structured 诚实判定、空/重复跳过核算、slug 净化、**虚拟证据无磁盘校验（哈希/行界诚实失败）**。
+- 全量单测 **93/93**；`pnpm check`（prettier+eslint+tsc+build）通过。
+- 真实验收 `pnpm verify:galagame` **PASS=25 FAIL=0 SKIP=1**：新增 **A20**（真实 Mote 主题→学习语料：sourceKind/核算平衡/大纲/证据 virtual/检索命中/幂等重导入/自清理）；**资料库为空 → 诚实 SKIP**（`DEEPSEEK_SEARCH_API_KEY` 未配置，Mote 无法产生真实阅读快照）。
+
+### 边界与诚实声明
+
+- A20 的**真实数据路径未被执行**（阻塞同上）；合成/证据/幂等路径由单测与 SKIP 门禁覆盖，密钥配置后 A20 自动变为真实验收。
+- Mote 侧资料库当前 0 资源；本轮未向 Mote 写入任何数据（只读契约）。
+- 会话残留说明：`gala_conversations` 中 3 条为 12-12 验收运行（A16）fixture 残留，非用户数据。
+
+---
+
+## R2 — 容器文档（DOCX/EPUB）可教 + 证据双轨 + 验收脚本不再破坏用户数据（2026-12-12）
+
+**起点**：`v2-r1`（R1 终点快照）。本起点之上接手时发现 R2 半成品（DOCX/EPUB 抽取已整合但无测试、无验收、无文档、PDF 半接入），已在其基础上完成而非重写。
+**终点快照**：`v2-r2`
+
+### 修复的缺陷
+
+| # | 级别 | 缺陷（实测证据） | 修复 |
+|---|---|---|---|
+| 1 | P0 | EPUB 抽取把 `<title>` 元数据泄进正文行：每章标题重复两次；块边界空行稀释检索；「无正文章节」因 title 泄漏而无法识别 | `htmlBlocksToLines` 剥离 `<title>`、丢弃空行；无正文 spine 项被诚实计数为 `epub-spine(+N unreadable)` |
+| 2 | P0 | `.pdf` 已放行扫描并标 `analysisLevel=extracted`，但抽取器不存在 → 索引出一个自称"已抽取"的空文件（假装理解） | scanner/registry 诚实标记：PDF 停在 `analysisLevel=file` + `parseError` 明确"未实现"；真实 PDF（手工构造的最小合法 specimen.pdf）单测覆盖 |
+| 3 | P0 | `verify-galagame` A15 直接 `delete from gala_projects` 用户项目 → 用户追问会话/讲解被级联清空（12-11 22:09-22:11 的最终验收运行实际删掉了用户 1 条会话 + 2 篇讲解，gala_actions 时间线为证） | A15 改为隔离语料（workspace 内 scratch 目录，mini-ts 语料删除后重建对比），用完即删；真实用户项目零接触 |
+| 4 | P1 | api.ts 使用 `extractedTextFor` 未导入（半成品遗漏，typecheck 红） | 补 import |
+| 5 | P1 | galagame-graph.test.ts 构造 `ParsedFile` 缺新必填字段 `document`（typecheck 红） | 补 `document: null` |
+| 6 | P2 | A15 重建后的 scratch 项目残留在项目列表（首次运行 projects=3） | 比较完成后删除 scratch 项目行 |
+
+### 新增/修改文件
+
+新增：
+- `parse/zip.ts`、`parse/extract.ts`、`parse/docx.ts`、`parse/epub.ts`（零依赖 ZIP 读取 + 共享抽取工具 + DOCX 段落抽取 + EPUB spine 抽取）
+- `galagame-container.test.ts`（17 项离线单测）
+- `__fixtures__/mini-containers/**`（真实 spec 合法的 sample.docx / sample.epub / broken.docx / specimen.pdf 二进制 fixture）
+- `scripts/build-container-fixtures.mjs`（确定性 fixture 生成器，含内置 CRC-32 ZIP writer）
+
+修改（接手时的半成品 + 本轮完成）：
+- `packages/contracts/src/index.ts`：语言 `pdf/docx/epub`、`analysisLevel` 增加 `extracted`、证据契约增加 `extractor/locator`
+- `db/schema.ts` + 迁移 `0008_acoustic_dormammu.sql`：`gala_texts` 表（抽取文本快照，按 file_id 级联）
+- `ingest/{classify,ignore,scanner}.ts`、`parse/registry.ts`：容器文档分类/字节读取/解析分派 + PDF 诚实降级
+- `import.ts`：抽取文本替换 file.text/lines + `gala_texts` 落库
+- `knowledge/evidence.ts`：证据双轨——哈希覆盖**原始字节**、行号寻址**抽取文本**；`locatorOf` 从抽取器页面标签生成定位（绝不编造页码）
+- `teach/{citations,lesson,qa}.ts`、`api.ts`、`store.ts`：引用校验/讲解/追问/证据端点全部走抽取文本快照
+- `verify-galagame.ts`：A15 隔离化重写 + 新增 A19（容器文档真实导入：大纲/检索/证据/locator/PDF 诚实标记）
+- `docs/engineering/GALAGAME_*.md` 三份
+
+### 测试结果（真实执行）
+
+| 层级 | 命令 | 结果 |
+|---|---|---|
+| 离线单测 | `pnpm test` | **87/87 pass**（70 旧 + 17 新），fail 0 |
+| 仓库门禁 | `pnpm check`（format + lint + typecheck + build） | 通过 |
+| 真实验收 | `pnpm verify:galagame` | **PASS=25 FAIL=0 SKIP=0**（新增 A19） |
+
+真实验收关键数字（报告 `.local/galagame-verify.json`，generatedAt 2026-12-12T02:48:28Z）：
+
+```
+PASS A19 容器文档（DOCX/EPUB）真实导入可教且证据可回读 — units=8 evidence=10 badEvidence=0 locator=第二章 检索
+PASS A15 可重建（隔离语料，删除后重建一致） — countsEqual=true units=9 corpus=mini-ts
+PASS A16 重建索引保留追问会话（2 条消息，unitId=null）
+PASS H1-H6 HTTP 契约；A1 只读性 4534 文件 0 变化
+```
+
+### 真实材料验证（非 fixture）
+
+- 真实公版书《Alice's Adventures in Wonderland》（Project Gutenberg EPUB，185KB）：
+  抽取 2,671 行 / 19 章节 / 14 章页标签（"CHAPTER I. Down the Rabbit-Hole" 等），全链路管线导入后
+  46 个章节分块覆盖全书；检索 `white rabbit` 命中 3 处真实行范围；证据读回返回
+  `extractor=epub-spine(+1 unreadable)` + `locator=CHAPTER I. Down the Rabbit-Hole` + 内容逐字正确。
+- sample.docx（OOXML 规范构造）：实体解码、`w:br` 拆行、表格文本、英文/中文标题样式、`outlineLvl` 全部正确。
+
+### 明确未验证 / BLOCKED
+
+- **真实模型讲解/追问质量**：`MOTE_LLM_API_KEY` 仍为空 → **BLOCKED**（与 R1 相同，不伪造）。
+- **PDF 文本抽取未实现**（P0，下一轮）：需要成熟 PDF 库（pdfjs-dist/unpdf）+ 真实中文 PDF 验证；本轮已保证 PDF 不再假装已抽取。
+- 真实 DOCX（Word 实际生成的复杂文档：脚注/批注/图文混排）未测试；fixture 是规范构造的最小合法 DOCX。
+- 浏览器端到端：本轮零前端改动（前端无 `analysisLevel/docx/epub` 依赖，已核实），浏览器复验随下一轮前端变更一起做。
+
+### 回滚
+
+```powershell
+node scripts/snapshot-version.mjs --restore v2-r1 --confirm
+```
+
+数据库回滚（只删新增对象）：
+
+```sql
+drop table if exists gala_texts cascade;
+delete from drizzle.__drizzle_migrations where id = 9;
+```
+
+---
+
+## R1 — 文档型知识库可教 + 重建保数据 + 并发安全（2026-12-11）
+
+**起点**：`v2-baseline`（tree `983f37b9418c3b75`，160 文件，70 项单测全绿前的 59 项基线）
+**终点快照**：`v2-r1`
+
+### 修复的缺陷
+
+| # | 级别 | 缺陷（审计证据） | 修复 |
+|---|---|---|---|
+| 1 | P0 | 纯文档语料（书/笔记/手册）`buildOutline` 返回 **0 单元**，永远无法讲解。实测 4 文件语料 → `units: []` | 新增文档型大纲：`orientation` + `structure` + 每章一个 `chapter` 单元（≤18 章），证据来自真实标题行号 |
+| 2 | P0 | `.txt/.rst/.adoc/.org/.html` 被分类为 `unknown/other`，`analysisLevel=file`，无法成为教学对象 | `classify.ts` 新增 `text/html` 语言与 `doc` 角色；scanner 给这两类 `structure` 层级 |
+| 3 | P0 | 重建索引显式 `delete(gala_conversations)`，用户追问历史被永久删除 | 不再删除会话；`unit_id` 走既有 `ON DELETE SET NULL`，历史保留 |
+| 4 | P0 | 并发导入同一目录会撞 `(project_id, rel_path)`/`(project_id, order)` 唯一约束；reindex 抛错后 `status` 永久卡在 `importing` | 导入事务加 `pg_advisory_xact_lock(hashtext(rootPath))` 串行化；reindex 失败显式落 `failed` + error |
+| 5 | P1 | 单个大章节只索引前 1,200 字符；`.txt` 只索引前 40 行 | 章节按 80 行切窗口，窗口连续覆盖全文；文本文件整篇进入检索 |
+| 6 | P1 | HTML 的标签会进入 token（`div`/`span`/`p` 污染检索） | token 来源用 `htmlToText`，证据仍读原始字节 |
+| 7 | P2 | `/api/galagame/status` 无契约；教学端点在索引未就绪时返回笼统 500 | 新增 `galaStatusSchema`；新增错误码 `project_not_ready`（409）并由 lesson/qa 前置检查 |
+
+### 新增/修改文件
+
+新增：
+- `apps/server/src/operations/galagame/parse/text.ts`（纯文本/RST/AsciiDoc 章节，行号精确）
+- `apps/server/src/operations/galagame/parse/html.ts`（HTML 标题 + 去标签投影 + 实体解码）
+- `apps/server/src/operations/galagame/analyze/doc-outline.ts`（文档型确定性大纲）
+- `apps/server/src/operations/galagame/galagame-docs.test.ts`（11 项单测）
+- `apps/server/src/operations/galagame/__fixtures__/mini-docs/**`（4 文件文档语料 fixture）
+- `docs/engineering/GALAGAME_AUDIT_V2.md`、本文件
+
+修改：
+- `packages/contracts/src/index.ts`：语言 `text/html`、单元类型 `chapter`、错误码 `project_not_ready`、`galaStatusSchema`
+- `ingest/classify.ts`、`ingest/scanner.ts`、`parse/registry.ts`、`knowledge/chunker.ts`
+- `analyze/outline.ts`（文档语料分流）
+- `import.ts`（保留会话 + advisory lock）
+- `teach/lesson.ts`、`teach/qa.ts`（未就绪 409）
+- `api.ts`（status 契约、reindex 失败回收）
+- `verify-galagame.ts`（A16 会话保留、A17 并发重建、A18 文档语料真实导入）
+- `apps/web/src/learn/left-panel.tsx`、`learn.css`（章节徽章，接口适配）
+
+### 测试结果（真实执行）
+
+| 层级 | 命令 | 结果 |
+|---|---|---|
+| 离线单测 | `pnpm test` | **70/70 pass**（59 旧 + 11 新），fail 0 |
+| 类型/构建 | `pnpm --filter @mote/server typecheck`、`pnpm --filter @mote/web typecheck` | exit 0 |
+| 真实数据库 + 真实导入 | `pnpm verify:galagame` | 见下 |
+
+真实验收（本轮实测，报告 `.local/galagame-verify.json`）：
+
+```
+PASS A1 只读性（4505 文件 0 变化）
+PASS A2 数据层（files=242 symbols=959 doc=31 test=36 units=16）
+PASS A3-A9 噪声/Markdown/符号/行号/导入图/模块入口/大纲
+PASS A4b 检索 top1、A12 不编造、EV1 证据 hash
+PASS A14 无模型 503 降级
+PASS A16 重建索引保留追问会话（2 条消息，unitId=null）
+PASS A17 并发重建（2/2 成功，无重复文件/序号）
+PASS A18 纯文档语料真实导入可教（units=11，14 条证据全部可回原文）
+PASS A15 可重建一致
+PASS H1-H6 HTTP 契约（H6 无 key → 503 llm_unavailable）
+PASS A13 规模回归（D:\mote-main 316 文件 / 2029 符号）
+```
+
+> 注：v1 的 H3 首轮失败是**旧进程**（v1 启动的 8788 API）持有的旧契约枚举导致；重启 API 加载新契约后 H3 通过。这不是放宽断言，而是测试环境本身必须与代码同版本。
+
+### 明确未验证 / BLOCKED
+
+- **真实模型讲解/追问质量**：`MOTE_LLM_API_KEY` 仍为空，A10/A11 无法实测 → **BLOCKED**（不伪造）。
+- **PDF/DOCX/EPUB 抽取**：本轮未实现，二进制资料的行号证据模型需单独设计（下一轮）。
+- 浏览器端到端：本轮仅类型检查 + 既有视图兼容性改动；浏览器复验在后续轮次与前端变更一起做。
+
+### 回滚
+
+```powershell
+node scripts/snapshot-version.mjs --restore v2-baseline --confirm
+```
+
+数据库无需回滚：本轮无迁移，只改了写入语义（不再删会话）。已存在的会话数据在 v1 中若无重建索引操作则完好；本轮之后重建不再破坏它们。

@@ -1,0 +1,18 @@
+{
+  "_comment": "Fixed mock timings for the offline gate. Locked: changing these changes the measured baseline, so they are hashed by GATE_LOCK.json.",
+  "llm": {
+    "first_token_delay_ms": 60,
+    "token_delay_ms": 20,
+    "model": "mock-deepseek"
+  },
+  "asr": {
+    "latency_ms": 120,
+    "transcript": "今天天气怎么样"
+  },
+  "tts": {
+    "base_latency_ms": 45,
+    "per_char_ms": 12,
+    "sample_rate": 32000,
+    "seconds_per_char": 0.05
+  }
+}

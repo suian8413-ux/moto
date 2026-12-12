@@ -1,0 +1,193 @@
+{
+  "tag": "v4_dsp",
+  "enhance": "dsp",
+  "overrides": {},
+  "false_trigger": {
+    "noise_source": "ai_iteration\\fixtures\\voice_quality\\noise\\mic_verified_speechfree.wav",
+    "duration_min": 8.95,
+    "accepted_segments": 19,
+    "speech_segments": 11,
+    "asr_error_segments": 1,
+    "false_trigger_segments": 7,
+    "false_triggers_per_10min": 7.82,
+    "rejected_segments": 61,
+    "detail": [
+      {
+        "frame": 56,
+        "seconds": 1.54,
+        "rms_dbfs": -43.2,
+        "asr_text": "音乐。"
+      },
+      {
+        "frame": 322,
+        "seconds": 7.84,
+        "rms_dbfs": -43.6,
+        "asr_text": "<ERR ASRError: ASR 网络错误: >"
+      },
+      {
+        "frame": 941,
+        "seconds": 2.56,
+        "rms_dbfs": -43.4,
+        "asr_text": ""
+      },
+      {
+        "frame": 1121,
+        "seconds": 3.01,
+        "rms_dbfs": -42.6,
+        "asr_text": ""
+      },
+      {
+        "frame": 1303,
+        "seconds": 1.86,
+        "rms_dbfs": -38.7,
+        "asr_text": ""
+      },
+      {
+        "frame": 2643,
+        "seconds": 4.29,
+        "rms_dbfs": -45.1,
+        "asr_text": "可以。"
+      },
+      {
+        "frame": 2790,
+        "seconds": 3.62,
+        "rms_dbfs": -46.1,
+        "asr_text": ""
+      },
+      {
+        "frame": 2996,
+        "seconds": 6.05,
+        "rms_dbfs": -34.1,
+        "asr_text": "好了。"
+      },
+      {
+        "frame": 3725,
+        "seconds": 1.66,
+        "rms_dbfs": -46.9,
+        "asr_text": ""
+      },
+      {
+        "frame": 5097,
+        "seconds": 2.02,
+        "rms_dbfs": -38.9,
+        "asr_text": "他还能。"
+      },
+      {
+        "frame": 5516,
+        "seconds": 1.12,
+        "rms_dbfs": -47.8,
+        "asr_text": "也不多了。"
+      },
+      {
+        "frame": 9386,
+        "seconds": 2.69,
+        "rms_dbfs": -41.5,
+        "asr_text": "如果跳的跳的不好，可能就摔。"
+      },
+      {
+        "frame": 10535,
+        "seconds": 4.03,
+        "rms_dbfs": -34.5,
+        "asr_text": "嗯，这个别人。"
+      },
+      {
+        "frame": 11238,
+        "seconds": 1.09,
+        "rms_dbfs": -46.6,
+        "asr_text": "你做了什么？"
+      },
+      {
+        "frame": 11343,
+        "seconds": 2.34,
+        "rms_dbfs": -34.7,
+        "asr_text": ""
+      },
+      {
+        "frame": 13968,
+        "seconds": 1.82,
+        "rms_dbfs": -47.1,
+        "asr_text": ""
+      },
+      {
+        "frame": 14140,
+        "seconds": 2.5,
+        "rms_dbfs": -45.7,
+        "asr_text": "嗯。"
+      },
+      {
+        "frame": 15244,
+        "seconds": 1.57,
+        "rms_dbfs": -41.6,
+        "asr_text": "是不上了吗？"
+      },
+      {
+        "frame": 16242,
+        "seconds": 2.72,
+        "rms_dbfs": -47.3,
+        "asr_text": "对吧。"
+      }
+    ]
+  },
+  "utterance_clean": {
+    "utterances": 30,
+    "missed_segments": 1,
+    "missed_rate": 0.0333,
+    "truncated_segments": 1,
+    "truncated_rate": 0.0333,
+    "lost_speech_ratio_mean": 0.0333,
+    "lost_speech_ratio_p95": 0.0,
+    "endpoint_delay_ms": {
+      "n": 29,
+      "mean": 425.5,
+      "p50": 436.0,
+      "p95": 480.8,
+      "max": 492.0
+    },
+    "barge_delay_ms": {
+      "n": 29,
+      "mean": 537.2,
+      "p50": 524.0,
+      "p95": 575.2,
+      "max": 620.0
+    },
+    "barge_never_fired": 0,
+    "frame_cpu_ms": {
+      "n": 2994,
+      "mean": 0.4,
+      "p50": 0.3,
+      "p95": 1.6,
+      "max": 8.3
+    }
+  },
+  "utterance_noisy": {
+    "utterances": 30,
+    "missed_segments": 12,
+    "missed_rate": 0.4,
+    "truncated_segments": 20,
+    "truncated_rate": 0.6667,
+    "lost_speech_ratio_mean": 0.4442,
+    "lost_speech_ratio_p95": 1.0,
+    "endpoint_delay_ms": {
+      "n": 18,
+      "mean": 205.3,
+      "p50": 400.0,
+      "p95": 492.0,
+      "max": 492.0
+    },
+    "barge_delay_ms": {
+      "n": 18,
+      "mean": 2826.9,
+      "p50": 700.0,
+      "p95": 9999.0,
+      "max": 9999.0
+    },
+    "barge_never_fired": 4,
+    "frame_cpu_ms": {
+      "n": 2994,
+      "mean": 0.4,
+      "p50": 0.3,
+      "p95": 1.4,
+      "max": 4.6
+    }
+  }
+}

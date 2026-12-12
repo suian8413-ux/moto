@@ -1,0 +1,6 @@
+# 实验脚本 / 工具链依赖（跑服务本身不需要，见 requirements.txt）
+# 安装：pip install -r requirements.txt -r requirements-dev.txt
+torch>=2.5            # 本机 2.11.0+cu128，CUDA 12.8 / RTX 5060 sm_120 可用
+torchaudio>=2.5       # 本机 2.11.0+cu128
+soundfile>=0.12       # 本机 0.14.0（音频解码备用）
+huggingface_hub       # tools/download_models.py

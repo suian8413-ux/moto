@@ -1,0 +1,618 @@
+{
+  "label": "r5_adaptive_endpoint",
+  "verdict": "PASS",
+  "generated_at": "2026-12-10T15:43:44+0800",
+  "total_elapsed_s": 184.61,
+  "budget_s": 300.0,
+  "integrity": {
+    "ok": true,
+    "problems": [],
+    "lock": {
+      "label": "v00_initial_baseline",
+      "created_at": "2026-12-10T15:40:39+0800",
+      "note": "Acceptance standard frozen before the first optimisation round. Any change to these files invalidates comparability; a gate defect must be logged and audited separately, never silently patched.",
+      "n_files": 28,
+      "files": {
+        "ai_iteration/gates/eval_gate.py": "7b59fb8d8315e1a679dd96e655f6ad4731f09f19424a852565f9340d1da79ecb",
+        "ai_iteration/gates/thresholds.json": "97a690edd463132872935e6cad17179fedd9488bb6301840ba84362deddc0833",
+        "ai_iteration/scripts/offline_eval.py": "796c1186ec289b72fdd1e647b3fb57d05c9751958f05ea8d663aeb27943ad7e4",
+        "ai_iteration/scripts/integration_eval.py": "96fc66f92270637d5850130c80720fb669de37540c955c8d7018e820a91d7a4e",
+        "ai_iteration/scripts/mock_backend.py": "2bf83bebdf456afda8e942c250f350a9efa1e9784bd33617f498ff2da4ad1775",
+        "ai_iteration/scripts/netguard.py": "f4e460ed44d35c448628c0579cfe0afa4b5ac018f439848a940516d92222100a",
+        "ai_iteration/scripts/netguard_selftest.py": "b8b0c975213e555b86539797867006815ac65b403a0a0ae170365ccd8339b985",
+        "ai_iteration/scripts/build_fixtures.py": "53063d93781fc9ef4a9d1ad078d9fa4eeb21036e5aa200f137d866076e65585d",
+        "ai_iteration/scripts/baseline_runs.py": "37a333b1719b2833d47e54fb2f7ab48383be25973292231e301a7c093b658fed",
+        "ai_iteration/gates/netguard_site/sitecustomize.py": "a08e4861c91be64965029f2ab9614a4558e0bb0a2966274d3c7556b2e735b49a",
+        "ai_iteration/cache/reports/baseline/offline_baseline.json": "512ae563e846fd8f0db48f752a96880a7a3c38c8dfb96cdef4c22fcabb35e94a",
+        "ai_iteration/cache/reports/baseline/offline_baseline_runs.json": "18073c83bd9b14d529d8c69e6724fd2cb0ce5b36dc7fe3be8d5e5d011b1da8b5",
+        "ai_iteration/cache/reports/baseline/integration_baseline.json": "ad7efae16371224c61b8dd66ccd4495069d27f832c409dd46af5189502e83ec1",
+        "ai_iteration/fixtures/audio_samples/barge_speech_1_5s.wav": "7faa76a709f572b5225d58fb90fc4b7f4e0826dc73c04862e55491b89d7ce443",
+        "ai_iteration/fixtures/audio_samples/barge_speech_2s.wav": "86efdfc9cb746cc79d6d62a87b37938037f8c1994c73b597b116e22634ab5a7d",
+        "ai_iteration/fixtures/audio_samples/barge_speech_960ms.wav": "a76a455778093d60f98b7abc08a75fa60317c91fafed1220519a5b2ba11b2fe9",
+        "ai_iteration/fixtures/audio_samples/click_0_12s.wav": "42a1007bbe5e4e8c4d4adb09733a28e9ac0c64b6a9e05ebd153ae0a6df7f9235",
+        "ai_iteration/fixtures/audio_samples/fixtures.json": "96dd1427670e6786bce84ee04af7a770c8fc40105334d2244aaab69c33871d05",
+        "ai_iteration/fixtures/audio_samples/noise_floor.wav": "3fc191b1881bd742c649b1e187e00cc2a3c41b31ec61754352ce57475e4f49eb",
+        "ai_iteration/fixtures/audio_samples/silence_2s.wav": "20eaebffe1816e0ffa6f7f854f5ef4ea80d5349faaf0ce1fec1b713e7fde58fa",
+        "ai_iteration/fixtures/audio_samples/silence_600ms.wav": "476e8b59e0e8ac3cd25a9079614188944feffc85a4942a1fd5009e6f052966d9",
+        "ai_iteration/fixtures/audio_samples/speech_8s.wav": "bc4460d1089e8581eff583f0faffc42f78b67117f34378c355507fddb7d02bd9",
+        "ai_iteration/fixtures/audio_samples/speech_quiet.wav": "a1392af9c5b6013a471e355b42067efe21acccd3fed3798def52483c07c4a143",
+        "ai_iteration/fixtures/audio_samples/speech_short_1_2s.wav": "775b81872d16aced5547a6f0ebfc6762b89a1185913e680f139004f229597a5a",
+        "ai_iteration/fixtures/audio_samples/utterance_1_2s.wav": "90e792db9bc439bf8e160e9ed063c5a3d28afedcedd8574bcc1695ba138a99bd",
+        "ai_iteration/fixtures/conversation_cases/cases.json": "b794cd485aeb8f15623e466a7d6223ae7d2f52397a673947a21c8275e8ad3a8a",
+        "ai_iteration/fixtures/mock_streams/llm_response.txt": "74c4c8e5e9e39333e78ea30f98fb94f69197bfd4ebfdd20cb68b0ad5418b24b8",
+        "ai_iteration/fixtures/mock_streams/mock_config.json": "f6b40c48cf51c0a6cbcdf2e572ec16d84ca985afb76271025e3297358be48d47"
+      }
+    }
+  },
+  "checks": [
+    {
+      "check": "pytest.all_green",
+      "ok": true,
+      "detail": "98 passed, 0 failed, rc=0",
+      "blocking": true,
+      "value": {
+        "passed": 98,
+        "failed": 0
+      },
+      "budget": null
+    },
+    {
+      "check": "pytest.min_tests",
+      "ok": true,
+      "detail": "98 >= 60",
+      "blocking": true,
+      "value": 98,
+      "budget": 60
+    },
+    {
+      "check": "offline.no_fatal",
+      "ok": true,
+      "detail": "fatal=[]",
+      "blocking": true,
+      "value": [],
+      "budget": null
+    },
+    {
+      "check": "offline.no_uncaught",
+      "ok": true,
+      "detail": "uncaught=0",
+      "blocking": true,
+      "value": 0,
+      "budget": null
+    },
+    {
+      "check": "integration.no_fatal",
+      "ok": true,
+      "detail": "fatal=[]",
+      "blocking": true,
+      "value": [],
+      "budget": null
+    },
+    {
+      "check": "offline.stability_rounds",
+      "ok": true,
+      "detail": "30/30 rounds completed",
+      "blocking": true,
+      "value": 30,
+      "budget": 30
+    },
+    {
+      "check": "offline.barge_in_trials",
+      "ok": true,
+      "detail": "15 trials",
+      "blocking": true,
+      "value": 15,
+      "budget": 15
+    },
+    {
+      "check": "offline.barge_in_trigger_rate",
+      "ok": true,
+      "detail": "15/15 triggered (rate 1.0)",
+      "blocking": true,
+      "value": 1.0,
+      "budget": 1.0
+    },
+    {
+      "check": "offline.state_idle_return",
+      "ok": true,
+      "detail": "65/65 turns returned to IDLE (1.000)",
+      "blocking": true,
+      "value": 1.0,
+      "budget": 1.0
+    },
+    {
+      "check": "offline.crosstalk",
+      "ok": true,
+      "detail": "0 crosstalk events",
+      "blocking": true,
+      "value": 0,
+      "budget": 0
+    },
+    {
+      "check": "offline.unexpected_errors",
+      "ok": true,
+      "detail": "0 unexpected error events",
+      "blocking": true,
+      "value": 0,
+      "budget": 0
+    },
+    {
+      "check": "offline.residual_tasks",
+      "ok": true,
+      "detail": "0 residual tasks []",
+      "blocking": true,
+      "value": 0,
+      "budget": 0
+    },
+    {
+      "check": "offline.memory_growth",
+      "ok": true,
+      "detail": "RSS 166.66 -> 172.85 MB (+3.714%)",
+      "blocking": true,
+      "value": 3.714,
+      "budget": 5.0
+    },
+    {
+      "check": "offline.zero_cloud_calls",
+      "ok": true,
+      "detail": "netguard external attempts=0; socket table=[]",
+      "blocking": true,
+      "value": 0,
+      "budget": 0
+    },
+    {
+      "check": "offline.socket_table_clean",
+      "ok": true,
+      "detail": "external sockets=[]",
+      "blocking": true,
+      "value": [],
+      "budget": null
+    },
+    {
+      "check": "offline.tts_failure_fallback",
+      "ok": true,
+      "detail": "status=True fallback_audio=True",
+      "blocking": true,
+      "value": {
+        "tts_failed_status": true,
+        "fallback_audio": true
+      },
+      "budget": null
+    },
+    {
+      "check": "barge_in.stop_p95_ms",
+      "ok": true,
+      "detail": "p95=0.0 ms <= 100.0 ms",
+      "blocking": true,
+      "value": 0.0,
+      "budget": 100.0
+    },
+    {
+      "check": "gate.integrity",
+      "ok": true,
+      "detail": "gate/thresholds/fixtures/baseline hashes match GATE_LOCK.json",
+      "blocking": true,
+      "value": [],
+      "budget": null
+    },
+    {
+      "check": "integration.ttfa_samples",
+      "ok": true,
+      "detail": "3 device-measured TTFA samples",
+      "blocking": true,
+      "value": 3,
+      "budget": 3
+    },
+    {
+      "check": "integration.audio_device",
+      "ok": true,
+      "detail": "audio device available=True",
+      "blocking": true,
+      "value": true,
+      "budget": null
+    },
+    {
+      "check": "integration.stop_with_purge_ms",
+      "ok": true,
+      "detail": "11.19 ms <= 100.0 ms",
+      "blocking": true,
+      "value": 11.19,
+      "budget": 100.0
+    },
+    {
+      "check": "integration.zero_cloud_calls",
+      "ok": true,
+      "detail": "netguard external attempts=0; socket table=[]",
+      "blocking": true,
+      "value": 0,
+      "budget": 0
+    },
+    {
+      "check": "integration.crosstalk",
+      "ok": true,
+      "detail": "crosstalk=[]",
+      "blocking": true,
+      "value": [],
+      "budget": null
+    },
+    {
+      "check": "integration.unexpected_errors",
+      "ok": true,
+      "detail": "errors=[]",
+      "blocking": true,
+      "value": [],
+      "budget": null
+    },
+    {
+      "check": "integration.residual_tasks",
+      "ok": true,
+      "detail": "residual=[]",
+      "blocking": true,
+      "value": [],
+      "budget": null
+    },
+    {
+      "check": "integration.9880_fault_recovery",
+      "ok": true,
+      "detail": "port_down=True fallback=True recovered=True",
+      "blocking": true,
+      "value": null,
+      "budget": null
+    },
+    {
+      "check": "integration.gpu_memory_measured",
+      "ok": true,
+      "detail": "GPU VRAM delta=1 MB",
+      "blocking": true,
+      "value": 1,
+      "budget": null
+    },
+    {
+      "check": "perf.any_core_metric_improved",
+      "ok": true,
+      "detail": "improved beyond noise: ['ttfa_mean -29.34% (noise 0.45%)', 'gap_mean -8.77% (noise 0.02%)', 'cloud_calls_paid -11.96% (noise 0.0%)', 'barge_stop_p95 newly measurable 0.0']",
+      "blocking": true,
+      "value": [
+        {
+          "metric": "ttfa_mean",
+          "baseline": 953.86,
+          "current": 674.0,
+          "change_pct": -29.34,
+          "baseline_spread_pct": 0.45
+        },
+        {
+          "metric": "gap_mean",
+          "baseline": -589.52,
+          "current": -641.24,
+          "change_pct": -8.77,
+          "baseline_spread_pct": 0.02
+        },
+        {
+          "metric": "cloud_calls_paid",
+          "baseline": 92.0,
+          "current": 81,
+          "change_pct": -11.96,
+          "baseline_spread_pct": 0.0
+        },
+        {
+          "metric": "barge_stop_p95",
+          "baseline": null,
+          "current": 0.0,
+          "change_pct": null,
+          "baseline_spread_pct": null,
+          "note": "baseline unmeasurable -> now within budget"
+        }
+      ],
+      "budget": 5.0
+    },
+    {
+      "check": "perf.no_core_metric_regressed",
+      "ok": true,
+      "detail": "regressed beyond noise: [] (max 5.0%)",
+      "blocking": true,
+      "value": [],
+      "budget": 5.0
+    },
+    {
+      "check": "perf.repeats",
+      "ok": true,
+      "detail": "7 repeats >= 5",
+      "blocking": true,
+      "value": 7,
+      "budget": 5
+    },
+    {
+      "check": "info.ttfa_mean_ms",
+      "ok": true,
+      "detail": "674.0",
+      "blocking": false,
+      "value": 674.0,
+      "budget": null
+    },
+    {
+      "check": "info.gap_mean_ms",
+      "ok": true,
+      "detail": "-641.24",
+      "blocking": false,
+      "value": -641.24,
+      "budget": null
+    },
+    {
+      "check": "info.cloud_calls",
+      "ok": true,
+      "detail": "{\"asr\": 60, \"llm\": 74, \"tts\": 15, \"total\": 149, \"conversation\": 90, \"conversation_scenarios\": [\"stability\", \"performance\", \"fast_path\", \"noise_rejection\"], \"by_scenario\": {\"stability\": {\"asr\": 30, \"llm\": 30, \"tts\": 0}, \"performance\": {\"asr\": 7, \"llm\": 7, \"tts\": 4}, \"barge_in\": {\"asr\": 14, \"llm\": 29, \"tts\": 1}, \"forced_stop\": {\"asr\": 0, \"llm\": 3, \"tts\": 0}, \"noise_rejection\": {\"asr\": 1, \"llm\": 1, \"tts\": 0}, \"fast_path\": {\"asr\": 5, \"llm\": 0, \"tts\": 5}, \"tts_failure\": {\"asr\": 0, \"llm\": 1, \"tts\": 3}}}",
+      "blocking": false,
+      "value": {
+        "asr": 60,
+        "llm": 74,
+        "tts": 15,
+        "total": 149,
+        "conversation": 90,
+        "conversation_scenarios": [
+          "stability",
+          "performance",
+          "fast_path",
+          "noise_rejection"
+        ],
+        "by_scenario": {
+          "stability": {
+            "asr": 30,
+            "llm": 30,
+            "tts": 0
+          },
+          "performance": {
+            "asr": 7,
+            "llm": 7,
+            "tts": 4
+          },
+          "barge_in": {
+            "asr": 14,
+            "llm": 29,
+            "tts": 1
+          },
+          "forced_stop": {
+            "asr": 0,
+            "llm": 3,
+            "tts": 0
+          },
+          "noise_rejection": {
+            "asr": 1,
+            "llm": 1,
+            "tts": 0
+          },
+          "fast_path": {
+            "asr": 5,
+            "llm": 0,
+            "tts": 5
+          },
+          "tts_failure": {
+            "asr": 0,
+            "llm": 1,
+            "tts": 3
+          }
+        }
+      },
+      "budget": null
+    },
+    {
+      "check": "info.gpu_offline",
+      "ok": true,
+      "detail": "offline harness uses no GPU (mocked TTS); GPU VRAM is measured in integration_eval",
+      "blocking": false,
+      "value": null,
+      "budget": null
+    }
+  ],
+  "failed": [],
+  "warnings": [],
+  "stages": [
+    {
+      "stage": "pytest",
+      "timeout": 120.0,
+      "elapsed_s": 16.09,
+      "ok": true
+    },
+    {
+      "stage": "offline",
+      "timeout": 200.0,
+      "elapsed_s": 146.06,
+      "ok": true
+    },
+    {
+      "stage": "integration",
+      "timeout": 132.7970000000205,
+      "elapsed_s": 22.39,
+      "ok": true
+    }
+  ],
+  "metrics": {
+    "ttfa_mean": 674.0,
+    "ttfa_p95": 748.0,
+    "gap_mean": -641.24,
+    "gap_p95": 41.0,
+    "underrun_pct": 33.33,
+    "barge_stop_p95": 0.0,
+    "barge_stop_mean": 0.0,
+    "cloud_calls_total": 149,
+    "cloud_calls_conversation": 90,
+    "cloud_calls_paid": 81
+  },
+  "baseline_metrics": {
+    "ttfa_mean": null,
+    "ttfa_p95": null,
+    "gap_mean": null,
+    "gap_p95": null,
+    "underrun_pct": null,
+    "barge_stop_p95": null,
+    "barge_stop_mean": null,
+    "cloud_calls_total": null,
+    "cloud_calls_conversation": null,
+    "cloud_calls_paid": null
+  },
+  "offline_summary": {
+    "stability": 30,
+    "barge_triggered": 15,
+    "barge_stop": {
+      "n": 15,
+      "mean": 0.0,
+      "p50": 0.0,
+      "p95": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "cloud_calls": {
+      "asr": 60,
+      "llm": 74,
+      "tts": 15,
+      "total": 149,
+      "conversation": 90,
+      "conversation_scenarios": [
+        "stability",
+        "performance",
+        "fast_path",
+        "noise_rejection"
+      ],
+      "by_scenario": {
+        "stability": {
+          "asr": 30,
+          "llm": 30,
+          "tts": 0
+        },
+        "performance": {
+          "asr": 7,
+          "llm": 7,
+          "tts": 4
+        },
+        "barge_in": {
+          "asr": 14,
+          "llm": 29,
+          "tts": 1
+        },
+        "forced_stop": {
+          "asr": 0,
+          "llm": 3,
+          "tts": 0
+        },
+        "noise_rejection": {
+          "asr": 1,
+          "llm": 1,
+          "tts": 0
+        },
+        "fast_path": {
+          "asr": 5,
+          "llm": 0,
+          "tts": 5
+        },
+        "tts_failure": {
+          "asr": 0,
+          "llm": 1,
+          "tts": 3
+        }
+      }
+    },
+    "memory": {
+      "before": {
+        "rss_mb": 166.66,
+        "rss_samples_mb": [
+          166.66,
+          166.66,
+          166.66,
+          166.66,
+          166.66
+        ],
+        "py_blocks": 517166,
+        "objects": 114673
+      },
+      "after": {
+        "rss_mb": 172.85,
+        "rss_samples_mb": [
+          172.85,
+          172.85,
+          172.85,
+          172.85,
+          172.85
+        ],
+        "py_blocks": 523913,
+        "objects": 114999
+      },
+      "rss_delta_mb": 6.19,
+      "rss_delta_pct": 3.714,
+      "py_blocks_delta": 6747,
+      "objects_delta": 326,
+      "gpu": {
+        "before": {
+          "available": true,
+          "used_mb": 4947,
+          "total_mb": 8151
+        },
+        "after": {
+          "available": true,
+          "used_mb": 4947,
+          "total_mb": 8151
+        },
+        "note": "offline harness uses no GPU (mocked TTS); GPU VRAM is measured in integration_eval"
+      }
+    },
+    "scenarios_s": {
+      "stability": 34.77,
+      "performance": 38.09,
+      "barge_in": 44.66,
+      "forced_stop": 2.62,
+      "noise_rejection": 4.47,
+      "fast_path": 9.84,
+      "tts_failure": 0.78
+    }
+  },
+  "integration_summary": {
+    "ttfa_device_ms": {
+      "n": 3,
+      "mean": 692.67,
+      "p50": 750.0,
+      "p95": 820.2,
+      "min": 500.0,
+      "max": 828.0
+    },
+    "stop": {
+      "ok": true,
+      "turn": 4,
+      "stop_response_ms": 0.0,
+      "with_device_purge_ms": 11.19,
+      "device_purge_ms": 11.19
+    },
+    "device": {
+      "audio_device_available": true,
+      "note": "TTFA is measured to the instant the Windows audio device is handed the PCM"
+    },
+    "gpu_delta_mb": 1,
+    "fault": {
+      "engine_pid": 53740,
+      "port_down": true,
+      "tts_failed_status": true,
+      "fallback_audio": true,
+      "fallback_after_ms": 6110.0,
+      "restarted": true,
+      "restart_info": {
+        "started": true
+      },
+      "recovered": true,
+      "recovery_ms": 1359.0,
+      "recovery_turn": {
+        "i": 99,
+        "ok": true,
+        "turn": 7,
+        "ttfa_device_ms": 781.0,
+        "chunks": 2,
+        "audio_s": 5.88,
+        "gaps_ms": [
+          0.0
+        ],
+        "device_submit_ms": 0.11
+      },
+      "ok": true
+    }
+  },
+  "reports": {
+    "offline": "D:\\mote\\services\\voice-inference\\ai_iteration\\cache\\reports\\offline_r5_adaptive_endpoint.json",
+    "integration": "D:\\mote\\services\\voice-inference\\ai_iteration\\cache\\reports\\integration_r5_adaptive_endpoint.json"
+  }
+}

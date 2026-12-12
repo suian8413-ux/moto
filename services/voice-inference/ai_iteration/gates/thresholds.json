@@ -1,0 +1,41 @@
+{
+  "_comment": "ACCEPTANCE THRESHOLDS — locked. Optimisation agents must not edit, delete or relax this file. Any gate defect is recorded and audited separately; it must never be used to re-score the current round.",
+  "budget": {
+    "total_s": 300,
+    "tts_sentence_timeout_s": 15
+  },
+  "pytest": {
+    "require_all_pass": true,
+    "min_tests": 60
+  },
+  "offline": {
+    "stability_rounds_min": 30,
+    "barge_in_trials_min": 15,
+    "barge_in_trigger_rate_min": 1.0,
+    "idle_return_ratio_min": 1.0,
+    "crosstalk_max": 0,
+    "errors_max": 0,
+    "residual_tasks_max": 0,
+    "uncaught_max": 0,
+    "rss_growth_pct_max": 5.0,
+    "external_calls_max": 0,
+    "tts_failure_fallback_required": true
+  },
+  "barge_in": {
+    "stop_p95_ms_max": 100.0
+  },
+  "integration": {
+    "turns_min": 3,
+    "ttfa_samples_min": 3,
+    "stop_with_purge_ms_max": 100.0,
+    "external_calls_max": 0,
+    "require_audio_device": true,
+    "fault_recovery_required": true
+  },
+  "perf": {
+    "repeats_min": 5,
+    "improve_min_pct": 5.0,
+    "regress_max_pct": 5.0,
+    "core_metrics": ["ttfa_mean", "gap_mean", "cloud_calls_paid", "barge_stop_p95"]
+  }
+}

@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>低延迟语音交互</title>
+<style>
+  :root { color-scheme: light; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { margin: 0; background: #f5f6f8; color: #1f2328; }
+  .wrap { max-width: 820px; margin: 32px auto; padding: 0 16px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: #666; font-size: 13px; margin-bottom: 20px; }
+  .card { background: #fff; border: 1px solid #e3e5e8; border-radius: 12px; padding: 18px; margin-bottom: 14px; }
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  button { border: 0; border-radius: 8px; padding: 10px 18px; font-size: 14px; cursor: pointer; }
+  button.primary { background: #1f6feb; color: #fff; }
+  button.danger { background: #d1242f; color: #fff; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .badge { padding: 5px 10px; border-radius: 999px; background: #eaeef2; font-size: 12px; }
+  .badge.on { background: #dafbe1; color: #116329; }
+  .badge.barge { background: #ffebe9; color: #a40e26; }
+  .transcript { min-height: 220px; line-height: 1.7; }
+  .user { color: #57606a; margin: 6px 0; }
+  .ai { color: #1f2328; margin: 6px 0; font-weight: 500; }
+  .log { font-family: ui-monospace, monospace; font-size: 12px; color: #57606a; white-space: pre-wrap; max-height: 140px; overflow: auto; }
+  .hint { font-size: 12px; color: #666; margin-top: 8px; }
+
+  /* ---- 配置抽屉 ---- */
+  .gear-btn { position: fixed; top: 18px; right: 18px; z-index: 60; background: #fff; border: 1px solid #e3e5e8;
+              box-shadow: 0 1px 4px rgba(0,0,0,.06); padding: 9px 16px; border-radius: 999px; }
+  .drawer-mask { position: fixed; inset: 0; background: rgba(31,35,40,.32); z-index: 70; opacity: 0;
+                 pointer-events: none; transition: opacity .22s ease; }
+  .drawer-mask.open { opacity: 1; pointer-events: auto; }
+  .drawer { position: fixed; top: 0; right: 0; height: 100%; width: min(460px, 94vw); background: #fbfbfc;
+            border-left: 1px solid #e3e5e8; box-shadow: -8px 0 28px rgba(0,0,0,.10); z-index: 80;
+            transform: translateX(102%); transition: transform .24s ease; overflow-y: auto; padding: 20px 20px 32px; }
+  .drawer.open { transform: translateX(0); }
+  .drawer h2 { font-size: 17px; margin: 0 0 2px; }
+  .drawer .sub2 { font-size: 12px; color: #666; margin-bottom: 14px; }
+  .group { background: #fff; border: 1px solid #e3e5e8; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .group h3 { font-size: 14px; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; }
+  .group .desc { font-size: 12px; color: #666; margin-bottom: 10px; line-height: 1.6; }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 12px; color: #444; margin-bottom: 4px; }
+  .field input[type=text], .field input[type=password], .field textarea {
+    width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #d0d7de; border-radius: 8px;
+    font-size: 13px; font-family: inherit; }
+  .field textarea { resize: vertical; min-height: 56px; }
+  .field .tip { font-size: 11px; color: #8b949e; margin-top: 3px; line-height: 1.5; }
+  .mini { font-size: 12px; padding: 6px 12px; border-radius: 7px; background: #eaeef2; color: #1f2328; }
+  .mini:hover { background: #e1e6ec; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #d0d7de; }
+  .dot.on { background: #1a7f37; } .dot.off { background: #d1242f; }
+  .test-result { font-size: 12px; margin-top: 6px; line-height: 1.5; min-height: 16px; }
+  .test-result.ok { color: #116329; } .test-result.bad { color: #a40e26; }
+  .drop-zone { border: 1.5px dashed #b7bfc9; border-radius: 10px; padding: 14px; text-align: center;
+               font-size: 12px; color: #666; cursor: pointer; transition: border-color .15s, background .15s; }
+  .drop-zone:hover, .drop-zone.drag { border-color: #1f6feb; background: #f3f7ff; }
+  .drawer-footer { position: sticky; bottom: -32px; margin: 14px -20px -32px; padding: 14px 20px;
+                   background: #fbfbfc; border-top: 1px solid #e3e5e8; display: flex; gap: 10px; }
+  .drawer-footer button { flex: 1; }
+  .save-msg { font-size: 12px; margin-top: 8px; min-height: 15px; }
+  .save-msg.ok { color: #116329; } .save-msg.bad { color: #a40e26; }
+  audio.preview { width: 100%; margin-top: 8px; height: 36px; }
+  canvas.wave { width: 100%; margin-top: 6px; height: 46px; background: #f6f8fa;
+                border: 1px solid #e3e5e8; border-radius: 8px; }
+  .tip.mono { font-family: ui-monospace, monospace; }
+  .warn { color: #9a6700 !important; }
+</style>
+</head>
+<body>
+<button id="gearBtn" class="gear-btn">⚙️ 系统配置</button>
+<div id="drawerMask" class="drawer-mask"></div>
+<aside id="drawer" class="drawer">
+  <h2>系统配置</h2>
+  <div class="sub2">修改会写入 .env 并即时生效，无需重启服务。密钥只显示掩码。</div>
+
+  <div class="group">
+    <h3>🧠 大脑 · DeepSeek LLM</h3>
+    <div class="desc">对话生成。到 <a href="https://platform.deepseek.com" target="_blank">platform.deepseek.com</a> 创建 API Key（sk- 开头，只显示一次）。</div>
+    <div class="field">
+      <label>API Key</label>
+      <input type="password" id="cfg_LLM_API_KEY" placeholder="sk-..." autocomplete="off" />
+      <div class="tip">已保存的密钥显示为掩码；留空或保持掩码表示不修改。</div>
+    </div>
+    <button class="mini" id="testLlm">测试连通性</button>
+    <div class="test-result" id="resultLlm"></div>
+  </div>
+
+  <div class="group">
+    <h3>👂 耳朵 · 腾讯云 ASR</h3>
+    <div class="desc">语音转文字。到 <a href="https://console.cloud.tencent.com/cam/capi" target="_blank">腾讯云 API 密钥管理</a> 新建密钥；建议用只授予「语音识别」权限的子账号，勿用主账号密钥。</div>
+    <div class="field">
+      <label>SecretId</label>
+      <input type="text" id="cfg_ASR_SECRET_ID" placeholder="AKID..." autocomplete="off" />
+    </div>
+    <div class="field">
+      <label>SecretKey</label>
+      <input type="password" id="cfg_ASR_SECRET_KEY" placeholder="..." autocomplete="off" />
+    </div>
+    <button class="mini" id="testAsr">测试鉴权</button>
+    <div class="test-result" id="resultAsr"></div>
+  </div>
+
+  <div class="group">
+    <h3>👄 嘴巴 · 本地 TTS <span class="dot" id="ttsDot"></span></h3>
+    <div class="desc">音色克隆与合成。引擎由 <code>tools/start_gsv.cmd</code> 启动（9880，gsv.cpp）；参考音频要求 3–10 秒、单人、安静环境、wav 单声道。</div>
+    <div class="field">
+      <label>参考音频（拖拽或点击上传，可试听）</label>
+      <div class="drop-zone" id="dropZone">点击选择或拖入 .wav / .mp3（3–10 秒）</div>
+      <audio id="refPreview" class="preview" controls preload="auto" style="display:none"></audio>
+      <canvas id="refWave" class="wave" width="420" height="46" style="display:none"></canvas>
+      <div class="tip" id="refMetrics"></div>
+      <div class="tip" id="refInfo"></div>
+    </div>
+    <div class="field">
+      <label>当前参考音频路径（由上传自动回填，只读）</label>
+      <input type="text" id="cfg_GPT_SOVITS_REF_AUDIO" readonly placeholder="尚未上传" style="color:#666; background:#f6f8fa;" />
+      <div class="tip">上传成功后自动填入 16k wav 路径并写入 .env，无需手改。</div>
+    </div>
+    <div class="field">
+      <label>参考音频台词（逐字稿，必须与录音一字不差）</label>
+      <textarea id="cfg_GPT_SOVITS_PROMPT_TEXT" placeholder="例：大家好，我是mote，今天我们来聊聊语音对话系统。"></textarea>
+      <div class="tip">多字、少字都会让音色跑偏；录音里的语气词也要写进去。</div>
+    </div>
+    <button class="mini" id="testTts">试听合成测试</button>
+    <div class="test-result" id="resultTts"></div>
+  </div>
+
+  <div class="drawer-footer">
+    <button id="drawerClose">取消</button>
+    <button id="saveCfg" class="primary">保存并生效</button>
+  </div>
+  <div class="save-msg" id="saveMsg"></div>
+</aside>
+
+<div class="wrap">
+  <h1>低延迟语音交互</h1>
+  <div class="sub">16kHz / 16-bit / 单声道 PCM · VAD 断句 · 流式 LLM · 按句合成 · 支持插话打断</div>
+
+  <div class="card">
+    <div class="row">
+      <button id="start" class="primary">开始通话</button>
+      <button id="barge" class="danger" disabled>手动打断</button>
+      <span id="status" class="badge">未连接</span>
+      <span id="turn" class="badge">turn #0</span>
+    </div>
+    <div class="hint">请允许麦克风权限。已开启回声消除与降噪；如仍出现“自己打断自己”，请戴耳机。</div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="gap:10px; align-items:center;">
+      <span id="playState" class="badge">待播放</span>
+      <span id="playInfo" class="hint" style="margin:0; flex:1;"></span>
+      <button id="enableAudio" class="primary" style="display:none;">🔊 点此启用声音</button>
+      <button id="testTone">🎵 测试音</button>
+      <select id="audioOut" title="选择声音输出设备" style="display:none; max-width:200px; padding:4px 6px; border-radius:6px; border:1px solid #d0d7de; background:#fff;"></select>
+    </div>
+    <canvas id="playWave" height="76" style="width:100%;height:76px;display:block;border-radius:8px;"></canvas>
+    <div id="audioDiag" class="hint" style="font-family:ui-monospace,Consolas,monospace;font-size:12px;"></div>
+    <div class="row" style="gap:8px; align-items:center; margin-top:8px;">
+      <button id="probeBtn">🎧 合成一句试听</button>
+      <audio id="probeAudio" controls preload="auto" style="flex:1; min-width:200px; height:34px;"></audio>
+    </div>
+    <div class="hint" style="margin-top:4px;">这条播放器走<b>浏览器原生媒体通道</b>，完全不经过 Web Audio。若它能出声、上面的波形播放却没声，问题在 Web Audio 输出；若它也没声，问题在系统音量。每轮对话结束后，本条也会载入整轮音频，可反复点播。</div>
+    <div class="hint">蓝色=已播、浅灰=待播，红线是播放头。合成快于播放，波形队列会连续推进；若整块区域始终不动，说明音频没进到播放器。<b>点「测试音」能在不连服务的情况下验证扬声器</b>：有声音=设备正常，没声音=浏览器标签静音/输出设备选错。</div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <input id="textInput" type="text" placeholder="文本输入调试（无需麦克风）" style="flex:1; padding:8px 12px; border:1px solid #d0d7de; border-radius:8px; font-size:14px;" />
+      <button id="sendText">发送</button>
+      <button id="resetHist" title="清空多轮记忆">新会话</button>
+    </div>
+    <div class="hint">文本直连 LLM→TTS 链路，用于无麦克风/无密钥时调试对话质量。</div>
+  </div>
+
+  <div class="card transcript" id="transcript">
+    <div class="user">点击“开始通话”后说话，识别结果和回复会显示在这里。</div>
+  </div>
+
+  <div class="card">
+    <div class="log" id="log"></div>
+  </div>
+</div>
+
+<script>
+const SAMPLE_RATE = 16000;
+const FRAME = 512;
+let ws = null, micStream = null, audioCtx = null, processor = null, source = null;
+let carry = new Float32Array(0);
+let playCtx = null, nextStart = 0, sources = [], segments = [], sinkRestored = false;
+let sinkLabel = "", lastAudioInfo = null;
+// 串行化播放调度：多个 audio 事件并发进入 playAudio 时，若都在 await 之后才写
+// nextStart，会算出同一个起播时间（叠音）或错序。用一条 promise 链保证顺序。
+let playChain = Promise.resolve();
+function enqueueAudio(data, sampleRate) {
+  playChain = playChain
+    .then(() => playAudio(data, sampleRate))
+    .catch(e => log("播放异常: " + e));
+  return playChain;
+}
+// 常驻自检行：把「上下文状态 / 输出设备 / 末段真实峰值」摆在同一行。
+// 有信号却没声音 = 系统或浏览器把输出静音了；峰值接近 -inf = 数据本身是静音。
+function updateAudioDiag() {
+  const el = $("audioDiag");
+  if (!el) return;
+  const parts = [];
+  parts.push("ctx=" + (playCtx ? playCtx.state + "@" + playCtx.sampleRate + "Hz" : "未创建"));
+  parts.push("输出=" + (sinkLabel || "系统默认"));
+  if (lastAudioInfo) {
+    parts.push(`末段 ${lastAudioInfo.dur.toFixed(2)}s ${lastAudioInfo.rate}Hz 峰值 ${lastAudioInfo.db}`);
+    if (lastAudioInfo.peak < 1e-4) parts.push("⚠ 数据全零");
+    else if (playCtx && playCtx.state === "running") {
+      // 页面能证明「音频图有信号」，但无法读取 Windows 的每应用音量：
+      // 浏览器被系统静音时波形照走、扬声器毫无声音，必须把排查入口摆出来。
+      parts.push("若听不到→查 Windows 音量合成器里本浏览器是否被静音/0 音量");
+    }
+  }
+  el.textContent = parts.join(" · ");
+}
+let turnId = 0;
+
+const $ = id => document.getElementById(id);
+function setStatus(text, cls) {
+  $("status").textContent = text;
+  $("status").className = "badge" + (cls ? " " + cls : "");
+}
+function log(text) {
+  const el = $("log");
+  el.textContent += new Date().toLocaleTimeString() + " " + text + "\n";
+  el.scrollTop = el.scrollHeight;
+}
+function append(role, text) {
+  const el = document.createElement("div");
+  el.className = role === "user" ? "user" : "ai";
+  el.textContent = (role === "user" ? "我：" : "AI：") + text;
+  $("transcript").appendChild(el);
+  $("transcript").scrollTop = $("transcript").scrollHeight;
+}
+function resample(input, from, to) {
+  if (from === to) return input;
+  const ratio = from / to;
+  const out = new Float32Array(Math.floor(input.length / ratio));
+  for (let i = 0; i < out.length; i++) {
+    const pos = i * ratio, i0 = Math.floor(pos), frac = pos - i0;
+    out[i] = input[i0] * (1 - frac) + (input[Math.min(i0 + 1, input.length - 1)] || 0) * frac;
+  }
+  return out;
+}
+function sendFrames(samples) {
+  const merged = new Float32Array(carry.length + samples.length);
+  merged.set(carry, 0);
+  merged.set(samples, carry.length);
+  let offset = 0;
+  while (merged.length - offset >= FRAME && ws && ws.readyState === WebSocket.OPEN) {
+    const frame = new Int16Array(FRAME);
+    for (let i = 0; i < FRAME; i++) {
+      const v = Math.max(-1, Math.min(1, merged[offset + i]));
+      frame[i] = v < 0 ? v * 32768 : v * 32767;
+    }
+    ws.send(frame.buffer);
+    offset += FRAME;
+  }
+  carry = merged.slice(offset);
+}
+function ensurePlayCtx() {
+  if (!playCtx) {
+    playCtx = new (window.AudioContext || window.webkitAudioContext)();
+    log("播放器创建: state=" + playCtx.state + " rate=" + playCtx.sampleRate + "Hz");
+    // 输出端点信息：channelCount 为 0 或 maxChannelCount 为 0，说明浏览器没拿到音响设备
+    const d = playCtx.destination;
+    log(`输出端: ch=${d.channelCount}/${d.maxChannelCount} sink=${playCtx.sinkId || "default"}`);
+    // 自动播放策略会让新建的 AudioContext 停在 suspended，此时 start() 排进去的音频
+    // 一个样本都不会响——这正是「服务端有音频、网页没声音」最常见的原因。
+    playCtx.onstatechange = () => {
+      log("播放器状态 -> " + playCtx.state);
+      if (playCtx.state !== "running") showAudioBlocked(true);
+      else showAudioBlocked(false);
+    };
+    // 初始就可能处于 suspended（浏览器自动播放策略）。此时也要把「启用声音」
+    // 摆出来，而不是等第一次播放失败才提示——否则用户看到的是「一切正常但没声」。
+    showAudioBlocked(playCtx.state !== "running");
+  }
+  return playCtx;
+}
+function showAudioBlocked(blocked) {
+  const btn = $("enableAudio");
+  if (btn) btn.style.display = blocked ? "" : "none";
+  if (blocked) $("playState").textContent = "声音未启用";
+}
+function peaksOf(float, buckets) {
+  // 把整句降采样成固定数量的峰值，供波形条绘制
+  const out = new Float32Array(buckets);
+  const step = Math.max(1, Math.floor(float.length / buckets));
+  for (let b = 0; b < buckets; b++) {
+    let peak = 0;
+    const from = b * step, to = Math.min(float.length, from + step);
+    for (let i = from; i < to; i++) {
+      const v = Math.abs(float[i]);
+      if (v > peak) peak = v;
+    }
+    out[b] = peak;
+  }
+  return out;
+}
+async function playAudio(data, sampleRate) {
+  const ctx = ensurePlayCtx();
+  if (ctx.state !== "running") {
+    try { await ctx.resume(); } catch (e) {}
+  }
+  if (ctx.state !== "running") {
+    showAudioBlocked(true);
+    log("播放被浏览器拦截：AudioContext=" + ctx.state + "，请点「启用声音」");
+    return;
+  }
+  showAudioBlocked(false);
+
+  // 恢复上次选定的输出设备时，失败绝不能吞掉这一段音频：
+  // 旧实现直接 await applySink()，一旦抛错整段就被丢弃（表现为「偶发没声」）。
+  if (!sinkRestored) {
+    sinkRestored = true;
+    const saved = localStorage.getItem("mote.audioSink");
+    if (saved && typeof ctx.setSinkId === "function" && ctx.sinkId !== saved) {
+      try {
+        await applySink(saved);
+      } catch (e) {
+        log("恢复输出设备失败，已回退系统默认: " + e);
+        localStorage.removeItem("mote.audioSink");
+      }
+    }
+  }
+
+  const bin = atob(data);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const int16 = new Int16Array(bytes.buffer);
+  const float = new Float32Array(int16.length);
+  for (let i = 0; i < int16.length; i++) float[i] = int16[i] / 32768;
+  const rate = sampleRate || SAMPLE_RATE;
+  // 同步喂给原生播放器，作为 Web Audio 之外的对照播放路径
+  pushTurnAudio(bytes, rate);
+  const buffer = ctx.createBuffer(1, float.length, rate);
+  buffer.copyToChannel(float, 0);
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+  src.connect(ctx.destination);
+  const at = Math.max(ctx.currentTime, nextStart);
+  src.start(at);
+  nextStart = at + buffer.duration;
+  sources.push(src);
+  src.onended = () => {
+    sources = sources.filter(s => s !== src);
+    segments = segments.filter(s => s.src !== src);
+  };
+  // 真实电平：波形和「电平%」都据此计算，避免把静音数据画成有起伏的假波形
+  let peak = 0, sumSq = 0;
+  for (let i = 0; i < float.length; i++) {
+    const v = float[i];
+    const a = v < 0 ? -v : v;
+    if (a > peak) peak = a;
+    sumSq += v * v;
+  }
+  const rms = Math.sqrt(sumSq / Math.max(1, float.length));
+  const db = v => (v > 1e-6 ? (20 * Math.log10(v)).toFixed(1) + "dBFS" : "-inf");
+  log(`收到音频 ${float.length} 采样 @${rate}Hz ${buffer.duration.toFixed(2)}s peak=${db(peak)} rms=${db(rms)}`);
+  lastAudioInfo = { dur: buffer.duration, rate, db: db(peak), peak };
+  updateAudioDiag();
+  if (peak < 1e-4) {
+    log("警告: 这一段数据几乎全零，播放器收到的是静音");
+    $("playInfo").textContent = "⚠ 数据全零（解码问题）";
+  }
+  // 记录这一段的上屏信息：波形 + 起止时间，供 rAF 画播放进度
+  segments.push({
+    src, at, duration: buffer.duration, peaks: peaksOf(float, 260),
+    rms, peak, bytes: bytes.length, rate,
+  });
+  setStatus("播放中");
+}
+function stopPlayback() {
+  sources.forEach(s => { try { s.stop(); } catch (e) {} });
+  sources = [];
+  segments = [];
+  nextStart = 0;
+}
+
+/* ---- 播放具象化：波形 + 播放头 + 队列深度 ---- */
+function drawPlayback() {
+  requestAnimationFrame(drawPlayback);
+  const canvas = $("playWave");
+  if (!canvas) return;
+  const W = canvas.clientWidth, H = 76;
+  if (!W) return;
+  const dpr = window.devicePixelRatio || 1;
+  if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+  }
+  const g = canvas.getContext("2d");
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = "#f6f8fa";
+  g.fillRect(0, 0, W, H);
+
+  const now = playCtx ? playCtx.currentTime : 0;
+  let seg = segments.find(s => now >= s.at && now < s.at + s.duration);
+  const pending = segments.filter(s => s.at + s.duration > now);
+  if (!seg && pending.length) seg = pending[0];   // 还没起播：先预览下一句
+
+  if (!seg) {
+    g.fillStyle = "#c3c9d0";
+    g.fillRect(0, H / 2 - 1, W, 2);
+    $("playState").textContent = playCtx && playCtx.state !== "running" ? "声音未启用" : "待播放";
+    $("playState").className = "badge";
+    $("playInfo").textContent = segments.length ? `队列 ${segments.length} 句` : "空闲";
+    return;
+  }
+
+  const n = seg.peaks.length;
+  const barW = W / n;
+  const elapsed = Math.max(0, now - seg.at);
+  const progress = Math.min(1, elapsed / seg.duration);
+  const playedBars = Math.floor(progress * n);
+  const mid = H / 2;
+
+  for (let i = 0; i < n; i++) {
+    // 不再保底 0.02：静音数据就应该画成一条细线，而不是假装有起伏
+    const amp = seg.peaks[i];
+    const bh = Math.min(H - 8, Math.max(1.5, amp * (H - 12) * 2.2));
+    g.fillStyle = i < playedBars ? "#1f6feb" : "#ccd3da";
+    g.fillRect(i * barW + barW * 0.18, mid - bh / 2, Math.max(1, barW * 0.64), bh);
+  }
+  // 播放头
+  g.fillStyle = "#d1242f";
+  g.fillRect(progress * W - 1, 0, 2, H);
+
+  // 当前音量（取播放头附近的峰值，做出呼吸感）
+  const idx = Math.min(n - 1, playedBars);
+  const level = Math.round((seg.peaks[idx] || 0) * 100);
+  const dbOf = v => (v > 1e-6 ? (20 * Math.log10(v)).toFixed(0) + "dB" : "-inf");
+  $("playState").textContent = progress > 0 ? "正在播放" : "即将播放";
+  $("playState").className = "badge" + (progress > 0 ? " on" : "");
+  $("playInfo").textContent =
+    `${elapsed.toFixed(2)} / ${seg.duration.toFixed(2)}s · ${seg.rate}Hz · 峰值 ${dbOf(seg.peak)} · 电平 ${level}% · 队列 ${Math.max(0, pending.length - 1)} 句`;
+}
+function handleEvent(msg) {
+  if (typeof msg.turn_id === "number") {
+    turnId = msg.turn_id;
+    $("turn").textContent = "turn #" + turnId;
+  }
+  switch (msg.type) {
+    case "status": {
+      // 合并原先重复的 case "status"：第二个分支是死代码，导致 tts-failed 从不打印
+      const st = msg.state || "";
+      if (st === "tts-failed") {
+        log("TTS 失败: " + (msg.message || ""));
+        setStatus("合成失败", "barge");
+      } else if (st === "barge-in") {
+        setStatus("已被打断", "barge");
+      } else {
+        setStatus(st, st === "ready" || st === "listening" ? "on" : "");
+      }
+      break;
+    }
+    case "asr_text": {
+      // 空识别原先渲染成一行空白「我：」，看不出是没听清还是界面坏了
+      const said = (msg.text || "").trim();
+      append("user", said || "（没听清）");
+      break;
+    }
+    case "subtitle": append("ai", msg.text); break;
+    case "audio": enqueueAudio(msg.data, msg.sample_rate); break;
+    case "stop":
+      stopPlayback();
+      setStatus("播放已清空", "barge");
+      log("收到 stop，清空播放缓冲");
+      break;
+    case "llm_done": setStatus("等待输入"); break;
+    case "error": log("错误: " + msg.message); setStatus("错误", "barge"); break;
+  }
+}
+async function start() {
+  try {
+    if (!window.isSecureContext) {
+      // 非安全上下文（例如用 http://192.168.x.x:8000 打开）下 navigator.mediaDevices
+      // 是 undefined，报错会非常含糊；这里直接说清楚该用什么地址。
+      log("当前页面不是安全上下文：请用 http://127.0.0.1:8000 或 https 打开，否则浏览器禁用麦克风");
+      setStatus("需要 localhost", "barge");
+      return;
+    }
+    unlockPlayback();
+    micStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }
+    });
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: SAMPLE_RATE });
+    await audioCtx.resume();
+    // 麦克风授权后浏览器才会给出带名字的输出设备列表，此时刷新下拉
+    await refreshAudioOut();
+    const proto = location.protocol === "https:" ? "wss:" : "ws:";
+    ws = new WebSocket(proto + "//" + location.host + "/ws");
+    ws.binaryType = "arraybuffer";
+    ws.onopen = () => { setStatus("监听中", "on"); log("WebSocket 已连接"); };
+    ws.onmessage = e => { try { handleEvent(JSON.parse(e.data)); } catch (err) { log("坏消息: " + e.data); } };
+    ws.onclose = () => { setStatus("已断开"); log("WebSocket 已关闭"); };
+    ws.onerror = () => log("WebSocket 错误");
+
+    source = audioCtx.createMediaStreamSource(micStream);
+    processor = audioCtx.createScriptProcessor(1024, 1, 1);
+    processor.onaudioprocess = e => {
+      const input = e.inputBuffer.getChannelData(0);
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        sendFrames(resample(input, audioCtx.sampleRate, SAMPLE_RATE));
+      }
+    };
+    source.connect(processor);
+    processor.connect(audioCtx.destination);
+    $("start").disabled = true;
+    $("barge").disabled = false;
+  } catch (err) {
+    log("启动失败: " + err.message);
+    setStatus("启动失败", "barge");
+  }
+}
+function stop() {
+  stopPlayback();
+  if (processor) { processor.disconnect(); processor = null; }
+  if (source) { source.disconnect(); source = null; }
+  if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+  if (audioCtx) { audioCtx.close(); audioCtx = null; }
+  if (ws) {
+    if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "stop" }));
+    ws.close();
+    ws = null;
+  }
+  carry = new Float32Array(0);
+  $("start").disabled = false;
+  $("barge").disabled = true;
+  setStatus("已结束");
+}
+$("start").onclick = start;
+// 自动播放策略兜底：AudioContext 被浏览器挂起时，一次显式点击即可恢复。
+// 另外在首次落点手势时就创建/恢复播放器——等到收到第一段音频才创建的话，
+// 某些策略下会停在 suspended，用户听到的是一片安静。
+function unlockPlayback() {
+  const ctx = ensurePlayCtx();
+  const done = () => {
+    log("播放器已解锁: " + ctx.state + " @" + ctx.sampleRate + "Hz");
+    showAudioBlocked(ctx.state !== "running");
+    updateAudioDiag();
+  };
+  if (ctx.state !== "running") {
+    ctx.resume().then(done).catch(e => log("解锁播放器失败: " + e));
+  } else {
+    done();
+  }
+}
+document.addEventListener("pointerdown", unlockPlayback, { once: true });
+// 自动播放策略兜底：AudioContext 被浏览器挂起时，一次显式点击即可恢复
+$("enableAudio").onclick = async () => {
+  const ctx = ensurePlayCtx();
+  try { await ctx.resume(); } catch (e) { log("启用声音失败: " + e); }
+  log("声音上下文: " + ctx.state + " @" + ctx.sampleRate + "Hz");
+  if (ctx.state === "running") showAudioBlocked(false);
+};
+// 输出设备选择：sinkId="" 跟随系统默认（ToDesk 虚拟声卡/蓝牙耳机经常抢走默认，
+// 结果就是「波形在走、扬声器一声不响」）。让页面自己指定设备，绕开系统默认。
+async function refreshAudioOut() {
+  const sel = $("audioOut");
+  if (!sel) return;
+  const ctx = ensurePlayCtx();
+  if (typeof ctx.setSinkId !== "function") {
+    sel.style.display = "none";
+    log("该浏览器不支持 AudioContext.setSinkId，无法在页面内切换输出设备");
+    return;
+  }
+  // 无论如何都显示下拉。未授权麦克风时浏览器只给一个匿名设备，
+  // 这时要把「去授权」的入口摆出来，而不是把控件藏起来。
+  sel.style.display = "";
+  try {
+    const all = await navigator.mediaDevices.enumerateDevices();
+    const outs = all.filter(d => d.kind === "audiooutput" &&
+      d.deviceId && d.deviceId !== "default" && d.deviceId !== "communications");
+    const cur = ctx.sinkId || "";
+    sel.innerHTML = "";
+    sel.appendChild(new Option("系统默认", ""));
+    outs.forEach(d => sel.appendChild(new Option(d.label || ("设备 " + d.deviceId.slice(0, 6)), d.deviceId)));
+    if (navigator.mediaDevices.selectAudioOutput) sel.appendChild(new Option("其他设备…", "__pick__"));
+    if (outs.length === 0) {
+      const hintText = navigator.mediaDevices.selectAudioOutput
+        ? "（未授权麦克风，点『其他设备…』选扬声器）"
+        : "（麦克风未授权：点『开始』后可列出扬声器）";
+      const hint = new Option(hintText, "__none__");
+      hint.disabled = true;
+      sel.insertBefore(hint, sel.children[1] || null);
+      log("只能看到默认输出设备：麦克风尚未授权。点『开始』授权后即可列出扬声器");
+    } else {
+      log(`可用输出设备 ${outs.length} 个，当前 sink=${cur || "系统默认"}`);
+    }
+    sel.value = outs.some(d => d.deviceId === cur) ? cur : "";
+    const curOpt = [...sel.options].find(x => x.value === sel.value);
+    sinkLabel = curOpt ? curOpt.text : "";
+    updateAudioDiag();
+  } catch (e) {
+    log("枚举输出设备失败: " + e);
+  }
+}
+// 浏览器原生输出设备选择框：不依赖 enumerateDevices 的授权结果
+async function pickOutput() {
+  const sel = $("audioOut");
+  if (!navigator.mediaDevices.selectAudioOutput) {
+    log("此浏览器不支持原生输出设备选择；请点『开始』授权麦克风后再回来选");
+    if (sel) sel.value = "";
+    return;
+  }
+  try {
+    const dev = await navigator.mediaDevices.selectAudioOutput();
+    if (dev && dev.deviceId) {
+      await applySink(dev.deviceId);
+      await refreshAudioOut();
+      if (sel) sel.value = dev.deviceId;
+    } else if (sel) sel.value = "";
+  } catch (err) {
+    log("未选择输出设备: " + (err && err.message ? err.message : err));
+    if (sel) sel.value = "";
+  }
+}
+async function applySink(id) {
+  const ctx = ensurePlayCtx();
+  if (typeof ctx.setSinkId !== "function") return false;
+  try {
+    await ctx.setSinkId(id || "");
+    if (ctx.state !== "running") { try { await ctx.resume(); } catch (e) {} }
+    localStorage.setItem("mote.audioSink", id || "");
+    const sel = $("audioOut");
+    if (sel) {
+      sel.value = id || "";
+      const o = [...sel.options].find(x => x.value === (id || ""));
+      sinkLabel = o ? o.text : "";
+    }
+    log(`输出已切换到 ${id ? id.slice(0, 10) + "…" : "系统默认"}，state=${ctx.state}`);
+    updateAudioDiag();
+    setStatus("输出已切换", "on");
+    return true;
+  } catch (e) {
+    log("切换输出设备失败: " + e);
+    return false;
+  }
+}
+// 合成测试音：完全不经过服务端与 base64，用来区分「设备没声」和「数据没声」
+$("testTone").onclick = async () => {
+  const ctx = ensurePlayCtx();
+  if (ctx.state !== "running") { try { await ctx.resume(); } catch (e) {} }
+  if (ctx.state !== "running") {
+    log("测试音未能播放：上下文 state=" + ctx.state + "（先点「点此启用声音」）");
+    showAudioBlocked(true);
+    return;
+  }
+  await refreshAudioOut();
+  const saved = localStorage.getItem("mote.audioSink");
+  if (saved && ctx.sinkId !== saved) await applySink(saved);
+  const rate = ctx.sampleRate, dur = 1.0;
+  const buf = ctx.createBuffer(1, Math.round(rate * dur), rate);
+  const ch = buf.getChannelData(0);
+  for (let i = 0; i < ch.length; i++) {
+    const t = i / rate;
+    const env = Math.min(1, t / 0.02) * Math.min(1, (dur - t) / 0.08); // 淡入淡出防爆音
+    ch[i] = 0.3 * env * (Math.sin(2 * Math.PI * 440 * t) + 0.5 * Math.sin(2 * Math.PI * 660 * t));
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  src.connect(ctx.destination);
+  src.start();
+  const d = ctx.destination;
+  log(`测试音已下发 440/660Hz 1.0s · ctx=${ctx.state} ${rate}Hz · dest ch=${d.channelCount}/${d.maxChannelCount} sink=${ctx.sinkId || "default"}`);
+  setStatus("测试音", "on");
+};
+// 把 int16 PCM 拼成标准 WAV（44 字节头），交给原生 <audio> 播放
+function pcm16ToWav(pcm, rate) {
+  const buf = new ArrayBuffer(44 + pcm.length);
+  const v = new DataView(buf);
+  const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  ws(0, "RIFF"); v.setUint32(4, 36 + pcm.length, true); ws(8, "WAVE");
+  ws(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true);
+  v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  ws(36, "data"); v.setUint32(40, pcm.length, true);
+  new Uint8Array(buf, 44).set(pcm);
+  return buf;
+}
+let turnChunks = [], turnRate = SAMPLE_RATE, probeTimer = null;
+function loadNativeAudio(blobOrBuf) {
+  const el = $("probeAudio");
+  if (!el) return;
+  const url = URL.createObjectURL(new Blob([blobOrBuf], { type: "audio/wav" }));
+  const old = el.src;
+  el.src = url;
+  if (old && old.startsWith("blob:")) URL.revokeObjectURL(old);
+}
+// 累积当前一轮的 PCM，停顿 400ms 后拼成整段 WAV 挂到原生播放器（不自动播）
+function pushTurnAudio(pcm, rate) {
+  const el = $("probeAudio");
+  if (el && !el.paused && el.src) return; // 用户正在回放，不要打断
+  if (rate !== turnRate && turnChunks.length) turnChunks = [];
+  turnRate = rate;
+  turnChunks.push(pcm);
+  clearTimeout(probeTimer);
+  probeTimer = setTimeout(() => {
+    const total = turnChunks.reduce((a, b) => a + b.length, 0);
+    if (!total) return;
+    const all = new Uint8Array(total);
+    let off = 0;
+    for (const c of turnChunks) { all.set(c, off); off += c.length; }
+    loadNativeAudio(pcm16ToWav(all, turnRate));
+    log(`原生播放器已载入整轮 ${(total / 2 / turnRate).toFixed(2)}s，可点播放`);
+  }, 400);
+}
+$("probeBtn").onclick = async () => {
+  const btn = $("probeBtn");
+  btn.disabled = true;
+  btn.textContent = "合成中…";
+  try {
+    const resp = await fetch("/api/test-tts-synth", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: "你好，我是大肥鱼。今天天气不错。" }),
+    });
+    const j = await resp.json();
+    if (!j.ok) { log("试听失败: " + (j.message || "未知错误")); return; }
+    const bin = atob(j.audio_b64);
+    const u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    loadNativeAudio(u8);
+    log(`试听音频已载入 ${j.duration_s}s（${j.message}）`);
+    const el = $("probeAudio");
+    try { await el.play(); } catch (e) { log("自动播放被拦截，请直接点播放器的播放键"); }
+  } catch (e) {
+    log("试听请求失败: " + e);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "🎧 合成一句试听";
+  }
+};
+$("audioOut").onchange = async e => {
+  if (e.target.value === "__pick__") { await pickOutput(); return; }
+  if (e.target.value === "__none__") { e.target.value = ""; return; }
+  await applySink(e.target.value);
+};
+requestAnimationFrame(drawPlayback);
+$("barge").onclick = () => {
+  stopPlayback();
+  if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "stop" }));
+  setStatus("已打断", "barge");
+};
+function ensureWs() {
+  if (ws && ws.readyState === WebSocket.OPEN) return ws;
+  if (ws && ws.readyState === WebSocket.CONNECTING) return ws;
+  // 无需麦克风的纯文本连接（调试通道）
+  const proto = location.protocol === "https:" ? "wss:" : "ws:";
+  ws = new WebSocket(proto + "//" + location.host + "/ws");
+  ws.binaryType = "arraybuffer";
+  ws.onopen = () => {
+    log("WebSocket 已连接（文本通道）");
+    setStatus("已连接", "on");
+    // 文本会话同样需要能打断：旧实现只在麦克风 start() 里启用「手动打断」，
+    // 纯文本用户根本按不到打断键。
+    $("barge").disabled = false;
+  };
+  ws.onmessage = e => { try { handleEvent(JSON.parse(e.data)); } catch (err) { log("坏消息: " + e.data); } };
+  ws.onclose = () => { setStatus("已断开"); log("WebSocket 已关闭"); };
+  ws.onerror = () => { log("WebSocket 错误"); setStatus("连接失败", "barge"); };
+  return ws;
+}
+// 在连接就绪后执行一次；不能只依赖 open 事件：检查 readyState 与注册监听之间
+// 连接可能已经变为 OPEN，事件就不会再来（首轮消息发不出去的竞态）。
+function whenWsOpen(conn, fn) {
+  let done = false;
+  const fire = () => { if (!done) { done = true; fn(); } };
+  if (conn.readyState === WebSocket.OPEN) { fire(); return; }
+  conn.addEventListener("open", fire, { once: true });
+  const timer = setInterval(() => {
+    if (conn.readyState === WebSocket.OPEN) { clearInterval(timer); fire(); }
+    else if (conn.readyState === WebSocket.CLOSING || conn.readyState === WebSocket.CLOSED) {
+      clearInterval(timer);
+    }
+  }, 30);
+  setTimeout(() => clearInterval(timer), 8000);
+}
+
+$("sendText").onclick = () => {
+  const input = $("textInput");
+  const text = input.value.trim();
+  if (!text) return;
+  const conn = ensureWs();
+  // 旧实现直接在 CONNECTING 状态调用 send()，会抛
+  // "Failed to execute 'send' on 'WebSocket': Still in CONNECTING state."
+  // ——第一次点发送必然失败，用户看到的是「点了没反应」。
+  whenWsOpen(conn, () => {
+    try {
+      conn.send(JSON.stringify({ type: "text", text }));
+    } catch (e) {
+      log("发送失败: " + e);
+      setStatus("发送失败", "barge");
+    }
+  });
+  append("user", text + "（文本）");
+  input.value = "";
+};
+$("textInput").addEventListener("keydown", e => { if (e.key === "Enter") $("sendText").onclick(); });
+$("resetHist").onclick = () => {
+  if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "reset" }));
+  log("已请求清空多轮记忆");
+};
+
+/* ============ 首页状态：加载即探活，不再永远挂「未连接」 ============ */
+async function refreshServerStatus() {  try {
+    const res = await fetch("/api/status");
+    const s = await res.json();
+    if (s.ready) setStatus("服务就绪", "on");
+    else if (s.tts?.ok) setStatus("引擎在线·待配置", "");
+    else setStatus("9880 未启动", "barge");
+    $("status").title = [
+      "LLM: " + (s.llm?.message || "?"),
+      "ASR: " + (s.asr?.message || "?"),
+      "TTS: " + (s.tts?.message || "?"),
+    ].join("\n");
+  } catch (err) {
+    setStatus("服务未响应", "barge");
+    $("status").title = "8000 端口未响应：" + err.message;
+  }
+}
+window.addEventListener("load", refreshServerStatus);
+
+/* ================= 配置抽屉 ================= */
+const CFG_FIELDS = [
+  "LLM_API_KEY", "LLM_MODEL", "LLM_BASE_URL",
+  "ASR_SECRET_ID", "ASR_SECRET_KEY",
+  "GPT_SOVITS_API_URL", "GPT_SOVITS_REF_AUDIO", "GPT_SOVITS_PROMPT_TEXT",
+  "GPT_SOVITS_PROMPT_LANG", "GPT_SOVITS_TEXT_LANG", "GPT_SOVITS_SPEED_FACTOR",
+];
+const SENSITIVE = new Set(["LLM_API_KEY", "ASR_SECRET_KEY"]);
+let drawerLoaded = false;
+
+function openDrawer() {
+  $("drawer").classList.add("open");
+  $("drawerMask").classList.add("open");
+  if (!drawerLoaded) { loadConfig(); drawerLoaded = true; }
+  refreshTtsDot();
+}
+function closeDrawer() {
+  $("drawer").classList.remove("open");
+  $("drawerMask").classList.remove("open");
+}
+$("gearBtn").onclick = openDrawer;
+$("drawerClose").onclick = closeDrawer;
+$("drawerMask").onclick = closeDrawer;
+
+async function loadConfig() {
+  try {
+    const res = await fetch("/api/config");
+    const data = await res.json();
+    for (const key of CFG_FIELDS) {
+      const el = $("cfg_" + key);
+      if (!el) continue;
+      el.value = data.fields[key] ?? "";
+      if (SENSITIVE.has(key) && el.value) el.type = "text"; // 掩码可见即可辨识
+    }
+    $("refInfo").textContent = data.fields.GPT_SOVITS_REF_AUDIO
+      ? "当前：" + data.fields.GPT_SOVITS_REF_AUDIO : "尚未上传参考音频";
+    // 打开配置即渲染现有参考音频的波形，先自证「文件里确实有声音」
+    if (data.fields.GPT_SOVITS_REF_AUDIO) showPreview(false);
+  } catch (err) {
+    $("saveMsg").textContent = "读取配置失败: " + err.message;
+    $("saveMsg").className = "save-msg bad";
+  }
+}
+
+async function refreshTtsDot() {
+  const dot = $("ttsDot");
+  dot.className = "dot";
+  try {
+    const res = await fetch("/api/test-connection", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ target: "tts" }),
+    });
+    const data = await res.json();
+    dot.className = "dot " + (data.tts?.ok ? "on" : "off");
+    dot.title = data.tts?.message || "";
+  } catch { dot.className = "dot off"; dot.title = "检测失败"; }
+}
+
+async function runTest(target, resultId, btn) {
+  const el = $(resultId);
+  const old = btn.textContent;
+  btn.disabled = true; el.textContent = "测试中…"; el.className = "test-result";
+  try {
+    const res = await fetch("/api/test-connection", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ target }),
+    });
+    const data = await res.json();
+    const r = data[target] || { ok: false, message: "无返回" };
+    el.textContent = r.message;
+    el.className = "test-result " + (r.ok ? "ok" : "bad");
+    if (target === "tts") refreshTtsDot();
+  } catch (err) {
+    el.textContent = "请求失败: " + err.message;
+    el.className = "test-result bad";
+  } finally { btn.disabled = false; btn.textContent = old; }
+}
+$("testLlm").onclick = () => runTest("llm", "resultLlm", $("testLlm"));
+$("testAsr").onclick = () => runTest("asr", "resultAsr", $("testAsr"));
+/* 「试听合成测试」走慢速真实合成接口：与健康点分离，并回传音频直接播放 */
+$("testTts").onclick = async () => {
+  const btn = $("testTts"), el = $("resultTts");
+  const old = btn.textContent;
+  btn.disabled = true; el.className = "test-result"; el.textContent = "合成中…0s";
+  let secs = 0;
+  const timer = setInterval(() => {
+    secs += 1;
+    el.textContent = `合成中…已 ${secs}s（首包可能 50-100s，请勿关闭页面）`;
+  }, 1000);
+  try {
+    const res = await fetch("/api/test-tts-synth", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: "你好，我是大肥鱼，很高兴认识你。" }),
+    });
+    const data = await res.json();
+    el.textContent = data.message;
+    el.className = "test-result " + (data.ok ? "ok" : "bad");
+    refreshTtsDot();
+    if (data.ok && data.audio_b64) {
+      const a = new Audio("data:audio/wav;base64," + data.audio_b64);
+      a.volume = 1;
+      a.play().catch(() => log("浏览器拦截了自动播放，请再点一次「试听合成测试」"));
+    }
+  } catch (err) {
+    el.textContent = "请求失败: " + err.message;
+    el.className = "test-result bad";
+  } finally {
+    clearInterval(timer);
+    btn.disabled = false; btn.textContent = old;
+  }
+};
+
+/* 参考音频上传（点击 + 拖拽），上传后自动试听 */
+const dropZone = $("dropZone");
+dropZone.onclick = () => {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = ".wav,.mp3,.flac,.m4a,.ogg";
+  input.onchange = () => input.files[0] && uploadRef(input.files[0]);
+  input.click();
+};
+dropZone.ondragover = e => { e.preventDefault(); dropZone.classList.add("drag"); };
+dropZone.ondragleave = () => dropZone.classList.remove("drag");
+dropZone.ondrop = e => {
+  e.preventDefault(); dropZone.classList.remove("drag");
+  const file = e.dataTransfer.files[0];
+  if (file) uploadRef(file);
+};
+/* 试听：显式取消静音 + 画出实测波形，让「有没有声音」可被看见 */
+async function showPreview(playNow) {
+  const preview = $("refPreview");
+  const wave = $("refWave");
+  preview.muted = false;      // 浏览器可能记住过静音状态：看着在播却没声音
+  preview.volume = 1;
+  preview.src = "/api/ref-audio?ts=" + Date.now();
+  preview.style.display = "block";
+  preview.load();
+  if (playNow) {
+    try {
+      await preview.play();
+    } catch (err) {
+      $("refInfo").textContent += " · 浏览器拦截了自动播放，请点上方播放键";
+    }
+  }
+  try {
+    const buf = await (await fetch("/api/ref-audio?ts=" + Date.now())).arrayBuffer();
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const audioBuf = await ctx.decodeAudioData(buf);
+    ctx.close();
+    const data = audioBuf.getChannelData(0);
+    const cols = wave.width, rows = wave.height, g = wave.getContext("2d");
+    g.clearRect(0, 0, cols, rows);
+    g.fillStyle = "#1f6feb";
+    const step = Math.max(1, Math.floor(data.length / cols));
+    let peak = 0;
+    for (let x = 0; x < cols; x++) {
+      let v = 0;
+      for (let i = 0; i < step; i++) v = Math.max(v, Math.abs(data[x * step + i] || 0));
+      peak = Math.max(peak, v);
+      const h = Math.max(1, v * rows * 0.92);
+      g.fillRect(x, (rows - h) / 2, 1, h);
+    }
+    wave.style.display = "block";
+    $("refMetrics").textContent =
+      `波形实测：峰值 ${peak.toFixed(3)}（满量程 1.000）· 时长 ${audioBuf.duration.toFixed(2)}s`
+      + (peak < 0.01 ? " ⚠ 近乎静音" : " ✓ 有声音");
+    $("refMetrics").className = "tip mono" + (peak < 0.01 ? " warn" : "");
+  } catch (err) {
+    $("refMetrics").textContent = "波形解析失败: " + err.message;
+    $("refMetrics").className = "tip mono warn";
+  }
+}
+
+async function uploadRef(file) {
+  $("refInfo").textContent = "上传中…";
+  const form = new FormData();
+  form.append("file", file);
+  // 一并提交逐字稿：换音频却没换台词会让音色跑偏，这是最容易踩的坑
+  const transcript = ($("cfg_GPT_SOVITS_PROMPT_TEXT").value || "").trim();
+  if (transcript) form.append("prompt_text", transcript);
+  try {
+    const res = await fetch("/api/upload-ref-audio", { method: "POST", body: form });
+    const data = await res.json();
+    if (!data.ok) {
+      $("refInfo").textContent = data.message || "上传失败";
+      return;
+    }
+    const refInput = $("cfg_GPT_SOVITS_REF_AUDIO");
+    if (refInput) refInput.value = data.path;
+    $("refInfo").textContent = data.message + " · " + data.path;
+    if (data.prompt_text_saved) $("refInfo").textContent += "（台词已同步）";
+    else $("refInfo").textContent += " ⚠ 台词未填：请在下方「参考音频台词」补全后点「保存并生效」";
+    if (data.warnings && data.warnings.length) {
+      $("refInfo").textContent += " ⚠ " + data.warnings.join("；");
+      $("refInfo").className = "tip warn";
+    } else {
+      $("refInfo").className = "tip";
+    }
+    await showPreview(true);
+  } catch (err) {
+    $("refInfo").textContent = "上传失败: " + err.message;
+  }
+}
+
+/* 保存并生效 */
+$("saveCfg").onclick = async () => {
+  const msg = $("saveMsg");
+  msg.textContent = "保存中…"; msg.className = "save-msg";
+  const fields = {};
+  for (const key of CFG_FIELDS) {
+    const el = $("cfg_" + key);
+    if (!el) continue;
+    const val = el.value.trim();
+    if (!val) continue;                       // 空值 = 不修改
+    if (SENSITIVE.has(key) && val.includes("*")) continue;  // 掩码 = 不修改
+    fields[key] = val;
+  }
+  try {
+    const res = await fetch("/api/config", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fields }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      msg.textContent = data.message || "保存失败";
+      msg.className = "save-msg bad";
+      return;
+    }
+    msg.textContent = "✓ 已保存并生效（" + (data.written || []).join(", ") + "）";
+    msg.className = "save-msg ok";
+    await loadConfig();
+    refreshTtsDot();
+  } catch (err) {
+    msg.textContent = "保存失败: " + err.message;
+    msg.className = "save-msg bad";
+  }
+};
+
+window.addEventListener("beforeunload", stop);
+
+// 启动引导：非安全上下文直接提示；输出设备列表在加载时就填好——旧实现只有在
+// 麦克风授权后才填，纯文本用户永远看不到也选不了扬声器。
+(async () => {
+  if (!window.isSecureContext) {
+    log("⚠ 当前不是安全上下文：请用 http://127.0.0.1:8000 或 https 打开，否则浏览器禁用麦克风与设备枚举");
+  }
+  try {
+    await refreshAudioOut();
+  } catch (e) {
+    log("初始化输出设备列表失败: " + e);
+  }
+})();
+</script>
+</body>
+</html>

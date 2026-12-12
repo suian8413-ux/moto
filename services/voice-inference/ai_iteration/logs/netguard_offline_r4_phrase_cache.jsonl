@@ -1,0 +1,6 @@
+{"t": "2026-12-10T15:26:16", "kind": "connect", "target": "127.0.0.1", "allowed": true, "pid": 40320}
+{"t": "2026-12-10T15:28:40", "kind": "dns", "target": "127.0.0.1", "allowed": true, "pid": 40320}
+{"t": "2026-12-10T15:28:40", "kind": "connect", "target": "127.0.0.1", "allowed": true, "pid": 40320}
+{"t": "2026-12-10T15:32:36", "kind": "connect", "target": "127.0.0.1", "allowed": true, "pid": 12704}
+{"t": "2026-12-10T15:35:00", "kind": "dns", "target": "127.0.0.1", "allowed": true, "pid": 12704}
+{"t": "2026-12-10T15:35:00", "kind": "connect", "target": "127.0.0.1", "allowed": true, "pid": 12704}

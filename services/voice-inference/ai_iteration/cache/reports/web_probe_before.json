@@ -1,0 +1,767 @@
+{
+  "url": "http://127.0.0.1:8000",
+  "browser": "chrome",
+  "headless": false,
+  "started_at": "2026-12-10T18:14:33+0800",
+  "ws_frames": [
+    {
+      "url": "ws://127.0.0.1:8000/ws",
+      "received": [
+        {
+          "type": "status",
+          "turn_id": null,
+          "data_bytes": 0
+        }
+      ],
+      "sent": []
+    }
+  ],
+  "console": [
+    "verbose: [DOM] Password field is not contained in a form: (More info: https://goo.gl/9p2vKq) %o",
+    "verbose: [DOM] Password field is not contained in a form: (More info: https://goo.gl/9p2vKq) %o",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "page_errors": [
+    "Failed to execute 'send' on 'WebSocket': Still in CONNECTING state."
+  ],
+  "samples": [
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    },
+    {
+      "probe": {
+        "rms": [],
+        "peak": 0,
+        "taps": 0,
+        "sources": 0,
+        "started": 0,
+        "errors": []
+      },
+      "ctx": "叫 playCtx 未创建",
+      "nextStart": 0,
+      "sources": 0,
+      "segments": 0,
+      "lastAudioInfo": null,
+      "statusText": "ready",
+      "playState": "待播放",
+      "playInfo": "空闲",
+      "audioDiag": "",
+      "enableAudioVisible": false,
+      "logTail": ""
+    }
+  ],
+  "fatal": [],
+  "tap_installed": true,
+  "sent_text": "你好，请用一句话介绍广州今天的天气。"
+}

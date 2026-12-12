@@ -1,0 +1,75 @@
+{
+  "tag": "v2_dsp",
+  "enhance": "dsp",
+  "overrides": {},
+  "false_trigger": {
+    "noise_source": "ai_iteration\\fixtures\\voice_quality\\noise\\mic_verified_speechfree.wav",
+    "duration_min": 8.95,
+    "false_trigger_segments": 19,
+    "false_triggers_per_10min": 21.23,
+    "rejected_segments": 61,
+    "eval_wall_s": 10.6
+  },
+  "utterance_clean": {
+    "utterances": 30,
+    "missed_segments": 1,
+    "missed_rate": 0.0333,
+    "truncated_segments": 1,
+    "truncated_rate": 0.0333,
+    "lost_speech_ratio_mean": 0.0333,
+    "lost_speech_ratio_p95": 0.0,
+    "endpoint_delay_ms": {
+      "n": 29,
+      "mean": 361.5,
+      "p50": 372.0,
+      "p95": 416.8,
+      "max": 428.0
+    },
+    "barge_delay_ms": {
+      "n": 29,
+      "mean": 473.2,
+      "p50": 460.0,
+      "p95": 511.2,
+      "max": 556.0
+    },
+    "barge_never_fired": 0,
+    "frame_cpu_ms": {
+      "n": 3114,
+      "mean": 0.6,
+      "p50": 0.2,
+      "p95": 0.5,
+      "max": 65.5
+    }
+  },
+  "utterance_noisy": {
+    "utterances": 30,
+    "missed_segments": 28,
+    "missed_rate": 0.9333,
+    "truncated_segments": 28,
+    "truncated_rate": 0.9333,
+    "lost_speech_ratio_mean": 0.9333,
+    "lost_speech_ratio_p95": 1.0,
+    "endpoint_delay_ms": {
+      "n": 2,
+      "mean": 324.0,
+      "p50": 324.0,
+      "p95": 417.6,
+      "max": 428.0
+    },
+    "barge_delay_ms": {
+      "n": 2,
+      "mean": 5293.5,
+      "p50": 5293.5,
+      "p95": 9528.4,
+      "max": 9999.0
+    },
+    "barge_never_fired": 1,
+    "frame_cpu_ms": {
+      "n": 3114,
+      "mean": 0.3,
+      "p50": 0.2,
+      "p95": 0.3,
+      "max": 66.7
+    }
+  }
+}

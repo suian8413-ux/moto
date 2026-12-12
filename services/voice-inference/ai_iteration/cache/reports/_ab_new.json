@@ -1,0 +1,1023 @@
+{
+  "generated_at": "2026-12-10T12:18:34+0800",
+  "harness": "ai_iteration/scripts/offline_eval.py",
+  "python": "3.11.3",
+  "fatal": [],
+  "uncaught": [],
+  "scenarios": {
+    "performance": {
+      "runs": [
+        {
+          "i": 0,
+          "ok": true,
+          "turn": 1,
+          "ttfa_ms": 1140.0,
+          "gaps_ms": [
+            69.0,
+            -1203.0
+          ],
+          "gap_max_ms": 69.0,
+          "gap_mean_ms": -567.0,
+          "hole_mean_ms": 69.0,
+          "underrun": true,
+          "chunks": 3,
+          "audio_s": 3.15,
+          "subtitles": 3,
+          "chunk_offsets_ms": [
+            0.0,
+            719.0,
+            1016.0
+          ],
+          "events_tail": [
+            {
+              "_t": 6.453,
+              "type": "asr_text",
+              "turn_id": 0,
+              "state": null,
+              "text": "性能测量第0次",
+              "data_chars": null
+            },
+            {
+              "_t": 6.719,
+              "type": "subtitle",
+              "turn_id": 1,
+              "state": null,
+              "text": "今天广州多云，气温大约二十",
+              "data_chars": null
+            },
+            {
+              "_t": 6.906,
+              "type": "audio",
+              "turn_id": 1,
+              "state": null,
+              "text": null,
+              "data_chars": 27736
+            },
+            {
+              "_t": 7.219,
+              "type": "subtitle",
+              "turn_id": 1,
+              "state": null,
+              "text": "四度。傍晚可能有阵雨，出门记得带伞。空气质量不错，适合散步。",
+              "data_chars": null
+            },
+            {
+              "_t": 7.531,
+              "type": "subtitle",
+              "turn_id": 1,
+              "state": null,
+              "text": "明天会转晴，最高气温三十度。记得多喝水。",
+              "data_chars": null
+            },
+            {
+              "_t": 7.547,
+              "type": "llm_done",
+              "turn_id": 1,
+              "state": null,
+              "text": null,
+              "data_chars": null
+            },
+            {
+              "_t": 7.625,
+              "type": "audio",
+              "turn_id": 1,
+              "state": null,
+              "text": null,
+              "data_chars": 64000
+            },
+            {
+              "_t": 7.922,
+              "type": "audio",
+              "turn_id": 1,
+              "state": null,
+              "text": null,
+              "data_chars": 42668
+            }
+          ]
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "turn": 2,
+          "ttfa_ms": 1140.0,
+          "gaps_ms": [
+            38.0,
+            -1203.0
+          ],
+          "gap_max_ms": 38.0,
+          "gap_mean_ms": -582.5,
+          "hole_mean_ms": 38.0,
+          "underrun": true,
+          "chunks": 3,
+          "audio_s": 3.15,
+          "subtitles": 3,
+          "chunk_offsets_ms": [
+            0.0,
+            688.0,
+            985.0
+          ],
+          "events_tail": [
+            {
+              "_t": 7.531,
+              "type": "subtitle",
+              "turn_id": 1,
+              "state": null,
+              "text": "明天会转晴，最高气温三十度。记得多喝水。",
+              "data_chars": null
+            },
+            {
+              "_t": 7.547,
+              "type": "llm_done",
+              "turn_id": 1,
+              "state": null,
+              "text": null,
+              "data_chars": null
+            },
+            {
+              "_t": 7.625,
+              "type": "audio",
+              "turn_id": 1,
+              "state": null,
+              "text": null,
+              "data_chars": 64000
+            },
+            {
+              "_t": 7.922,
+              "type": "audio",
+              "turn_id": 1,
+              "state": null,
+              "text": null,
+              "data_chars": 42668
+            },
+            {
+              "_t": 12.859,
+              "type": "asr_text",
+              "turn_id": 1,
+              "state": null,
+              "text": "性能测量第1次",
+              "data_chars": null
+            },
+            {
+              "_t": 13.125,
+              "type": "subtitle",
+              "turn_id": 2,
+              "state": null,
+              "text": "今天广州多云，气温大约二十",
+              "data_chars": null
+            },
+            {
+              "_t": 13.312,
+              "type": "audio",
+              "turn_id": 2,
+              "state": null,
+              "text": null,
+              "data_chars": 27736
+            },
+            {
+              "_t": 13.594,
+              "type": "subtitle",
+              "turn_id": 2,
+              "state": null,
+              "text": "四度。傍晚可能有阵雨，出门记得带伞。空气质量不错，适合散步。",
+              "data_chars": null
+            },
+            {
+              "_t": 13.937,
+              "type": "subtitle",
+              "turn_id": 2,
+              "state": null,
+              "text": "明天会转晴，最高气温三十度。记得多喝水。",
+              "data_chars": null
+            },
+            {
+              "_t": 13.953,
+              "type": "llm_done",
+              "turn_id": 2,
+              "state": null,
+              "text": null,
+              "data_chars": null
+            },
+            {
+              "_t": 14.0,
+              "type": "audio",
+              "turn_id": 2,
+              "state": null,
+              "text": null,
+              "data_chars": 64000
+            },
+            {
+              "_t": 14.297,
+              "type": "audio",
+              "turn_id": 2,
+              "state": null,
+              "text": null,
+              "data_chars": 42668
+            }
+          ]
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "turn": 3,
+          "ttfa_ms": 1125.0,
+          "gaps_ms": [
+            37.0,
+            -1219.0
+          ],
+          "gap_max_ms": 37.0,
+          "gap_mean_ms": -591.0,
+          "hole_mean_ms": 37.0,
+          "underrun": true,
+          "chunks": 3,
+          "audio_s": 3.15,
+          "subtitles": 3,
+          "chunk_offsets_ms": [
+            0.0,
+            687.0,
+            968.0
+          ],
+          "events_tail": [
+            {
+              "_t": 13.937,
+              "type": "subtitle",
+              "turn_id": 2,
+              "state": null,
+              "text": "明天会转晴，最高气温三十度。记得多喝水。",
+              "data_chars": null
+            },
+            {
+              "_t": 13.953,
+              "type": "llm_done",
+              "turn_id": 2,
+              "state": null,
+              "text": null,
+              "data_chars": null
+            },
+            {
+              "_t": 14.0,
+              "type": "audio",
+              "turn_id": 2,
+              "state": null,
+              "text": null,
+              "data_chars": 64000
+            },
+            {
+              "_t": 14.297,
+              "type": "audio",
+              "turn_id": 2,
+              "state": null,
+              "text": null,
+              "data_chars": 42668
+            },
+            {
+              "_t": 19.281,
+              "type": "asr_text",
+              "turn_id": 2,
+              "state": null,
+              "text": "性能测量第2次",
+              "data_chars": null
+            },
+            {
+              "_t": 19.531,
+              "type": "subtitle",
+              "turn_id": 3,
+              "state": null,
+              "text": "今天广州多云，气温大约二十",
+              "data_chars": null
+            },
+            {
+              "_t": 19.719,
+              "type": "audio",
+              "turn_id": 3,
+              "state": null,
+              "text": null,
+              "data_chars": 27736
+            },
+            {
+              "_t": 20.016,
+              "type": "subtitle",
+              "turn_id": 3,
+              "state": null,
+              "text": "四度。傍晚可能有阵雨，出门记得带伞。空气质量不错，适合散步。",
+              "data_chars": null
+            },
+            {
+              "_t": 20.328,
+              "type": "subtitle",
+              "turn_id": 3,
+              "state": null,
+              "text": "明天会转晴，最高气温三十度。记得多喝水。",
+              "data_chars": null
+            },
+            {
+              "_t": 20.344,
+              "type": "llm_done",
+              "turn_id": 3,
+              "state": null,
+              "text": null,
+              "data_chars": null
+            },
+            {
+              "_t": 20.406,
+              "type": "audio",
+              "turn_id": 3,
+              "state": null,
+              "text": null,
+              "data_chars": 64000
+            },
+            {
+              "_t": 20.687,
+              "type": "audio",
+              "turn_id": 3,
+              "state": null,
+              "text": null,
+              "data_chars": 42668
+            }
+          ]
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "turn": 4,
+          "ttfa_ms": 1109.0,
+          "gaps_ms": [
+            22.0,
+            -1219.0
+          ],
+          "gap_max_ms": 22.0,
+          "gap_mean_ms": -598.5,
+          "hole_mean_ms": 22.0,
+          "underrun": true,
+          "chunks": 3,
+          "audio_s": 3.15,
+          "subtitles": 3,
+          "chunk_offsets_ms": [
+            0.0,
+            672.0,
+            953.0
+          ],
+          "events_tail": [
+            {
+              "_t": 20.328,
+              "type": "subtitle",
+              "turn_id": 3,
+              "state": null,
+              "text": "明天会转晴，最高气温三十度。记得多喝水。",
+              "data_chars": null
+            },
+            {
+              "_t": 20.344,
+              "type": "llm_done",
+              "turn_id": 3,
+              "state": null,
+              "text": null,
+              "data_chars": null
+            },
+            {
+              "_t": 20.406,
+              "type": "audio",
+              "turn_id": 3,
+              "state": null,
+              "text": null,
+              "data_chars": 64000
+            },
+            {
+              "_t": 20.687,
+              "type": "audio",
+              "turn_id": 3,
+              "state": null,
+              "text": null,
+              "data_chars": 42668
+            },
+            {
+              "_t": 25.672,
+              "type": "asr_text",
+              "turn_id": 3,
+              "state": null,
+              "text": "性能测量第3次",
+              "data_chars": null
+            },
+            {
+              "_t": 25.937,
+              "type": "subtitle",
+              "turn_id": 4,
+              "state": null,
+              "text": "今天广州多云，气温大约二十",
+              "data_chars": null
+            },
+            {
+              "_t": 26.125,
+              "type": "audio",
+              "turn_id": 4,
+              "state": null,
+              "text": null,
+              "data_chars": 27736
+            },
+            {
+              "_t": 26.406,
+              "type": "subtitle",
+              "turn_id": 4,
+              "state": null,
+              "text": "四度。傍晚可能有阵雨，出门记得带伞。空气质量不错，适合散步。",
+              "data_chars": null
+            },
+            {
+              "_t": 26.719,
+              "type": "subtitle",
+              "turn_id": 4,
+              "state": null,
+              "text": "明天会转晴，最高气温三十度。记得多喝水。",
+              "data_chars": null
+            },
+            {
+              "_t": 26.734,
+              "type": "llm_done",
+              "turn_id": 4,
+              "state": null,
+              "text": null,
+              "data_chars": null
+            },
+            {
+              "_t": 26.797,
+              "type": "audio",
+              "turn_id": 4,
+              "state": null,
+              "text": null,
+              "data_chars": 64000
+            },
+            {
+              "_t": 27.078,
+              "type": "audio",
+              "turn_id": 4,
+              "state": null,
+              "text": null,
+              "data_chars": 42668
+            }
+          ]
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "turn": 5,
+          "ttfa_ms": 1141.0,
+          "gaps_ms": [
+            22.0,
+            -1219.0
+          ],
+          "gap_max_ms": 22.0,
+          "gap_mean_ms": -598.5,
+          "hole_mean_ms": 22.0,
+          "underrun": true,
+          "chunks": 3,
+          "audio_s": 3.15,
+          "subtitles": 3,
+          "chunk_offsets_ms": [
+            0.0,
+            672.0,
+            953.0
+          ],
+          "events_tail": [
+            {
+              "_t": 26.719,
+              "type": "subtitle",
+              "turn_id": 4,
+              "state": null,
+              "text": "明天会转晴，最高气温三十度。记得多喝水。",
+              "data_chars": null
+            },
+            {
+              "_t": 26.734,
+              "type": "llm_done",
+              "turn_id": 4,
+              "state": null,
+              "text": null,
+              "data_chars": null
+            },
+            {
+              "_t": 26.797,
+              "type": "audio",
+              "turn_id": 4,
+              "state": null,
+              "text": null,
+              "data_chars": 64000
+            },
+            {
+              "_t": 27.078,
+              "type": "audio",
+              "turn_id": 4,
+              "state": null,
+              "text": null,
+              "data_chars": 42668
+            },
+            {
+              "_t": 32.078,
+              "type": "asr_text",
+              "turn_id": 4,
+              "state": null,
+              "text": "性能测量第4次",
+              "data_chars": null
+            },
+            {
+              "_t": 32.312,
+              "type": "subtitle",
+              "turn_id": 5,
+              "state": null,
+              "text": "今天广州多云，气温大约二十",
+              "data_chars": null
+            },
+            {
+              "_t": 32.5,
+              "type": "audio",
+              "turn_id": 5,
+              "state": null,
+              "text": null,
+              "data_chars": 27736
+            },
+            {
+              "_t": 32.781,
+              "type": "subtitle",
+              "turn_id": 5,
+              "state": null,
+              "text": "四度。傍晚可能有阵雨，出门记得带伞。空气质量不错，适合散步。",
+              "data_chars": null
+            },
+            {
+              "_t": 33.094,
+              "type": "subtitle",
+              "turn_id": 5,
+              "state": null,
+              "text": "明天会转晴，最高气温三十度。记得多喝水。",
+              "data_chars": null
+            },
+            {
+              "_t": 33.109,
+              "type": "llm_done",
+              "turn_id": 5,
+              "state": null,
+              "text": null,
+              "data_chars": null
+            },
+            {
+              "_t": 33.172,
+              "type": "audio",
+              "turn_id": 5,
+              "state": null,
+              "text": null,
+              "data_chars": 64000
+            },
+            {
+              "_t": 33.453,
+              "type": "audio",
+              "turn_id": 5,
+              "state": null,
+              "text": null,
+              "data_chars": 42668
+            }
+          ]
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "turn": 6,
+          "ttfa_ms": 1125.0,
+          "gaps_ms": [
+            37.0,
+            -1187.0
+          ],
+          "gap_max_ms": 37.0,
+          "gap_mean_ms": -575.0,
+          "hole_mean_ms": 37.0,
+          "underrun": true,
+          "chunks": 3,
+          "audio_s": 3.15,
+          "subtitles": 3,
+          "chunk_offsets_ms": [
+            0.0,
+            687.0,
+            1000.0
+          ],
+          "events_tail": [
+            {
+              "_t": 33.094,
+              "type": "subtitle",
+              "turn_id": 5,
+              "state": null,
+              "text": "明天会转晴，最高气温三十度。记得多喝水。",
+              "data_chars": null
+            },
+            {
+              "_t": 33.109,
+              "type": "llm_done",
+              "turn_id": 5,
+              "state": null,
+              "text": null,
+              "data_chars": null
+            },
+            {
+              "_t": 33.172,
+              "type": "audio",
+              "turn_id": 5,
+              "state": null,
+              "text": null,
+              "data_chars": 64000
+            },
+            {
+              "_t": 33.453,
+              "type": "audio",
+              "turn_id": 5,
+              "state": null,
+              "text": null,
+              "data_chars": 42668
+            },
+            {
+              "_t": 38.422,
+              "type": "asr_text",
+              "turn_id": 5,
+              "state": null,
+              "text": "性能测量第5次",
+              "data_chars": null
+            },
+            {
+              "_t": 38.687,
+              "type": "subtitle",
+              "turn_id": 6,
+              "state": null,
+              "text": "今天广州多云，气温大约二十",
+              "data_chars": null
+            },
+            {
+              "_t": 38.875,
+              "type": "audio",
+              "turn_id": 6,
+              "state": null,
+              "text": null,
+              "data_chars": 27736
+            },
+            {
+              "_t": 39.156,
+              "type": "subtitle",
+              "turn_id": 6,
+              "state": null,
+              "text": "四度。傍晚可能有阵雨，出门记得带伞。空气质量不错，适合散步。",
+              "data_chars": null
+            },
+            {
+              "_t": 39.469,
+              "type": "subtitle",
+              "turn_id": 6,
+              "state": null,
+              "text": "明天会转晴，最高气温三十度。记得多喝水。",
+              "data_chars": null
+            },
+            {
+              "_t": 39.484,
+              "type": "llm_done",
+              "turn_id": 6,
+              "state": null,
+              "text": null,
+              "data_chars": null
+            },
+            {
+              "_t": 39.562,
+              "type": "audio",
+              "turn_id": 6,
+              "state": null,
+              "text": null,
+              "data_chars": 64000
+            },
+            {
+              "_t": 39.875,
+              "type": "audio",
+              "turn_id": 6,
+              "state": null,
+              "text": null,
+              "data_chars": 42668
+            }
+          ]
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "turn": 7,
+          "ttfa_ms": 1141.0,
+          "gaps_ms": [
+            37.0,
+            -1187.0
+          ],
+          "gap_max_ms": 37.0,
+          "gap_mean_ms": -575.0,
+          "hole_mean_ms": 37.0,
+          "underrun": true,
+          "chunks": 3,
+          "audio_s": 3.15,
+          "subtitles": 3,
+          "chunk_offsets_ms": [
+            0.0,
+            687.0,
+            1000.0
+          ],
+          "events_tail": [
+            {
+              "_t": 39.469,
+              "type": "subtitle",
+              "turn_id": 6,
+              "state": null,
+              "text": "明天会转晴，最高气温三十度。记得多喝水。",
+              "data_chars": null
+            },
+            {
+              "_t": 39.484,
+              "type": "llm_done",
+              "turn_id": 6,
+              "state": null,
+              "text": null,
+              "data_chars": null
+            },
+            {
+              "_t": 39.562,
+              "type": "audio",
+              "turn_id": 6,
+              "state": null,
+              "text": null,
+              "data_chars": 64000
+            },
+            {
+              "_t": 39.875,
+              "type": "audio",
+              "turn_id": 6,
+              "state": null,
+              "text": null,
+              "data_chars": 42668
+            },
+            {
+              "_t": 44.844,
+              "type": "asr_text",
+              "turn_id": 6,
+              "state": null,
+              "text": "性能测量第6次",
+              "data_chars": null
+            },
+            {
+              "_t": 45.109,
+              "type": "subtitle",
+              "turn_id": 7,
+              "state": null,
+              "text": "今天广州多云，气温大约二十",
+              "data_chars": null
+            },
+            {
+              "_t": 45.297,
+              "type": "audio",
+              "turn_id": 7,
+              "state": null,
+              "text": null,
+              "data_chars": 27736
+            },
+            {
+              "_t": 45.594,
+              "type": "subtitle",
+              "turn_id": 7,
+              "state": null,
+              "text": "四度。傍晚可能有阵雨，出门记得带伞。空气质量不错，适合散步。",
+              "data_chars": null
+            },
+            {
+              "_t": 45.953,
+              "type": "subtitle",
+              "turn_id": 7,
+              "state": null,
+              "text": "明天会转晴，最高气温三十度。记得多喝水。",
+              "data_chars": null
+            },
+            {
+              "_t": 45.984,
+              "type": "llm_done",
+              "turn_id": 7,
+              "state": null,
+              "text": null,
+              "data_chars": null
+            },
+            {
+              "_t": 45.984,
+              "type": "audio",
+              "turn_id": 7,
+              "state": null,
+              "text": null,
+              "data_chars": 64000
+            },
+            {
+              "_t": 46.297,
+              "type": "audio",
+              "turn_id": 7,
+              "state": null,
+              "text": null,
+              "data_chars": 42668
+            }
+          ]
+        }
+      ],
+      "repeats": 7,
+      "ttfa": {
+        "n": 7,
+        "mean": 1131.57,
+        "p50": 1140.0,
+        "p95": 1141.0,
+        "min": 1109.0,
+        "max": 1141.0
+      },
+      "gap": {
+        "n": 14,
+        "mean": -583.93,
+        "p50": -582.5,
+        "p95": 48.85,
+        "min": -1219.0,
+        "max": 69.0
+      },
+      "underrun_pct": 50.0,
+      "hole_mean_ms": 37.43,
+      "per_run_gap_max": [
+        69.0,
+        38.0,
+        37.0,
+        22.0,
+        22.0,
+        37.0,
+        37.0
+      ]
+    }
+  },
+  "scenario_seconds": {
+    "performance": 44.84
+  },
+  "metrics": {
+    "stability_rounds": 0,
+    "stability_total": 0,
+    "ttfa_ms": {
+      "n": 7,
+      "mean": 1131.57,
+      "p50": 1140.0,
+      "p95": 1141.0,
+      "min": 1109.0,
+      "max": 1141.0
+    },
+    "gap_ms": {
+      "n": 14,
+      "mean": -583.93,
+      "p50": -582.5,
+      "p95": 48.85,
+      "min": -1219.0,
+      "max": 69.0
+    },
+    "underrun_pct": 50.0,
+    "hole_mean_ms": 37.43,
+    "barge_stop_response_ms": {
+      "n": 0,
+      "mean": null,
+      "p50": null,
+      "p95": null,
+      "min": null,
+      "max": null
+    },
+    "barge_trigger_rate": 0.0,
+    "barge_triggered": 0,
+    "forced_stop_ms": {
+      "n": 0,
+      "mean": null,
+      "p50": null,
+      "p95": null,
+      "min": null,
+      "max": null
+    },
+    "noise_rejection": {},
+    "fast_path": {},
+    "tts_failure": {},
+    "cloud_calls": {
+      "asr": 7,
+      "llm": 7,
+      "tts": 21,
+      "total": 35
+    },
+    "warmup_calls": {
+      "asr": 0,
+      "llm": 1,
+      "tts": 1
+    },
+    "crosstalk": [],
+    "errors": [],
+    "expected_errors": [],
+    "residual_tasks": [],
+    "state_machine": {
+      "transitions": [
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "THINKING",
+        "SPEAKING",
+        "THINKING",
+        "SPEAKING",
+        "IDLE",
+        "INTERRUPTED",
+        "IDLE",
+        "INTERRUPTED"
+      ],
+      "final": "INTERRUPTED",
+      "idle_returns": 7,
+      "turns_seen": 7,
+      "pending_turns": [],
+      "stability_per_round_idle": 0
+    },
+    "memory": {
+      "before": {
+        "rss_mb": 165.23,
+        "rss_samples_mb": [
+          165.23,
+          165.23,
+          165.23,
+          165.23,
+          165.23
+        ],
+        "py_blocks": 515231,
+        "objects": 114338
+      },
+      "after": {
+        "rss_mb": 170.19,
+        "rss_samples_mb": [
+          170.19,
+          170.19,
+          170.19,
+          170.19,
+          170.19
+        ],
+        "py_blocks": 517202,
+        "objects": 114649
+      },
+      "rss_delta_mb": 4.96,
+      "rss_delta_pct": 3.002,
+      "py_blocks_delta": 1971,
+      "objects_delta": 311,
+      "gpu": {
+        "before": {
+          "available": true,
+          "used_mb": 4730,
+          "total_mb": 8151
+        },
+        "after": {
+          "available": true,
+          "used_mb": 4729,
+          "total_mb": 8151
+        },
+        "note": "offline harness uses no GPU (mocked TTS); GPU VRAM is measured in integration_eval"
+      }
+    },
+    "elapsed_s": 45.84,
+    "device_offsets_ms": {
+      "submit": 4.5,
+      "purge": 17.1
+    }
+  },
+  "netguard": {
+    "enabled": true,
+    "connect_attempts": 1,
+    "dns_attempts": 0,
+    "sendto_attempts": 0,
+    "external_attempts": 0,
+    "blocked": 0,
+    "allowed": 1,
+    "targets": {},
+    "by_kind": {
+      "connect": {
+        "allowed": 1,
+        "blocked": 0
+      }
+    }
+  },
+  "socket_table_external": []
+}

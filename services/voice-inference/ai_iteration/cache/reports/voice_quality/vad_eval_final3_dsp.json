@@ -1,0 +1,292 @@
+{
+  "tag": "final3_dsp",
+  "enhance": "dsp",
+  "overrides": {},
+  "false_trigger": {
+    "noise_source": "ai_iteration\\fixtures\\voice_quality\\noise\\mic_verified_speechfree.wav",
+    "duration_min": 8.92,
+    "accepted_segments": 18,
+    "speech_segments": 11,
+    "asr_error_segments": 5,
+    "false_trigger_segments": 2,
+    "false_triggers_per_10min": 2.24,
+    "rejected_segments": 59,
+    "detail": [
+      {
+        "frame": 53,
+        "seconds": 1.5,
+        "rms_dbfs": -43.2,
+        "asr_text": "音乐。"
+      },
+      {
+        "frame": 319,
+        "seconds": 8.42,
+        "rms_dbfs": -44.0,
+        "asr_text": "<ERR ASRError: ASR 网络错误: >"
+      },
+      {
+        "frame": 1103,
+        "seconds": 4.03,
+        "rms_dbfs": -43.6,
+        "asr_text": "<ERR ASRError: ASR 网络错误: >"
+      },
+      {
+        "frame": 2000,
+        "seconds": 1.54,
+        "rms_dbfs": -44.2,
+        "asr_text": "我。"
+      },
+      {
+        "frame": 2598,
+        "seconds": 3.81,
+        "rms_dbfs": -45.7,
+        "asr_text": "<ERR ASRError: ASR 网络错误: >"
+      },
+      {
+        "frame": 2711,
+        "seconds": 1.28,
+        "rms_dbfs": -42.2,
+        "asr_text": "还是你啊。"
+      },
+      {
+        "frame": 2975,
+        "seconds": 6.4,
+        "rms_dbfs": -34.4,
+        "asr_text": "<ERR ASRError: ASR 网络错误: >"
+      },
+      {
+        "frame": 5073,
+        "seconds": 1.57,
+        "rms_dbfs": -37.8,
+        "asr_text": "他还能帮自己。"
+      },
+      {
+        "frame": 9349,
+        "seconds": 3.14,
+        "rms_dbfs": -41.7,
+        "asr_text": "如果跳的跳的不好，可能就摔。"
+      },
+      {
+        "frame": 10497,
+        "seconds": 4.64,
+        "rms_dbfs": -35.1,
+        "asr_text": "<ERR ASRError: ASR 网络错误: >"
+      },
+      {
+        "frame": 11202,
+        "seconds": 1.47,
+        "rms_dbfs": -47.6,
+        "asr_text": "你们说的怎么办？"
+      },
+      {
+        "frame": 11321,
+        "seconds": 3.49,
+        "rms_dbfs": -36.4,
+        "asr_text": ""
+      },
+      {
+        "frame": 11541,
+        "seconds": 2.27,
+        "rms_dbfs": -42.9,
+        "asr_text": "但是他不会跳。"
+      },
+      {
+        "frame": 12018,
+        "seconds": 1.95,
+        "rms_dbfs": -45.8,
+        "asr_text": "我靠。"
+      },
+      {
+        "frame": 13850,
+        "seconds": 2.3,
+        "rms_dbfs": -44.9,
+        "asr_text": "的。"
+      },
+      {
+        "frame": 14070,
+        "seconds": 2.56,
+        "rms_dbfs": -45.9,
+        "asr_text": "我有啊。"
+      },
+      {
+        "frame": 14731,
+        "seconds": 2.24,
+        "rms_dbfs": -36.0,
+        "asr_text": ""
+      },
+      {
+        "frame": 16151,
+        "seconds": 1.76,
+        "rms_dbfs": -46.6,
+        "asr_text": "好吧，这有点差。"
+      }
+    ]
+  },
+  "utterance_clean": {
+    "utterances": 30,
+    "missed_segments": 0,
+    "missed_rate": 0.0,
+    "truncated_segments": 0,
+    "split_utterances": 0,
+    "truncated_rate": 0.0,
+    "lost_speech_ratio_mean": 0.0,
+    "lost_speech_ratio_p95": 0.0,
+    "endpoint_delay_ms": {
+      "n": 30,
+      "mean": 333.6,
+      "p50": 332.0,
+      "p95": 404.8,
+      "max": 420.0
+    },
+    "barge_delay_ms": {
+      "n": 30,
+      "mean": 536.8,
+      "p50": 524.0,
+      "p95": 573.6,
+      "max": 620.0
+    },
+    "barge_never_fired": 0,
+    "false_barge_before_onset": 0,
+    "frame_cpu_ms": {
+      "n": 3932,
+      "mean": 0.4,
+      "p50": 0.3,
+      "p95": 1.6,
+      "max": 3.5
+    }
+  },
+  "utterance_noisy": {
+    "snr_20dB": {
+      "utterances": 30,
+      "missed_segments": 1,
+      "missed_rate": 0.0333,
+      "truncated_segments": 5,
+      "split_utterances": 2,
+      "truncated_rate": 0.1667,
+      "lost_speech_ratio_mean": 0.0785,
+      "lost_speech_ratio_p95": 0.5291,
+      "endpoint_delay_ms": {
+        "n": 25,
+        "mean": 435.7,
+        "p50": 380.0,
+        "p95": 935.2,
+        "max": 956.0
+      },
+      "barge_delay_ms": {
+        "n": 29,
+        "mean": 1357.3,
+        "p50": 588.0,
+        "p95": 6733.8,
+        "max": 9999.0
+      },
+      "barge_never_fired": 2,
+      "false_barge_before_onset": 0,
+      "frame_cpu_ms": {
+        "n": 3932,
+        "mean": 0.5,
+        "p50": 0.3,
+        "p95": 2.1,
+        "max": 20.5
+      }
+    },
+    "snr_10dB": {
+      "utterances": 30,
+      "missed_segments": 4,
+      "missed_rate": 0.1333,
+      "truncated_segments": 6,
+      "split_utterances": 0,
+      "truncated_rate": 0.2,
+      "lost_speech_ratio_mean": 0.1476,
+      "lost_speech_ratio_p95": 1.0,
+      "endpoint_delay_ms": {
+        "n": 25,
+        "mean": 472.5,
+        "p50": 412.0,
+        "p95": 920.8,
+        "max": 1212.0
+      },
+      "barge_delay_ms": {
+        "n": 26,
+        "mean": 752.9,
+        "p50": 588.0,
+        "p95": 1876.0,
+        "max": 2252.0
+      },
+      "barge_never_fired": 0,
+      "false_barge_before_onset": 0,
+      "frame_cpu_ms": {
+        "n": 3932,
+        "mean": 0.7,
+        "p50": 0.3,
+        "p95": 3.4,
+        "max": 9.8
+      }
+    },
+    "snr_5dB": {
+      "utterances": 30,
+      "missed_segments": 1,
+      "missed_rate": 0.0333,
+      "truncated_segments": 2,
+      "split_utterances": 0,
+      "truncated_rate": 0.0667,
+      "lost_speech_ratio_mean": 0.0386,
+      "lost_speech_ratio_p95": 0.0868,
+      "endpoint_delay_ms": {
+        "n": 29,
+        "mean": 447.0,
+        "p50": 372.0,
+        "p95": 919.2,
+        "max": 1212.0
+      },
+      "barge_delay_ms": {
+        "n": 29,
+        "mean": 746.9,
+        "p50": 588.0,
+        "p95": 1548.0,
+        "max": 3340.0
+      },
+      "barge_never_fired": 0,
+      "false_barge_before_onset": 0,
+      "frame_cpu_ms": {
+        "n": 3932,
+        "mean": 0.8,
+        "p50": 0.3,
+        "p95": 3.5,
+        "max": 9.6
+      }
+    },
+    "snr_0dB": {
+      "utterances": 30,
+      "missed_segments": 2,
+      "missed_rate": 0.0667,
+      "truncated_segments": 7,
+      "split_utterances": 0,
+      "truncated_rate": 0.2333,
+      "lost_speech_ratio_mean": 0.1129,
+      "lost_speech_ratio_p95": 0.7484,
+      "endpoint_delay_ms": {
+        "n": 23,
+        "mean": 479.8,
+        "p50": 364.0,
+        "p95": 1172.0,
+        "max": 1212.0
+      },
+      "barge_delay_ms": {
+        "n": 28,
+        "mean": 927.5,
+        "p50": 588.0,
+        "p95": 1130.4,
+        "max": 9999.0
+      },
+      "barge_never_fired": 1,
+      "false_barge_before_onset": 0,
+      "frame_cpu_ms": {
+        "n": 3932,
+        "mean": 0.8,
+        "p50": 0.3,
+        "p95": 3.5,
+        "max": 9.7
+      }
+    }
+  }
+}

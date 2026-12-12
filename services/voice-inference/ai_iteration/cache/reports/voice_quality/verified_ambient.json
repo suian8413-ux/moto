@@ -1,0 +1,551 @@
+{
+  "out": "ai_iteration\\fixtures\\voice_quality\\noise\\mic_verified_speechfree.wav",
+  "window_s": 3.0,
+  "windows": 500,
+  "clean_windows": 323,
+  "usable_windows": 179,
+  "speech_windows": 177,
+  "error_windows": 0,
+  "runs": 39,
+  "kept_minutes": 8.95,
+  "rms_dbfs": -42.4,
+  "run_detail": [
+    {
+      "source": "mic_ambient2_10min.wav",
+      "first_window": 47,
+      "windows": 3,
+      "seconds": 9.0
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "first_window": 61,
+      "windows": 1,
+      "seconds": 3.0
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "first_window": 71,
+      "windows": 1,
+      "seconds": 3.0
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "first_window": 79,
+      "windows": 1,
+      "seconds": 3.0
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "first_window": 83,
+      "windows": 4,
+      "seconds": 12.0
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "first_window": 90,
+      "windows": 1,
+      "seconds": 3.0
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "first_window": 106,
+      "windows": 1,
+      "seconds": 3.0
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "first_window": 115,
+      "windows": 8,
+      "seconds": 24.0
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "first_window": 147,
+      "windows": 2,
+      "seconds": 6.0
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "first_window": 154,
+      "windows": 1,
+      "seconds": 3.0
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "first_window": 167,
+      "windows": 7,
+      "seconds": 21.0
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "first_window": 187,
+      "windows": 2,
+      "seconds": 6.0
+    },
+    {
+      "source": "mic_ambient3_15min.wav",
+      "first_window": 0,
+      "windows": 21,
+      "seconds": 63.0
+    },
+    {
+      "source": "mic_ambient3_15min.wav",
+      "first_window": 24,
+      "windows": 12,
+      "seconds": 36.0
+    },
+    {
+      "source": "mic_ambient3_15min.wav",
+      "first_window": 40,
+      "windows": 1,
+      "seconds": 3.0
+    },
+    {
+      "source": "mic_ambient3_15min.wav",
+      "first_window": 44,
+      "windows": 1,
+      "seconds": 3.0
+    },
+    {
+      "source": "mic_ambient3_15min.wav",
+      "first_window": 48,
+      "windows": 2,
+      "seconds": 6.0
+    },
+    {
+      "source": "mic_ambient3_15min.wav",
+      "first_window": 56,
+      "windows": 1,
+      "seconds": 3.0
+    },
+    {
+      "source": "mic_ambient3_15min.wav",
+      "first_window": 65,
+      "windows": 5,
+      "seconds": 15.0
+    },
+    {
+      "source": "mic_ambient3_15min.wav",
+      "first_window": 73,
+      "windows": 10,
+      "seconds": 30.0
+    },
+    {
+      "source": "mic_ambient3_15min.wav",
+      "first_window": 93,
+      "windows": 4,
+      "seconds": 12.0
+    },
+    {
+      "source": "mic_ambient3_15min.wav",
+      "first_window": 100,
+      "windows": 8,
+      "seconds": 24.0
+    },
+    {
+      "source": "mic_ambient3_15min.wav",
+      "first_window": 112,
+      "windows": 2,
+      "seconds": 6.0
+    },
+    {
+      "source": "mic_ambient3_15min.wav",
+      "first_window": 117,
+      "windows": 15,
+      "seconds": 45.0
+    },
+    {
+      "source": "mic_ambient3_15min.wav",
+      "first_window": 138,
+      "windows": 3,
+      "seconds": 9.0
+    },
+    {
+      "source": "mic_ambient3_15min.wav",
+      "first_window": 152,
+      "windows": 2,
+      "seconds": 6.0
+    },
+    {
+      "source": "mic_ambient3_15min.wav",
+      "first_window": 157,
+      "windows": 2,
+      "seconds": 6.0
+    },
+    {
+      "source": "mic_ambient3_15min.wav",
+      "first_window": 162,
+      "windows": 5,
+      "seconds": 15.0
+    },
+    {
+      "source": "mic_ambient3_15min.wav",
+      "first_window": 189,
+      "windows": 1,
+      "seconds": 3.0
+    },
+    {
+      "source": "mic_ambient3_15min.wav",
+      "first_window": 201,
+      "windows": 14,
+      "seconds": 42.0
+    },
+    {
+      "source": "mic_ambient3_15min.wav",
+      "first_window": 224,
+      "windows": 1,
+      "seconds": 3.0
+    },
+    {
+      "source": "mic_ambient3_15min.wav",
+      "first_window": 233,
+      "windows": 1,
+      "seconds": 3.0
+    },
+    {
+      "source": "mic_ambient3_15min.wav",
+      "first_window": 240,
+      "windows": 5,
+      "seconds": 15.0
+    },
+    {
+      "source": "mic_ambient3_15min.wav",
+      "first_window": 251,
+      "windows": 9,
+      "seconds": 27.0
+    },
+    {
+      "source": "mic_ambient3_15min.wav",
+      "first_window": 264,
+      "windows": 2,
+      "seconds": 6.0
+    },
+    {
+      "source": "mic_ambient3_15min.wav",
+      "first_window": 270,
+      "windows": 1,
+      "seconds": 3.0
+    },
+    {
+      "source": "mic_ambient3_15min.wav",
+      "first_window": 275,
+      "windows": 6,
+      "seconds": 18.0
+    },
+    {
+      "source": "mic_ambient3_15min.wav",
+      "first_window": 284,
+      "windows": 5,
+      "seconds": 15.0
+    },
+    {
+      "source": "mic_ambient3_15min.wav",
+      "first_window": 292,
+      "windows": 8,
+      "seconds": 24.0
+    }
+  ],
+  "speech_samples": [
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 0,
+      "text": "这个我知道，他直接跟他进行交流。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 1,
+      "text": "就他只有在结识的时候才会。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 2,
+      "text": "显示外号过的。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 3,
+      "text": "自己开的。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 4,
+      "text": "什，都感觉。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 5,
+      "text": "还有一种地图方向相。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 6,
+      "text": "确实花的特别多。这个现在也花不。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 8,
+      "text": "给我发。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 9,
+      "text": "还没多。正在进行证那个。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 10,
+      "text": "一出只有不者说是。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 11,
+      "text": "在质量算上。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 13,
+      "text": "有一个方块。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 15,
+      "text": "打出的话还有。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 17,
+      "text": "刮了就有没有改革好。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 18,
+      "text": "海啊之类的话，我就。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 19,
+      "text": "要20。You卡。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 20,
+      "text": "用顾客来。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 22,
+      "text": "男的10万多的没到最好。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 23,
+      "text": "没有，没有这么厚的。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 25,
+      "text": "交易打到暴君。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 26,
+      "text": "要有一本。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 29,
+      "text": "那个就那是。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 32,
+      "text": "那个确定的函。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 33,
+      "text": "二一。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 35,
+      "text": "点2把对一个人带个变化。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 36,
+      "text": "以下的为主。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 37,
+      "text": "你这么你你这玩意儿你肯定。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 38,
+      "text": "我都不下，你打什么游戏啊？"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 39,
+      "text": "我操，这个是。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 40,
+      "text": "挺好的。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 41,
+      "text": "小这个阿拉巴操他妈。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 44,
+      "text": "葡萄儿好难进。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 45,
+      "text": "对对，打包素然他本来就是有那。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 51,
+      "text": "啊对他就是有信号屏蔽。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 52,
+      "text": "哦哦，我那个。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 53,
+      "text": "也可以省于50多万，但是它进去好吧。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 54,
+      "text": "八是吧。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 55,
+      "text": "那，那怎么不去这儿？"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 56,
+      "text": "那。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 57,
+      "text": "一般人都知道，就是过分老师的。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 59,
+      "text": "二证据九五。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 63,
+      "text": "一出来呀。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 64,
+      "text": "具体优势。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 65,
+      "text": "有。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 66,
+      "text": "啊。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 67,
+      "text": "可能就是比较大点一个。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 68,
+      "text": "一个大就是只有海洋资源。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 69,
+      "text": "哦，这样子。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 73,
+      "text": "我，我还有。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 76,
+      "text": "差不多少钱？"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 77,
+      "text": "我用听懂了吧。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 81,
+      "text": "多少？"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 88,
+      "text": "你快有点是发了了。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 92,
+      "text": "我的天哪。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 93,
+      "text": "多大牌？"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 96,
+      "text": "I."
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 98,
+      "text": "不清。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 100,
+      "text": "别提了。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 101,
+      "text": "就是你要把它。"
+    },
+    {
+      "source": "mic_ambient2_10min.wav",
+      "index": 104,
+      "text": "嗯。"
+    }
+  ],
+  "error_samples": []
+}

@@ -1,0 +1,215 @@
+{
+  "tag": "final2_none",
+  "enhance": "none",
+  "overrides": {},
+  "false_trigger": {
+    "noise_source": "ai_iteration\\fixtures\\voice_quality\\noise\\mic_verified_speechfree.wav",
+    "duration_min": 8.92,
+    "accepted_segments": 6,
+    "speech_segments": 6,
+    "asr_error_segments": 0,
+    "false_trigger_segments": 0,
+    "false_triggers_per_10min": 0.0,
+    "rejected_segments": 30,
+    "detail": [
+      {
+        "frame": 26,
+        "seconds": 0.77,
+        "rms_dbfs": -38.4,
+        "asr_text": "好了，再定。"
+      },
+      {
+        "frame": 2835,
+        "seconds": 1.95,
+        "rms_dbfs": -31.1,
+        "asr_text": "好，好像。"
+      },
+      {
+        "frame": 2957,
+        "seconds": 1.95,
+        "rms_dbfs": -32.4,
+        "asr_text": "没有，没有。"
+      },
+      {
+        "frame": 9316,
+        "seconds": 1.95,
+        "rms_dbfs": -37.1,
+        "asr_text": "跳的跳的不好。"
+      },
+      {
+        "frame": 10446,
+        "seconds": 1.38,
+        "rms_dbfs": -30.3,
+        "asr_text": "嗯，好。"
+      },
+      {
+        "frame": 11292,
+        "seconds": 2.11,
+        "rms_dbfs": -32.6,
+        "asr_text": "这个方面。"
+      }
+    ]
+  },
+  "utterance_clean": {
+    "utterances": 30,
+    "missed_segments": 0,
+    "missed_rate": 0.0,
+    "truncated_segments": 0,
+    "split_utterances": 0,
+    "truncated_rate": 0.0,
+    "lost_speech_ratio_mean": 0.0,
+    "lost_speech_ratio_p95": 0.0,
+    "endpoint_delay_ms": {
+      "n": 30,
+      "mean": 273.9,
+      "p50": 272.0,
+      "p95": 340.8,
+      "max": 356.0
+    },
+    "barge_delay_ms": {
+      "n": 30,
+      "mean": 466.4,
+      "p50": 460.0,
+      "p95": 509.6,
+      "max": 556.0
+    },
+    "barge_never_fired": 0,
+    "frame_cpu_ms": {
+      "n": 4052,
+      "mean": 0.4,
+      "p50": 0.2,
+      "p95": 1.4,
+      "max": 3.6
+    }
+  },
+  "utterance_noisy": {
+    "snr_20dB": {
+      "utterances": 30,
+      "missed_segments": 0,
+      "missed_rate": 0.0,
+      "truncated_segments": 2,
+      "split_utterances": 2,
+      "truncated_rate": 0.0667,
+      "lost_speech_ratio_mean": 0.0106,
+      "lost_speech_ratio_p95": 0.0557,
+      "endpoint_delay_ms": {
+        "n": 28,
+        "mean": 287.1,
+        "p50": 288.0,
+        "p95": 404.0,
+        "max": 628.0
+      },
+      "barge_delay_ms": {
+        "n": 30,
+        "mean": 520.8,
+        "p50": 524.0,
+        "p95": 623.2,
+        "max": 748.0
+      },
+      "barge_never_fired": 0,
+      "frame_cpu_ms": {
+        "n": 4052,
+        "mean": 0.4,
+        "p50": 0.2,
+        "p95": 1.3,
+        "max": 3.3
+      }
+    },
+    "snr_10dB": {
+      "utterances": 30,
+      "missed_segments": 2,
+      "missed_rate": 0.0667,
+      "truncated_segments": 6,
+      "split_utterances": 3,
+      "truncated_rate": 0.2,
+      "lost_speech_ratio_mean": 0.0827,
+      "lost_speech_ratio_p95": 0.7108,
+      "endpoint_delay_ms": {
+        "n": 27,
+        "mean": 360.7,
+        "p50": 324.0,
+        "p95": 753.6,
+        "max": 812.0
+      },
+      "barge_delay_ms": {
+        "n": 28,
+        "mean": 567.4,
+        "p50": 572.0,
+        "p95": 884.0,
+        "max": 1132.0
+      },
+      "barge_never_fired": 0,
+      "frame_cpu_ms": {
+        "n": 4052,
+        "mean": 0.4,
+        "p50": 0.2,
+        "p95": 1.4,
+        "max": 6.1
+      }
+    },
+    "snr_5dB": {
+      "utterances": 30,
+      "missed_segments": 10,
+      "missed_rate": 0.3333,
+      "truncated_segments": 18,
+      "split_utterances": 0,
+      "truncated_rate": 0.6,
+      "lost_speech_ratio_mean": 0.381,
+      "lost_speech_ratio_p95": 1.0,
+      "endpoint_delay_ms": {
+        "n": 12,
+        "mean": 383.3,
+        "p50": 324.0,
+        "p95": 719.6,
+        "max": 724.0
+      },
+      "barge_delay_ms": {
+        "n": 20,
+        "mean": 1116.2,
+        "p50": 556.0,
+        "p95": 2669.8,
+        "max": 9999.0
+      },
+      "barge_never_fired": 1,
+      "frame_cpu_ms": {
+        "n": 4052,
+        "mean": 0.4,
+        "p50": 0.2,
+        "p95": 1.3,
+        "max": 5.5
+      }
+    },
+    "snr_0dB": {
+      "utterances": 30,
+      "missed_segments": 24,
+      "missed_rate": 0.8,
+      "truncated_segments": 29,
+      "split_utterances": 0,
+      "truncated_rate": 0.9667,
+      "lost_speech_ratio_mean": 0.8561,
+      "lost_speech_ratio_p95": 1.0,
+      "endpoint_delay_ms": {
+        "n": 1,
+        "mean": 180.0,
+        "p50": 180.0,
+        "p95": 180.0,
+        "max": 180.0
+      },
+      "barge_delay_ms": {
+        "n": 6,
+        "mean": 3490.3,
+        "p50": 460.0,
+        "p95": 9999.0,
+        "max": 9999.0
+      },
+      "barge_never_fired": 2,
+      "frame_cpu_ms": {
+        "n": 4052,
+        "mean": 0.4,
+        "p50": 0.3,
+        "p95": 1.4,
+        "max": 3.9
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "label": "v07_final_delivered",
+  "phase": "final-delivered",
+  "created_at": "2026-12-10T16:01:04+0800",
+  "note": "Final delivered state: same code as v06 (R4 retained) plus README documentation of the new mechanisms; R5 rolled back",
+  "readonly": false,
+  "root": "D:\\mote\\services\\voice-inference",
+  "copied_files": 116,
+  "hash_only_files": 64,
+  "total_files": 180,
+  "policy": {
+    "copy": "content stored under files/, suffix in ['', '.bat', '.cfg', '.cmd', '.css', '.env', '.example', '.html']... or <= 8388608 bytes",
+    "hash": "content referenced in place (large immutable resource), SHA-256 recorded",
+    "skip_dirs": [
+      ".git",
+      ".mypy_cache",
+      ".pytest_cache",
+      ".ruff_cache",
+      ".tmp_probe",
+      ".tmp_rvc_distill",
+      "__pycache__",
+      "ai_iteration",
+      "logs",
+      "node_modules"
+    ],
+    "hash_only_dirs": [
+      "engines",
+      "models",
+      "third_party"
+    ]
+  },
+  "vcs": "not a git repository — this snapshot IS the version control"
+}

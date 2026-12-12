@@ -1,0 +1,299 @@
+{
+  "tag": "final_dsp",
+  "enhance": "dsp",
+  "overrides": {},
+  "false_trigger": {
+    "noise_source": "ai_iteration\\fixtures\\voice_quality\\noise\\mic_verified_speechfree.wav",
+    "duration_min": 8.95,
+    "accepted_segments": 20,
+    "speech_segments": 17,
+    "asr_error_segments": 0,
+    "false_trigger_segments": 3,
+    "false_triggers_per_10min": 3.35,
+    "rejected_segments": 86,
+    "detail": [
+      {
+        "frame": 53,
+        "seconds": 1.5,
+        "rms_dbfs": -43.2,
+        "asr_text": "音乐。"
+      },
+      {
+        "frame": 131,
+        "seconds": 2.5,
+        "rms_dbfs": -44.8,
+        "asr_text": "监狱问啊。"
+      },
+      {
+        "frame": 182,
+        "seconds": 1.63,
+        "rms_dbfs": -45.0,
+        "asr_text": "嗯。"
+      },
+      {
+        "frame": 219,
+        "seconds": 1.18,
+        "rms_dbfs": -43.3,
+        "asr_text": "还有爱你的心理。"
+      },
+      {
+        "frame": 935,
+        "seconds": 3.01,
+        "rms_dbfs": -44.1,
+        "asr_text": "工的问题。"
+      },
+      {
+        "frame": 1083,
+        "seconds": 2.53,
+        "rms_dbfs": -41.9,
+        "asr_text": ""
+      },
+      {
+        "frame": 2582,
+        "seconds": 1.44,
+        "rms_dbfs": -46.1,
+        "asr_text": "喜欢的老师。"
+      },
+      {
+        "frame": 2726,
+        "seconds": 2.21,
+        "rms_dbfs": -44.5,
+        "asr_text": "还有呢？"
+      },
+      {
+        "frame": 2845,
+        "seconds": 2.05,
+        "rms_dbfs": -31.8,
+        "asr_text": "好，好像。"
+      },
+      {
+        "frame": 2907,
+        "seconds": 1.98,
+        "rms_dbfs": -44.2,
+        "asr_text": "哎，好好好好好好。"
+      },
+      {
+        "frame": 2992,
+        "seconds": 2.62,
+        "rms_dbfs": -34.6,
+        "asr_text": "还有吗？没有了吗？没了没了。"
+      },
+      {
+        "frame": 3723,
+        "seconds": 1.73,
+        "rms_dbfs": -47.1,
+        "asr_text": ""
+      },
+      {
+        "frame": 5090,
+        "seconds": 2.53,
+        "rms_dbfs": -39.9,
+        "asr_text": "他还能做自己。"
+      },
+      {
+        "frame": 5514,
+        "seconds": 1.7,
+        "rms_dbfs": -47.3,
+        "asr_text": "嗯，也不多。"
+      },
+      {
+        "frame": 10497,
+        "seconds": 3.58,
+        "rms_dbfs": -34.3,
+        "asr_text": "嗯嗯。"
+      },
+      {
+        "frame": 11236,
+        "seconds": 1.28,
+        "rms_dbfs": -47.0,
+        "asr_text": "你们说的什么？"
+      },
+      {
+        "frame": 11337,
+        "seconds": 2.88,
+        "rms_dbfs": -35.6,
+        "asr_text": ""
+      },
+      {
+        "frame": 13964,
+        "seconds": 2.02,
+        "rms_dbfs": -47.6,
+        "asr_text": "考试是。"
+      },
+      {
+        "frame": 15225,
+        "seconds": 0.99,
+        "rms_dbfs": -39.6,
+        "asr_text": "QQ上了吗？"
+      },
+      {
+        "frame": 16209,
+        "seconds": 0.99,
+        "rms_dbfs": -45.2,
+        "asr_text": "啊，这有点大。"
+      }
+    ]
+  },
+  "utterance_clean": {
+    "utterances": 30,
+    "missed_segments": 1,
+    "missed_rate": 0.0333,
+    "truncated_segments": 5,
+    "split_utterances": 4,
+    "truncated_rate": 0.1667,
+    "lost_speech_ratio_mean": 0.0554,
+    "lost_speech_ratio_p95": 0.208,
+    "endpoint_delay_ms": {
+      "n": 25,
+      "mean": 317.3,
+      "p50": 324.0,
+      "p95": 396.0,
+      "max": 412.0
+    },
+    "barge_delay_ms": {
+      "n": 29,
+      "mean": 536.1,
+      "p50": 524.0,
+      "p95": 575.2,
+      "max": 620.0
+    },
+    "barge_never_fired": 0,
+    "frame_cpu_ms": {
+      "n": 3932,
+      "mean": 0.4,
+      "p50": 0.3,
+      "p95": 1.5,
+      "max": 4.6
+    }
+  },
+  "utterance_noisy": {
+    "snr_20dB": {
+      "utterances": 30,
+      "missed_segments": 0,
+      "missed_rate": 0.0,
+      "truncated_segments": 5,
+      "split_utterances": 3,
+      "truncated_rate": 0.1667,
+      "lost_speech_ratio_mean": 0.078,
+      "lost_speech_ratio_p95": 0.5195,
+      "endpoint_delay_ms": {
+        "n": 25,
+        "mean": 445.0,
+        "p50": 388.0,
+        "p95": 864.8,
+        "max": 892.0
+      },
+      "barge_delay_ms": {
+        "n": 30,
+        "mean": 684.0,
+        "p50": 588.0,
+        "p95": 949.6,
+        "max": 3404.0
+      },
+      "barge_never_fired": 0,
+      "frame_cpu_ms": {
+        "n": 3932,
+        "mean": 0.4,
+        "p50": 0.3,
+        "p95": 1.5,
+        "max": 5.9
+      }
+    },
+    "snr_10dB": {
+      "utterances": 30,
+      "missed_segments": 4,
+      "missed_rate": 0.1333,
+      "truncated_segments": 9,
+      "split_utterances": 3,
+      "truncated_rate": 0.3,
+      "lost_speech_ratio_mean": 0.1847,
+      "lost_speech_ratio_p95": 1.0,
+      "endpoint_delay_ms": {
+        "n": 25,
+        "mean": 493.0,
+        "p50": 348.0,
+        "p95": 1096.8,
+        "max": 1300.0
+      },
+      "barge_delay_ms": {
+        "n": 26,
+        "mean": 993.0,
+        "p50": 572.0,
+        "p95": 1524.0,
+        "max": 9999.0
+      },
+      "barge_never_fired": 1,
+      "frame_cpu_ms": {
+        "n": 3932,
+        "mean": 0.4,
+        "p50": 0.3,
+        "p95": 1.5,
+        "max": 5.1
+      }
+    },
+    "snr_5dB": {
+      "utterances": 30,
+      "missed_segments": 8,
+      "missed_rate": 0.2667,
+      "truncated_segments": 19,
+      "split_utterances": 3,
+      "truncated_rate": 0.6333,
+      "lost_speech_ratio_mean": 0.3353,
+      "lost_speech_ratio_p95": 1.0,
+      "endpoint_delay_ms": {
+        "n": 12,
+        "mean": 445.3,
+        "p50": 396.0,
+        "p95": 784.4,
+        "max": 1044.0
+      },
+      "barge_delay_ms": {
+        "n": 22,
+        "mean": 989.6,
+        "p50": 572.0,
+        "p95": 866.4,
+        "max": 9999.0
+      },
+      "barge_never_fired": 1,
+      "frame_cpu_ms": {
+        "n": 3932,
+        "mean": 0.4,
+        "p50": 0.3,
+        "p95": 1.5,
+        "max": 5.7
+      }
+    },
+    "snr_0dB": {
+      "utterances": 30,
+      "missed_segments": 8,
+      "missed_rate": 0.2667,
+      "truncated_segments": 22,
+      "split_utterances": 3,
+      "truncated_rate": 0.7333,
+      "lost_speech_ratio_mean": 0.4251,
+      "lost_speech_ratio_p95": 1.0,
+      "endpoint_delay_ms": {
+        "n": 13,
+        "mean": 511.1,
+        "p50": 396.0,
+        "p95": 1143.2,
+        "max": 1244.0
+      },
+      "barge_delay_ms": {
+        "n": 22,
+        "mean": 1232.5,
+        "p50": 620.0,
+        "p95": 2364.0,
+        "max": 9999.0
+      },
+      "barge_never_fired": 1,
+      "frame_cpu_ms": {
+        "n": 3932,
+        "mean": 0.4,
+        "p50": 0.3,
+        "p95": 1.5,
+        "max": 4.8
+      }
+    }
+  }
+}
