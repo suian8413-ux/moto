@@ -20,6 +20,12 @@ apps/server/verification/*.json
 # Local runtime state (portable PostgreSQL cluster, setup logs). Never committed.
 .local/
 
+# Browser profile clones & ACL recovery dumps (user privacy data, never commit).
+# 3311 files of an Edge profile clone (Login Data, Cookies, History) were
+# found in commit 7c1bba4 and scrubbed from history before the first push.
+.probe-playwright/
+.acl-recovery/
+
 # Python voice inference service (services/voice-inference)
 __pycache__/
 *.pyc
